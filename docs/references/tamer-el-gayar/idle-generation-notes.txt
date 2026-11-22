@@ -1,0 +1,32 @@
+Method: built-in image_gen; transparent_background=true.
+References: existing Tamer pixel boss design, two user-supplied likeness/clothing photographs, and Officer Taysir as game art style reference.
+Technical export: six 128x128 cells in a 768x128 strip; nearest-neighbour sampling, common scale, sole alignment, crisp binary alpha.
+
+FINAL GENERATION PROMPT
+
+Use case: identity-preserve.
+Asset type: six-frame idle animation sheet for Tamer El-Gayar in the Unity 2D platformer The Mistaken Hero: Einab Man.
+
+References:
+Image 1: existing approved Tamer boss design; preserve the bright green tank top, navy jeans, silver necklace, muscular build, dark shoes and signature giant purple eggplant club.
+Image 2: photographic face/body likeness; use his rounded bald head, warm tan skin, thick eyebrows, broad face and amused confident expression.
+Image 3: green tank-top clothing and powerful arms reference.
+Image 4: Officer Taysir, STYLE ONLY. Match this game's crisp square pixels, dark selective outlines, detailed stepped cel shading and platformer proportions. Do not copy the policeman's body type, moustache or costume.
+
+Create EXACTLY SIX full-body sprites of the SAME Tamer design, facing RIGHT in three-quarter platformer side view. Wide sturdy grounded stance, muscular shoulders and arms, shaved/bald head, dark short chin/jaw stubble, thick expressive eyebrows, confident slight grin. Bright green fitted sleeveless tank top without lettering, silver chain and small silver pendant, dark navy jeans and charcoal-black shoes. Retain an athletic muscular build with natural broad torso, not a bodybuilder head on a tiny chibi body.
+
+Weapon: a single unmistakable oversized eggplant as a heavy melee club, glossy deep purple bulb shaded with square lavender pixel highlights, a green leafy calyx and thick green stalk used as the handle. It is NOT a sword, gun, cucumber or normal-size vegetable. Both hands grip/support the lower handle/body, fingers correctly wrapped around it. Hold the weapon mostly upright with a slight diagonal toward the RIGHT, resting near the forward shoulder and in front of the torso. The bulb stays below or level with the top of his head, does not cover his face, and is about half the character's height. Entire eggplant and both shoes fully visible in EVERY frame. Compose the club and body together compactly enough to fit a 128x128 game frame with margins; the weapon is very large relative to the arms but does not extend into a neighboring cell.
+
+Animation, read left-to-right top row then left-to-right bottom row:
+1 neutral guarded ready stance with club at rest.
+2 inhale, shoulders and chest rise subtly.
+3 peak inhale, slight arm tension holding the club.
+4 relaxed halfway exhale.
+5 lowest relaxed breath with brief eye blink.
+6 eyes open and nearly identical to frame1 for a smooth looping return.
+Only tiny breathing movement and 1-pixel-equivalent weapon bob. No steps, no swing, no attack, no changing camera angle, no pose redesign. Same head size, outfit, weapon dimensions, foot positions and ground baseline across all six frames.
+
+SOURCE LAYOUT: THREE COLUMNS × TWO ROWS, six equal square cells with generous invisible transparent padding between figures and around every outer edge. Each entire silhouette, INCLUDING THE CLUB, occupies at most 80 percent of the cell width and 88 percent of its height. All cell centers equally spaced. No cropped limbs, no overlap, no touching neighboring frames. The final Unity export will be a 768x128 strip; this generated source is a spacious 3x2 contact sheet for accurate export.
+
+Crisp 2D PIXEL ART with visible square clusters and limited stepped color shading; no smooth digital painting, no 3D render, no motion blur. Genuinely transparent alpha background and gaps between frames. No floor, shadows, texture backdrop, printed checkerboard, grid lines, cell borders, frame numbers, labels, title, text, watermark or UI.
+

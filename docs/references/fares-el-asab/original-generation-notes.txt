@@ -1,0 +1,101 @@
+METHOD: built-in image_gen; transparent_background=true.
+REFERENCES: user photos for crown, lime hoodie/bag, face; Officer Taysir sprite for art style only. Remaining animations use the generated Fares idle as reference.
+EXPORT: nearest-neighbour sampling, common scale per action, equal128px cells, grounded sole alignment, binary alpha. Projectile exported on32px canvas with a maximum24px visible width and18px height.
+
+IDLE PROMPT
+
+Use case: identity-preserve.
+Asset type: Fares El-Asab six-frame idle animation for the Unity 2D pixel-art platformer The Mistaken Hero: Einab Man.
+
+References: image1 is the signature SILVER/WHITE RING CROWN with colorful small bulb/stud decorations and lime hoodie. Image2 is the lime hoodie and black crossbody sling bag outfit and his face. Image3 is facial likeness: close-cropped slicked-back dark hair with a receding hairline, pale hazel-green eyes, dark eyebrows, neatly trimmed short beard/moustache and small pointed chin beard. Image4 is GAME PIXEL ART STYLE ONLY: match stepped shading, square clusters and selective outlines. Do not copy the policeman's face, moustache, body or clothing.
+
+Create EXACTLY SIX full-body sprites of the SAME Fares. Facing RIGHT in a three-quarter platformer side view. Athletic average build, expressive confident slightly cheeky face. LIME GREEN HOODIE, hood down, black drawstrings, BLACK CROSSBODY SLING BAG diagonal over chest, dark charcoal/navy jogger pants, black-and-white street sneakers. Keep hair short and visible below the crown. Crown is a low silver/white ring with small cyan, red, yellow and purple studs, as in reference; NOT a giant gold royal crown or top hat. A small silver chain/round pendant may peek at the neckline but no clutter. No sunglasses or earrings.
+
+Prop from the game art brief: ONE red hot-sauce bottle, a little larger than a regular hand-held bottle but smaller than his torso, gripped in the forward hand near waist/chest. Red-orange contents, cream label with a SIMPLE RED CHILI ICON, short red/yellow nozzle cap. Do not add tiny text or fake writing. Keep this bottle's size and design consistent. The free hand is held near the chest with an upright index finger, his characteristic confident gesture. Both shoes planted in an upright balanced combat-ready idle.
+
+Idle loop read left-to-right top row then bottom row: 1 neutral ready; 2 subtle inhale; 3 peak inhale with alert eyes; 4 relaxed halfway exhale; 5 blink and low breath; 6 eyes reopen, near-exact return to frame1. Tiny breathing and bag settling only, not six redesigns. Keep both shoes and foot placement fixed, crown steady, same head size, clothing and bottle in every frame.
+
+SOURCE LAYOUT: THREE equal COLUMNS and TWO equal ROWS. SIX full figures total, generous EMPTY TRANSPARENT space between them and around every image edge. Each entire figure INCLUDING crown, fingers and hot-sauce bottle stays inside its own cell with at least 12 percent empty width at each side. Same scale across all poses. No overlap, cropped crown or shoes, or touching neighbors. Final Unity export will use six128x128 cells.
+
+Crisp detailed 2D PIXEL ART with clearly visible square pixel clusters, stepped cel shading, strong readable silhouette, clean selective dark outlines. Match the project's existing characters. No chibi, 3D render, photorealism, smooth digital painting, fuzzy anti-aliasing or motion blur.
+Genuine transparent alpha background and gaps. No printed checkerboard, scenery, glow behind figure, floor, ground shadow, border, grid, labels, frame numbers, title, text, UI or watermark.
+
+-----
+
+WALK-RUN PROMPT
+
+Use case: identity-preserve.
+Asset type: Fares El-Asab animation for the Unity 2D pixel platformer The Mistaken Hero: Einab Man.
+Image1 is the established Fares idle. Copy this EXACT character in every frame: short slicked-back dark hair, low/receding hairline, pale hazel-green eyes, short dark beard and moustache, athletic average build, LIME HOODIE with black drawstrings, BLACK CROSSBODY SLING BAG, dark navy/charcoal joggers, black-and-white sneakers, small silver necklace and the low SILVER/WHITE RING CROWN with colorful cyan/red/yellow/purple bulb-like studs. The crown stays on his head. Same face, hair, crown, clothes and proportions throughout, no sunglasses or new accessories.
+ONE hot-sauce bottle is carried/held throughout: same red-orange contents, cream label with small red chili icon, orange/yellow nozzle cap and consistent dimensions as the reference. No text on bottle or clothes.
+All upright poses face RIGHT in the same three-quarter platformer side view. Same head size, body scale and camera throughout. Crisp colorful 2D pixel art, square clusters, stepped cel shading, dark selective outlines, not chibi, 3D, photorealistic, blurred or airbrushed.
+SOURCE LAYOUT: exact rows/columns below, read left to right top row then left to right bottom row. Equal cells with ample empty transparent margins, every ENTIRE figure INCLUDING crown, fingers and bottle visible within its own frame, widest pose at most80 percent of cell width. No overlapping figures or clipped crown or shoes. Grounded foot contacts use a shared baseline within source rows. Keep a centered pelvis/root; game movement controls world translation.
+Genuine alpha-transparent background, clear gaps, no scene, gradients behind sprites, printed checkerboard, floors, shadows, borders, grids, frame numbers, labels, caption, text, UI, watermark or detached effects.
+
+EXACTLY EIGHT full-body sprites in FOUR COLUMNS and TWO ROWS. A complete brisk in-place walk/run cycle: 1 right heel contact forward, left leg trails; 2 weight sinks onto right leg, left heel lifts; 3 left knee passes beneath torso; 4 left knee advances, slight rise; 5 left heel contact forward, right leg trails (opposite leg overlap to frame1); 6 weight onto left leg; 7 right knee passes beneath torso; 8 right knee advances ready for frame1. Alternate both legs clearly. The bottle stays upright in his forward hand near torso; the free arm swings naturally with a relaxed fist, NOT a permanently raised index finger while running. Sling bag gently bobs without changing size or side. Crown stays secure, slight natural body bounce only. Eight coherent distinct stride poses, no repeated idle or changing viewpoint.
+
+-----
+
+JUMP-FALL PROMPT
+
+Use case: identity-preserve.
+Asset type: Fares El-Asab animation for the Unity 2D pixel platformer The Mistaken Hero: Einab Man.
+Image1 is the established Fares idle. Copy this EXACT character in every frame: short slicked-back dark hair, low/receding hairline, pale hazel-green eyes, short dark beard and moustache, athletic average build, LIME HOODIE with black drawstrings, BLACK CROSSBODY SLING BAG, dark navy/charcoal joggers, black-and-white sneakers, small silver necklace and the low SILVER/WHITE RING CROWN with colorful cyan/red/yellow/purple bulb-like studs. The crown stays on his head. Same face, hair, crown, clothes and proportions throughout, no sunglasses or new accessories.
+ONE hot-sauce bottle is carried/held throughout: same red-orange contents, cream label with small red chili icon, orange/yellow nozzle cap and consistent dimensions as the reference. No text on bottle or clothes.
+All upright poses face RIGHT in the same three-quarter platformer side view. Same head size, body scale and camera throughout. Crisp colorful 2D pixel art, square clusters, stepped cel shading, dark selective outlines, not chibi, 3D, photorealistic, blurred or airbrushed.
+SOURCE LAYOUT: exact rows/columns below, read left to right top row then left to right bottom row. Equal cells with ample empty transparent margins, every ENTIRE figure INCLUDING crown, fingers and bottle visible within its own frame, widest pose at most80 percent of cell width. No overlapping figures or clipped crown or shoes. Grounded foot contacts use a shared baseline within source rows. Keep a centered pelvis/root; game movement controls world translation.
+Genuine alpha-transparent background, clear gaps, no scene, gradients behind sprites, printed checkerboard, floors, shadows, borders, grids, frame numbers, labels, caption, text, UI, watermark or detached effects.
+
+EXACTLY SIX full-body sprites in THREE COLUMNS and TWO ROWS. Jump/land phases: 1 crouch anticipation with bent knees, bottle close to chest; 2 takeoff, legs extend down, free arm rises for balance; 3 apex, knees tucked beneath body, free arm open, bottle secure; 4 descent, legs beneath him preparing to land; 5 compressed landing with both shoes on baseline and knees deeply bent; 6 return to the exact reference idle, bottle in one hand and other index finger upright. Keep crown and bag attached and same size, no dropped or floating objects. Same scale/head size in all frames; clear foot clearance in tucked airborne pose. No trajectory, world-position jump arc, dust or platform: Unity controls jump height.
+
+-----
+
+ATTACK PROMPT
+
+Use case: identity-preserve.
+Asset type: Fares El-Asab animation for the Unity 2D pixel platformer The Mistaken Hero: Einab Man.
+Image1 is the established Fares idle. Copy this EXACT character in every frame: short slicked-back dark hair, low/receding hairline, pale hazel-green eyes, short dark beard and moustache, athletic average build, LIME HOODIE with black drawstrings, BLACK CROSSBODY SLING BAG, dark navy/charcoal joggers, black-and-white sneakers, small silver necklace and the low SILVER/WHITE RING CROWN with colorful cyan/red/yellow/purple bulb-like studs. The crown stays on his head. Same face, hair, crown, clothes and proportions throughout, no sunglasses or new accessories.
+ONE hot-sauce bottle is carried/held throughout: same red-orange contents, cream label with small red chili icon, orange/yellow nozzle cap and consistent dimensions as the reference. No text on bottle or clothes.
+All upright poses face RIGHT in the same three-quarter platformer side view. Same head size, body scale and camera throughout. Crisp colorful 2D pixel art, square clusters, stepped cel shading, dark selective outlines, not chibi, 3D, photorealistic, blurred or airbrushed.
+SOURCE LAYOUT: exact rows/columns below, read left to right top row then left to right bottom row. Equal cells with ample empty transparent margins, every ENTIRE figure INCLUDING crown, fingers and bottle visible within its own frame, widest pose at most80 percent of cell width. No overlapping figures or clipped crown or shoes. Grounded foot contacts use a shared baseline within source rows. Keep a centered pelvis/root; game movement controls world translation.
+Genuine alpha-transparent background, clear gaps, no scene, gradients behind sprites, printed checkerboard, floors, shadows, borders, grids, frame numbers, labels, caption, text, UI, watermark or detached effects.
+
+EXACTLY SIX full-body sprites in THREE COLUMNS and TWO ROWS. A hot-sauce FIRE-CHILI SPRAY ATTACK toward RIGHT. The projectile will be a separate game object, so do NOT draw flame or chili projectiles in these character frames.
+1 reference ready idle with upright bottle and index-finger gesture.
+2 prepare: lowers free hand to support the bottle, turns its nozzle toward RIGHT, knees bend slightly.
+3 firing pose: both hands grip the SAME bottle, arms reach compactly toward RIGHT at chest height, bottle rotated nearly horizontal, NOZZLE CLEARLY POINTING RIGHT. Intense focused expression. No separate projectile or beam in the source.
+4 recoil/follow-through: slight bend in elbows as the aimed bottle recoils back a little, nozzle still to RIGHT. Slightly different from frame3.
+5 recovery: lowers bottle back toward waist, turns it upright, free hand pulls back.
+6 exact return to reference idle, bottle upright, other index finger raised.
+Same bottle length and width during rotation, no shrinking, changing hands erratically, giant rifle, duplicate bottles or stretched arms. Keep full fingers and nozzle well inside cells. Grounded soles share baseline. Six distinct readable poses and same physical character scale, crown and bag always present.
+
+-----
+
+HURT-KNOCKOUT PROMPT
+
+Use case: identity-preserve.
+Asset type: Fares El-Asab animation for the Unity 2D pixel platformer The Mistaken Hero: Einab Man.
+Image1 is the established Fares idle. Copy this EXACT character in every frame: short slicked-back dark hair, low/receding hairline, pale hazel-green eyes, short dark beard and moustache, athletic average build, LIME HOODIE with black drawstrings, BLACK CROSSBODY SLING BAG, dark navy/charcoal joggers, black-and-white sneakers, small silver necklace and the low SILVER/WHITE RING CROWN with colorful cyan/red/yellow/purple bulb-like studs. The crown stays on his head. Same face, hair, crown, clothes and proportions throughout, no sunglasses or new accessories.
+ONE hot-sauce bottle is carried/held throughout: same red-orange contents, cream label with small red chili icon, orange/yellow nozzle cap and consistent dimensions as the reference. No text on bottle or clothes.
+All upright poses face RIGHT in the same three-quarter platformer side view. Same head size, body scale and camera throughout. Crisp colorful 2D pixel art, square clusters, stepped cel shading, dark selective outlines, not chibi, 3D, photorealistic, blurred or airbrushed.
+SOURCE LAYOUT: exact rows/columns below, read left to right top row then left to right bottom row. Equal cells with ample empty transparent margins, every ENTIRE figure INCLUDING crown, fingers and bottle visible within its own frame, widest pose at most80 percent of cell width. No overlapping figures or clipped crown or shoes. Grounded foot contacts use a shared baseline within source rows. Keep a centered pelvis/root; game movement controls world translation.
+Genuine alpha-transparent background, clear gaps, no scene, gradients behind sprites, printed checkerboard, floors, shadows, borders, grids, frame numbers, labels, caption, text, UI, watermark or detached effects.
+
+EXACTLY FIVE full-body sprites in THREE COLUMNS and TWO ROWS. Top row frames1-3, bottom row frames4-5 at left and center; sixth bottom-right cell COMPLETELY EMPTY TRANSPARENT.
+Non-graphic damage then backward fall toward LEFT:
+1 upright hurt recoil, startled/grimacing face, bottle clutched near torso.
+2 stumble, knees buckle and free arm spreads to balance.
+3 mid-fall, torso rotates back LEFT, knees lift forward RIGHT, crown stays on head, bottle stays close.
+4 almost down, supported on left hip/forearm, bent knees, bottle against belly.
+5 knockout on back/side with head LEFT, feet RIGHT, eyes CLOSED, knees curled tightly toward torso, bottle loosely held across chest/lap, crown and bag intact.
+All five full bodies including crowns and bottles fit inside their own cells. Same head size and body scale, no resizing individual fallen figures. Widest fallen silhouette no wider than standing figure's crown-to-sole height; curl knees instead of extending legs. No blood, wounds, impact dust, loose crown, floating bottle, duplicate props, additional sixth pose or object in empty cell.
+
+-----
+
+FLAMING-CHILI PROMPT
+
+Use case: stylized-concept.
+Asset type: standalone flaming-chili projectile for Fares El-Asab's hot-sauce attack in a 2D pixel platformer.
+Image1 is the character/style reference. Create ONLY ONE projectile: an unmistakable curved RED CHILI PEPPER, sharp pointed end aimed toward RIGHT, small green stem at its rear-left, with a compact YELLOW-ORANGE flame trail streaming to the LEFT behind it. Red pepper remains clearly distinguishable from the fire. Readable horizontal silhouette, compact round/teardrop fire trail, not a huge beam.
+Match the crisp square pixel clusters, clean dark outlines, limited stepped colors of the reference. Designed to read at about24 pixels wide by16 pixels tall on a32x32 transparent canvas. Centered object with generous empty padding. No person, hands, crown, bottle, face, letters, extra pepper, detached embers, scenery, gradient backdrop, glow outside the silhouette, shadow, floor, border, grid or watermark. Actual alpha transparency. This is a small sprite projectile, not a realistic chili photo.
+

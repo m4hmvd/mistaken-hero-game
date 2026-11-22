@@ -1,0 +1,68 @@
+METHOD: built-in image_gen, transparent_background=true. Reference: existing Fares idle design.
+TECHNICAL EXPORT: eight128px lasso cells; liquid/puddle64x32 cells; loop32px cells; strand64x16 texture; nearest-neighbour sampling and binary alpha. Existing bottle-aim character frames reused for hot-sauce spray. Original base prompts are in original-generation-notes.txt.
+
+NOODLE-LASSO PROMPT
+
+Use case: identity-preserve.
+Asset type: Fares El-Asab NOODLE LASSO attack, eight-frame character animation for a 2D pixel-art Unity platformer.
+Image1 is the exact established character: same face, pale hazel eyes, short slicked dark hair, short beard/moustache, low white/silver bulb-studded crown, lime hoodie, black sling bag, dark joggers and black-white sneakers. Preserve every detail and head/body size. Right-facing three-quarter platformer view, crisp square pixel clusters, stepped shading and dark selective outlines.
+During this attack the sauce bottle is STOWED inside his bag. It is not visible. His left hand holds a small opened GREEN/RED instant-noodle packet near his waist; no letters or logos. His right hand grasps a tiny golden-yellow noodle end. The long stretchy noodle will be a SEPARATE dynamically drawn game object, so do NOT draw a long lasso, dangling loops, whips, detached noodles, extra characters or targets in this character sheet. Only a short visible noodle end at the casting/gripping hand, at most one palm length.
+EXACTLY EIGHT sequential full-body poses in FOUR COLUMNS × TWO ROWS. Read top row left to right, then bottom row:
+1 ready with noodle packet at waist, right hand gripping noodle end close to body.
+2 windup, right elbow draws back, torso rotates, eyes target RIGHT.
+3 CAST/WHIP: right arm extends toward RIGHT at shoulder/chest height, short gold noodle end visible at gripping palm, left hand holds packet at waist.
+4 EXTENDED HOLD: arm still directed RIGHT, stance braces, palm at similar position, ready to hook opponent.
+5 GRAB/SET: right elbow bends slightly and fist grips tight, body leans back to establish tension.
+6 PULL: elbow draws toward ribs, torso leans back LEFT, feet planted firmly, noodle-gripping fist at upper waist.
+7 STRONG PULL: both shoulders recoil LEFT, right fist close to chest, knees bent, packet still in other hand, clear weight shifting to rear foot.
+8 RECOVER: returns to compact noodle-ready stance with packet near waist, not the sauce-bottle pose.
+One coherent throw, catch and reel-in motion. Same physical scale, crown always attached, no floating objects, correct two hands/arms. Do not draw Asfour or a victim. Every full figure including fingers and crown fits its own equal cell with generous transparent margins, no crossing neighbors or outside edges. Fixed foot-contact baseline. The final export is 8×128px cells; source is spacious4x2.
+Genuine transparent alpha backdrop and gaps, no gradient background, floor, shadow, grid, labels, numbers, borders, title, text, UI, VFX or watermark.
+
+-----
+
+HOT-SAUCE-JET PROMPT
+
+Use case: stylized-concept.
+Asset type: four-frame HOT SAUCE SPRAY jet VFX, matching image1's crisp 2D pixel-art game.
+Draw ONLY thick glossy RED-ORANGE HOT SAUCE LIQUID shooting from LEFT toward RIGHT. A narrow connected liquid jet begins on the LEFT and widens into a small fan of sauce droplets on the RIGHT. This is a food sauce spray: viscous red/orange blobs with tiny yellow-orange highlights and darker red edges. NOT flame, fire, chili peppers, bullets, laser, smoke or water. No character, hand, bottle or nozzle.
+EXACTLY FOUR source effect frames in TWO COLUMNS × TWO ROWS, chronological top row then bottom row. Each effect is horizontal and intended for64×32 output cells. Same emitter starting point at left-center in every frame, same scale, stable approximate jet length. 1 onset narrow jet with first drops; 2 full dense liquid cone; 3 pulsing full jet with slightly different drop positions; 4 trailing thinner jet with remaining droplets. Full liquid/droplets fit entirely inside each cell with empty margins all around. No disconnected specks near distant edges.
+Crisp square pixels, chunky economical color clusters, limited palette, sharp pixel edges. Genuine transparent alpha outside liquid, no backdrop, gradient, glow, shadow, floor, grid, labels, borders, numbers, text or watermark.
+
+-----
+
+HOT-SAUCE-HAZARD PROMPT
+
+Use case: stylized-concept.
+Asset type: six-frame ground HOT-SAUCE PUDDLE HAZARD animation for a side-view 2D pixel platformer; style matches image1.
+Draw ONLY a bright dark-red/orange glossy hot-sauce pool, a low flattened horizontal puddle seen from the SIDE with a little visible top surface, lying at a shared invisible ground baseline. No actual floor. Small sauce bubbles and occasional short sauce splashes make the pool look hot and hazardous; no flames or smoke. It is thick chili sauce, not lava, blood, grass, water, poison green or fire.
+EXACTLY SIX effect poses in THREE COLUMNS × TWO ROWS, read top row then bottom row, intended for64×32 output cells:
+1 APPEAR: small central splash spreading onto ground.
+2 SPREAD: pool widens toward full width with low curved splashes.
+3 LINGER A: settled wide shallow sauce puddle, one small sauce bubble.
+4 LINGER B: same width/position, bubble shifts/pops and glossy highlight changes; seamless loop with frame3.
+5 FADE A: smaller thinner patch, receding sauce edges.
+6 FADE B: a few compact red-orange sauce remnants at same floor baseline, almost gone but still visible.
+Keep same scale and camera in every frame. Do not resize each source drawing to fill its cell. Each complete puddle including droplets has transparent padding, maximum silhouette width80 percent of each source cell. No splashes crossing cells or image edges. Stable bottom ground baseline and centered puddle in all six cells.
+Crisp colored pixel clusters, stepped shading, sharp outlines, no soft paint or blur. Actual transparent alpha background, no ground, shadow, circles marking collision zones, labels, grid, cell borders, numbers, UI, text or watermark.
+
+-----
+
+NOODLE-STRAND PROMPT
+
+Use case: stylized-concept.
+Asset type: a stretchable NOODLE STRAND texture for a Unity LineRenderer, matching image1's pixel-art game.
+Create ONLY ONE isolated horizontal strand made of two closely twined cooked GOLDEN-YELLOW NOODLES, with light cream pixel highlights and muted orange edges. It should clearly look like stretchy food noodles, NOT brown rope, chain, metal cable, rubber hose or spaghetti on a plate.
+Long thin predominantly straight horizontal body, a tiny gentle wiggle, consistent thickness from left to right, rounded plain cut ends. No loop, knots, whip handle, person, bowl, packet, fork, sauce or loose fragments. Single connected object, centered, generous transparent space above and below. Intended texture64 pixels wide by16 high; a few pixels thick when exported. This will stretch dynamically in the game, so prioritize a clean readable unbroken strand.
+Crisp square pixels with limited stepped colors, clean edge, actual alpha transparency. No floor, shadow, backdrop, glow, text, labels, frame, grid or watermark.
+
+-----
+
+NOODLE-LOOP PROMPT
+
+Use case: stylized-concept.
+Asset type: three-frame NOODLE LASSO LOOP tip sprite animation for a 2D pixel platformer matching image1.
+ONLY a lasso-shaped end made from TWO GOLDEN-YELLOW cooked noodle strands with cream highlights and small orange edge pixels, clearly food noodles, not brown cowboy rope or metal. A small short straight tail joins the loop on its LEFT side at center height. The long tether is a separate texture and is not part of this sheet. No target, hand, character, packet, bowl or any other prop.
+EXACTLY THREE loop drawings in ONE horizontal row of equal square source cells. 1 open oval loop, empty transparent hole inside; 2 slightly tightened oval with smaller hole; 3 compact closed grip/knot curl, still recognizable noodle loop. Same noodle thickness/color and stable left-side tail attachment point in all three. Intended32×32 pixel cells, loops fit inside with four-pixel-equivalent transparent padding. No line connecting different source cells. Full loop and tail visible, same scale, clear space between cells and around outer edges.
+Crisp clean pixel clusters, stepped colors, genuine transparent alpha everywhere outside noodle including inner holes. No shadows, backgrounds, border boxes, grid, numbers, text, UI or watermark.
+

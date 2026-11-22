@@ -1,0 +1,103 @@
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace EinabMan.UI
+{
+    [DisallowMultipleComponent]
+    public sealed class EinabHud : MonoBehaviour
+    {
+        public enum Stage { FoodFight = 6, FinalMistake = 7 }
+
+        [SerializeField] private Stage startingStage = Stage.FoodFight;
+        [SerializeField] private Image[] hearts;
+        [SerializeField] private Sprite heartFull, heartEmpty;
+        [SerializeField] private GameObject objectivePanel, bossPanel, interactionPanel;
+        [SerializeField] private Text levelLabel, objectiveText, bossName, bossCount, interactionText;
+        [SerializeField] private Image dashIcon, superIcon, bossTrack, bossFill;
+        [SerializeField] private Text dashState, superState;
+        [SerializeField] private Sprite faresTrack, faresFill, tamerTrack, tamerFill;
+
+        private int bossMax;
+        private int lastCooldown = -1;
+        private static readonly Color spentTint = new Color(0.55f, 0.49f, 0.57f, 0.36f);
+
+        private void Awake()
+        {
+            if (bossMax == 0) SetLevel(startingStage);
+        }
+
+        public void SetLevel(Stage stage)
+        {
+            bool final = stage == Stage.FinalMistake;
+            bossMax = final ? 8 : 6;
+            if (levelLabel) levelLabel.text = final ? "LEVEL 07" : "LEVEL 06";
+            if (bossName) bossName.text = final ? "TAMER" : "FARES";
+            if (bossTrack) bossTrack.sprite = final ? tamerTrack : faresTrack;
+            if (bossFill) bossFill.sprite = final ? tamerFill : faresFill;
+            SetObjective(final ? "Reach the storage tower" : "Reach the food warehouse");
+            SetPlayerHealth(3);
+            SetDashReady(true);
+            SetSuperPunchCooldown(0f);
+            HideBoss();
+            HideInteraction();
+        }
+
+        public void SetObjective(string value)
+        {
+            if (objectiveText) objectiveText.text = value;
+            if (objectivePanel) objectivePanel.SetActive(!string.IsNullOrWhiteSpace(value));
+        }
+
+        public void SetPlayerHealth(int remaining)
+        {
+            if (hearts == null) return;
+            for (int i = 0; i < hearts.Length; i++)
+                if (hearts[i]) hearts[i].sprite = i < remaining ? heartFull : heartEmpty;
+        }
+
+        public void SetDashReady(bool ready)
+        {
+            if (dashIcon) dashIcon.color = ready ? Color.white : spentTint;
+            if (dashState) dashState.gameObject.SetActive(!ready);
+        }
+
+        // Pass remaining gameplay time so the HUD follows pause and checkpoint resets.
+        public void SetSuperPunchCooldown(float remainingSeconds)
+        {
+            int seconds = Mathf.CeilToInt(Mathf.Clamp(remainingSeconds, 0f, 3f));
+            if (seconds == lastCooldown) return;
+            lastCooldown = seconds;
+            if (superIcon) superIcon.color = seconds == 0 ? Color.white : spentTint;
+            if (superState)
+            {
+                superState.text = seconds == 0 ? string.Empty : seconds + "s";
+                superState.gameObject.SetActive(seconds > 0);
+            }
+        }
+
+        public void SetBossHealth(int remaining)
+        {
+            if (bossMax == 0) SetLevel(startingStage);
+            int current = Mathf.Clamp(remaining, 0, bossMax);
+            if (bossCount) bossCount.text = current + " / " + bossMax;
+            if (bossFill) bossFill.fillAmount = (float)current / bossMax;
+            if (bossPanel) bossPanel.SetActive(true);
+        }
+
+        public void HideBoss()
+        {
+            if (bossPanel) bossPanel.SetActive(false);
+        }
+
+        public void ShowInteraction(string action)
+        {
+            if (interactionText) interactionText.text = action;
+            if (interactionPanel) interactionPanel.SetActive(!string.IsNullOrWhiteSpace(action));
+        }
+
+        public void HideInteraction()
+        {
+            if (interactionPanel) interactionPanel.SetActive(false);
+        }
+    }
+}

@@ -1,0 +1,74 @@
+{
+  "character": "Al-Aqrab (The Scorpion)",
+  "visualVariant": "Photo references: bald, clean-shaven, scorpion neck tattoo, black long blazer and shirt, silver chain, black trousers and shoes",
+  "direction": "right",
+  "cellSize": {
+    "width": 128,
+    "height": 128
+  },
+  "pixelsPerUnit": 64,
+  "pivot": {
+    "x": 0.5,
+    "y": 0
+  },
+  "groundBaselineFromTop": 123,
+  "sourceToExportScale": 0.225,
+  "animations": [
+    {
+      "key": "idle",
+      "sheet": "sheets/al-aqrab-idle.png",
+      "frames": 6,
+      "fps": 10,
+      "loop": true
+    },
+    {
+      "key": "walk-run",
+      "sheet": "sheets/al-aqrab-walk-run.png",
+      "frames": 8,
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "jump-fall",
+      "sheet": "sheets/al-aqrab-jump-fall.png",
+      "frames": 6,
+      "fps": 10,
+      "loop": false,
+      "phaseFramesOneBased": {
+        "anticipation": 1,
+        "takeoff": 2,
+        "apex": 3,
+        "descent": 4,
+        "landing": 5,
+        "recovery": 6
+      }
+    },
+    {
+      "key": "attack",
+      "sheet": "sheets/al-aqrab-attack.png",
+      "frames": 6,
+      "fps": 14,
+      "loop": false,
+      "activeHitFramesOneBased": [
+        3,
+        4
+      ],
+      "recoveryFramesOneBased": [
+        5,
+        6
+      ]
+    },
+    {
+      "key": "hurt-knockout",
+      "sheet": "sheets/al-aqrab-hurt-knockout.png",
+      "frames": 5,
+      "fps": 10,
+      "loop": false,
+      "shortHurtFramesOneBased": [
+        1,
+        2
+      ],
+      "defeatHoldFrameOneBased": 5
+    }
+  ]
+}

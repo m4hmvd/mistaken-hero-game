@@ -1,0 +1,3631 @@
+{
+  "status": "prepared; review warnings remain; Unity playback unverified",
+  "geometryAndMetadata": [
+    {
+      "action": "Idle",
+      "dimensions": [
+        768,
+        128
+      ],
+      "frames": 6,
+      "fps": 10,
+      "loop": true,
+      "sha256": "0e2a939c507dfe9bc5efd662070cfd7531dbd9ba0d3c2805ce27c50e9c65b1f6",
+      "bounds": [
+        [
+          39,
+          28,
+          81,
+          124
+        ],
+        [
+          40,
+          28,
+          81,
+          124
+        ],
+        [
+          40,
+          28,
+          81,
+          124
+        ],
+        [
+          36,
+          31,
+          77,
+          124
+        ],
+        [
+          40,
+          30,
+          82,
+          124
+        ],
+        [
+          40,
+          31,
+          82,
+          124
+        ]
+      ],
+      "alpha": "binary transparent/opaque",
+      "edgeContact": false,
+      "existingTextureGuidAndSpriteIds": "preserved",
+      "curveKeys": 7
+    },
+    {
+      "action": "Run",
+      "dimensions": [
+        1024,
+        128
+      ],
+      "frames": 8,
+      "fps": 12,
+      "loop": true,
+      "sha256": "ba54ff6ca50eb3aa123161b29b94e1cf9538b5f6bb31e906e1a1d22a47bcabcb",
+      "bounds": [
+        [
+          23,
+          38,
+          96,
+          124
+        ],
+        [
+          37,
+          37,
+          86,
+          124
+        ],
+        [
+          27,
+          38,
+          89,
+          124
+        ],
+        [
+          26,
+          37,
+          100,
+          121
+        ],
+        [
+          20,
+          39,
+          96,
+          123
+        ],
+        [
+          33,
+          38,
+          88,
+          124
+        ],
+        [
+          29,
+          38,
+          89,
+          124
+        ],
+        [
+          24,
+          37,
+          100,
+          119
+        ]
+      ],
+      "alpha": "binary transparent/opaque",
+      "edgeContact": false,
+      "existingTextureGuidAndSpriteIds": "preserved",
+      "curveKeys": 9
+    },
+    {
+      "action": "Jump",
+      "dimensions": [
+        768,
+        128
+      ],
+      "frames": 6,
+      "fps": 10,
+      "loop": false,
+      "sha256": "f4d5d5c9d27d2d864d3774583192983e6f8506eef39e448a1653c204d3935ebb",
+      "bounds": [
+        [
+          13,
+          59,
+          82,
+          124
+        ],
+        [
+          31,
+          20,
+          87,
+          123
+        ],
+        [
+          24,
+          22,
+          97,
+          105
+        ],
+        [
+          14,
+          28,
+          103,
+          107
+        ],
+        [
+          21,
+          28,
+          101,
+          121
+        ],
+        [
+          33,
+          51,
+          103,
+          124
+        ]
+      ],
+      "alpha": "binary transparent/opaque",
+      "edgeContact": false,
+      "existingTextureGuidAndSpriteIds": "preserved",
+      "curveKeys": 7
+    },
+    {
+      "action": "Attack",
+      "dimensions": [
+        768,
+        128
+      ],
+      "frames": 6,
+      "fps": 14,
+      "loop": false,
+      "sha256": "412dcad042708cc2030277e84ecf4bffd5f365005588e0e69141770569c2720d",
+      "bounds": [
+        [
+          30,
+          36,
+          92,
+          124
+        ],
+        [
+          33,
+          39,
+          103,
+          124
+        ],
+        [
+          21,
+          39,
+          88,
+          124
+        ],
+        [
+          24,
+          40,
+          116,
+          124
+        ],
+        [
+          25,
+          41,
+          100,
+          124
+        ],
+        [
+          29,
+          41,
+          97,
+          124
+        ]
+      ],
+      "alpha": "binary transparent/opaque",
+      "edgeContact": false,
+      "existingTextureGuidAndSpriteIds": "preserved",
+      "curveKeys": 7
+    },
+    {
+      "action": "Hurt",
+      "dimensions": [
+        640,
+        128
+      ],
+      "frames": 5,
+      "fps": 10,
+      "loop": false,
+      "sha256": "e214514b65b6c40b743abfd2aae449eb219c8278a939865e66401821135105b3",
+      "bounds": [
+        [
+          36,
+          24,
+          93,
+          123
+        ],
+        [
+          25,
+          31,
+          103,
+          123
+        ],
+        [
+          15,
+          55,
+          113,
+          124
+        ],
+        [
+          17,
+          78,
+          111,
+          124
+        ],
+        [
+          5,
+          95,
+          123,
+          124
+        ]
+      ],
+      "alpha": "binary transparent/opaque",
+      "edgeContact": false,
+      "existingTextureGuidAndSpriteIds": "preserved",
+      "curveKeys": 6
+    }
+  ],
+  "editorUtilityCompile": "pass, Unity 2021.3 assemblies via bundled Roslyn",
+  "unityImport": "blocked: editor activation failed before import",
+  "sheetQC": {
+    "idle": {
+      "schema": "generate2dsprite.sheet_qc.v1",
+      "check": "frames",
+      "status": "warn",
+      "method": "solid alpha > 127; head ratio by multi-scale template match of the head band against the median frame; best-shift silhouette IoU; phases from ground clearance and stride width; NEAR/FAR lead from the lightness of the two feet (FAR one shade darker); torso x from the trunk columns of the torso band; seams from forge_core.transition_mae (premultiplied RGBA)",
+      "notProven": [
+        "Pose quality, anatomy, appeal and readability at game scale: look at frames-review.png and the game-size frames.",
+        "That the head band holds only the head: arms raised into it change the match.",
+        "NEAR/FAR leads in auto mode rely on the 'FAR limbs one shade darker' convention; declare the colours to be sure.",
+        "Phase labels come from feet clearance and stride width, not from the pose."
+      ],
+      "checks": [
+        {
+          "id": "identity_head_ratio",
+          "status": "pass",
+          "value": {
+            "0": 1.0,
+            "1": 1.0,
+            "2": 0.96,
+            "3": 1.0,
+            "4": 1.0,
+            "5": 1.0
+          },
+          "threshold": [
+            0.95,
+            1.05
+          ],
+          "frames": [],
+          "note": "head scale against the median frame (frame 0 template)"
+        },
+        {
+          "id": "identity_residual",
+          "status": "pass",
+          "value": {
+            "0": null,
+            "1": 1.16,
+            "2": 1.2,
+            "3": 1.0,
+            "4": 0.87,
+            "5": 0.92
+          },
+          "threshold": 1.5,
+          "frames": [],
+          "note": "head match residual over the median: face or costume drift"
+        },
+        {
+          "id": "near_duplicates",
+          "status": "warn",
+          "value": [
+            [
+              1,
+              2
+            ],
+            [
+              4,
+              5
+            ]
+          ],
+          "threshold": 0.95,
+          "note": "pairs with best-shift silhouette IoU at or above the threshold and similar colours"
+        },
+        {
+          "id": "phase_coverage",
+          "status": "skipped",
+          "value": null,
+          "threshold": null,
+          "note": "needs --cycle run or walk and an even frame count of at least 4"
+        },
+        {
+          "id": "leg_alternation",
+          "status": "skipped",
+          "value": null,
+          "threshold": null,
+          "note": "needs --cycle run or walk and an even frame count of at least 4"
+        },
+        {
+          "id": "torso_drift",
+          "status": "pass",
+          "value": 0.51,
+          "threshold": 2.0,
+          "method": "trunk",
+          "median_x": 60.0,
+          "note": "range of the torso x in game px; scale_frames --root-lock torso-x removes it"
+        },
+        {
+          "id": "row_baseline",
+          "status": "pass",
+          "value": 0.0,
+          "threshold": 0.5,
+          "baselines": {
+            "0": 124
+          },
+          "note": "ground line of each sheet row; scale_frames --row-baseline aligns them"
+        },
+        {
+          "id": "seam",
+          "status": "warn",
+          "value": 2.7,
+          "threshold": 1.5,
+          "transitions": [
+            [
+              3,
+              4
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "note": "largest frame-to-frame change over the median step; review these joins first"
+        }
+      ],
+      "inputs": [
+        {
+          "path": "../../../Assets/Characters/Asfour/Sprites/Asfour_Idle.png",
+          "sha256": "0e2a939c507dfe9bc5efd662070cfd7531dbd9ba0d3c2805ce27c50e9c65b1f6",
+          "bytes": 50583
+        }
+      ],
+      "outputs": [
+        {
+          "path": "frames-review.png",
+          "sha256": "d3d0831fb39ab8a83ba59433be8d0a0929bad306bc5b321e0fe374d55133f3cb",
+          "bytes": 45840
+        }
+      ],
+      "tool": {
+        "name": "sheet_qc.py",
+        "version": "0.4.0"
+      },
+      "grid": {
+        "rows": 1,
+        "cols": 6
+      },
+      "input": {
+        "sheet": {
+          "sha256": "0e2a939c507dfe9bc5efd662070cfd7531dbd9ba0d3c2805ce27c50e9c65b1f6",
+          "size": [
+            768,
+            128
+          ],
+          "source_mode": "RGBA",
+          "bit_depth": 8,
+          "conversion": "none",
+          "keyed": null
+        },
+        "slicing": {
+          "method": "ownership (forge_core.ownership_slice, haze drop): solid components to the cell holding most of their pixels, soft pixels to the owner they reach through soft pixels; nominal cell origin plus one shared padding",
+          "haze": "drop",
+          "threshold": 127,
+          "min_area": 64,
+          "attach_radius": 6,
+          "cells_used": 6,
+          "unused_cells_px": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "canvas": [
+            128,
+            128
+          ],
+          "frame_origins_in_sheet": [
+            [
+              0,
+              0
+            ],
+            [
+              128,
+              0
+            ],
+            [
+              256,
+              0
+            ],
+            [
+              384,
+              0
+            ],
+            [
+              512,
+              0
+            ],
+            [
+              640,
+              0
+            ]
+          ],
+          "dropped_px": 0,
+          "dropped_max_alpha": 0
+        }
+      },
+      "params": {
+        "cycle": "none",
+        "facing": "right",
+        "game_pixel": 1.0,
+        "frames_per_row": 6,
+        "loop": true,
+        "alpha_threshold": 127,
+        "reference_frame": 0,
+        "head_frac": 0.35,
+        "torso_band": [
+          0.4,
+          0.6
+        ],
+        "torso_colors": [],
+        "near_colors": [],
+        "far_colors": [],
+        "colour_tolerance": 30.0,
+        "leg_band": 0.3
+      },
+      "cells": [
+        {
+          "frame": 0,
+          "row": 0,
+          "bbox": [
+            39,
+            28,
+            81,
+            124
+          ],
+          "height_px": 96,
+          "width_px": 42,
+          "solid_px": 2680,
+          "ground": 124,
+          "head": {
+            "head_ratio": 1.0,
+            "scale": 1.0,
+            "residual": 0.0,
+            "residual_over_median": null,
+            "template": true,
+            "head_box": [
+              43,
+              28,
+              77,
+              62
+            ]
+          },
+          "colour_l1_to_median": 0.1308,
+          "phase": {
+            "label": "contact",
+            "clearance_game_px": 0.0,
+            "stride_ratio": 1.0
+          },
+          "lead": {
+            "mode": "auto-luminance",
+            "front_minus_back_L": 0.0925,
+            "separation_game_px": 19.15,
+            "lead": "near"
+          },
+          "torso_x": 60.0,
+          "torso_method": "trunk",
+          "cell": [
+            0,
+            0
+          ],
+          "source": "Asfour_Idle.png"
+        },
+        {
+          "frame": 1,
+          "row": 0,
+          "bbox": [
+            40,
+            28,
+            81,
+            124
+          ],
+          "height_px": 96,
+          "width_px": 41,
+          "solid_px": 2617,
+          "ground": 124,
+          "head": {
+            "head_ratio": 1.0,
+            "scale": 1.0,
+            "residual": 22.2,
+            "residual_over_median": 1.16,
+            "template": false,
+            "head_box": [
+              43,
+              28,
+              77,
+              62
+            ]
+          },
+          "colour_l1_to_median": 0.0802,
+          "phase": {
+            "label": "contact",
+            "clearance_game_px": 0.0,
+            "stride_ratio": 0.975
+          },
+          "lead": {
+            "mode": "auto-luminance",
+            "front_minus_back_L": 0.066,
+            "separation_game_px": 19.41,
+            "lead": "near"
+          },
+          "torso_x": 60.0,
+          "torso_method": "trunk",
+          "cell": [
+            0,
+            1
+          ],
+          "source": "Asfour_Idle.png"
+        },
+        {
+          "frame": 2,
+          "row": 0,
+          "bbox": [
+            40,
+            28,
+            81,
+            124
+          ],
+          "height_px": 96,
+          "width_px": 41,
+          "solid_px": 2594,
+          "ground": 124,
+          "head": {
+            "head_ratio": 0.96,
+            "scale": 0.96,
+            "residual": 22.86,
+            "residual_over_median": 1.2,
+            "template": false,
+            "head_box": [
+              44,
+              28,
+              76,
+              62
+            ]
+          },
+          "colour_l1_to_median": 0.098,
+          "phase": {
+            "label": "contact",
+            "clearance_game_px": 0.0,
+            "stride_ratio": 0.975
+          },
+          "lead": {
+            "mode": "auto-luminance",
+            "front_minus_back_L": 0.0492,
+            "separation_game_px": 19.27,
+            "lead": "near"
+          },
+          "torso_x": 59.6,
+          "torso_method": "trunk",
+          "cell": [
+            0,
+            2
+          ],
+          "source": "Asfour_Idle.png"
+        },
+        {
+          "frame": 3,
+          "row": 0,
+          "bbox": [
+            36,
+            31,
+            77,
+            124
+          ],
+          "height_px": 93,
+          "width_px": 41,
+          "solid_px": 2550,
+          "ground": 124,
+          "head": {
+            "head_ratio": 1.0,
+            "scale": 1.0,
+            "residual": 19.1,
+            "residual_over_median": 1.0,
+            "template": false,
+            "head_box": [
+              40,
+              31,
+              73,
+              64
+            ]
+          },
+          "colour_l1_to_median": 0.085,
+          "phase": {
+            "label": "contact",
+            "clearance_game_px": 0.0,
+            "stride_ratio": 0.975
+          },
+          "lead": {
+            "mode": "auto-luminance",
+            "front_minus_back_L": 0.0258,
+            "separation_game_px": 19.06,
+            "lead": "near"
+          },
+          "torso_x": 59.9,
+          "torso_method": "trunk",
+          "cell": [
+            0,
+            3
+          ],
+          "source": "Asfour_Idle.png"
+        },
+        {
+          "frame": 4,
+          "row": 0,
+          "bbox": [
+            40,
+            30,
+            82,
+            124
+          ],
+          "height_px": 94,
+          "width_px": 42,
+          "solid_px": 2594,
+          "ground": 124,
+          "head": {
+            "head_ratio": 1.0,
+            "scale": 1.0,
+            "residual": 16.61,
+            "residual_over_median": 0.87,
+            "template": false,
+            "head_box": [
+              45,
+              30,
+              77,
+              63
+            ]
+          },
+          "colour_l1_to_median": 0.0757,
+          "phase": {
+            "label": "contact",
+            "clearance_game_px": 0.0,
+            "stride_ratio": 1.0
+          },
+          "lead": {
+            "mode": "auto-luminance",
+            "front_minus_back_L": 0.0434,
+            "separation_game_px": 19.21,
+            "lead": "near"
+          },
+          "torso_x": 60.1,
+          "torso_method": "trunk",
+          "cell": [
+            0,
+            4
+          ],
+          "source": "Asfour_Idle.png"
+        },
+        {
+          "frame": 5,
+          "row": 0,
+          "bbox": [
+            40,
+            31,
+            82,
+            124
+          ],
+          "height_px": 93,
+          "width_px": 42,
+          "solid_px": 2570,
+          "ground": 124,
+          "head": {
+            "head_ratio": 1.0,
+            "scale": 1.0,
+            "residual": 17.55,
+            "residual_over_median": 0.92,
+            "template": false,
+            "head_box": [
+              44,
+              31,
+              77,
+              64
+            ]
+          },
+          "colour_l1_to_median": 0.0961,
+          "phase": {
+            "label": "contact",
+            "clearance_game_px": 0.0,
+            "stride_ratio": 1.0
+          },
+          "lead": {
+            "mode": "auto-luminance",
+            "front_minus_back_L": 0.0375,
+            "separation_game_px": 19.47,
+            "lead": "near"
+          },
+          "torso_x": 59.6,
+          "torso_method": "trunk",
+          "cell": [
+            0,
+            5
+          ],
+          "source": "Asfour_Idle.png"
+        }
+      ],
+      "identity": {
+        "median_scale": 1.0,
+        "median_residual": 19.1,
+        "reduction": 1,
+        "template": "frame 0",
+        "scales": [
+          0.9,
+          0.92,
+          0.94,
+          0.96,
+          0.98,
+          1.0,
+          1.02,
+          1.04,
+          1.06,
+          1.08,
+          1.1
+        ]
+      },
+      "near_duplicates": {
+        "pairs": [
+          {
+            "pair": [
+              1,
+              2
+            ],
+            "iou_best_shift": 0.9724,
+            "best_shift_src_px": [
+              0,
+              0
+            ],
+            "colour_l1": 0.1341
+          },
+          {
+            "pair": [
+              4,
+              5
+            ],
+            "iou_best_shift": 0.9613,
+            "best_shift_src_px": [
+              0,
+              0
+            ],
+            "colour_l1": 0.1342
+          },
+          {
+            "pair": [
+              0,
+              1
+            ],
+            "iou_best_shift": 0.946,
+            "best_shift_src_px": [
+              0,
+              0
+            ],
+            "colour_l1": 0.1623
+          },
+          {
+            "pair": [
+              0,
+              2
+            ],
+            "iou_best_shift": 0.9347,
+            "best_shift_src_px": [
+              0,
+              0
+            ],
+            "colour_l1": 0.1796
+          },
+          {
+            "pair": [
+              1,
+              5
+            ],
+            "iou_best_shift": 0.9225,
+            "best_shift_src_px": [
+              0,
+              -2
+            ],
+            "colour_l1": 0.1349
+          },
+          {
+            "pair": [
+              1,
+              4
+            ],
+            "iou_best_shift": 0.9193,
+            "best_shift_src_px": [
+              0,
+              -2
+            ],
+            "colour_l1": 0.1342
+          },
+          {
+            "pair": [
+              2,
+              5
+            ],
+            "iou_best_shift": 0.914,
+            "best_shift_src_px": [
+              0,
+              -2
+            ],
+            "colour_l1": 0.1649
+          },
+          {
+            "pair": [
+              2,
+              4
+            ],
+            "iou_best_shift": 0.9116,
+            "best_shift_src_px": [
+              -1,
+              -2
+            ],
+            "colour_l1": 0.1411
+          },
+          {
+            "pair": [
+              0,
+              4
+            ],
+            "iou_best_shift": 0.9095,
+            "best_shift_src_px": [
+              -1,
+              -2
+            ],
+            "colour_l1": 0.181
+          },
+          {
+            "pair": [
+              0,
+              5
+            ],
+            "iou_best_shift": 0.896,
+            "best_shift_src_px": [
+              0,
+              -2
+            ],
+            "colour_l1": 0.1823
+          },
+          {
+            "pair": [
+              3,
+              5
+            ],
+            "iou_best_shift": 0.8928,
+            "best_shift_src_px": [
+              -3,
+              0
+            ],
+            "colour_l1": 0.1564
+          },
+          {
+            "pair": [
+              0,
+              3
+            ],
+            "iou_best_shift": 0.8826,
+            "best_shift_src_px": [
+              3,
+              -2
+            ],
+            "colour_l1": 0.1789
+          },
+          {
+            "pair": [
+              1,
+              3
+            ],
+            "iou_best_shift": 0.8789,
+            "best_shift_src_px": [
+              3,
+              -2
+            ],
+            "colour_l1": 0.1458
+          },
+          {
+            "pair": [
+              2,
+              3
+            ],
+            "iou_best_shift": 0.8787,
+            "best_shift_src_px": [
+              3,
+              -2
+            ],
+            "colour_l1": 0.1486
+          },
+          {
+            "pair": [
+              3,
+              4
+            ],
+            "iou_best_shift": 0.8733,
+            "best_shift_src_px": [
+              -3,
+              0
+            ],
+            "colour_l1": 0.1135
+          }
+        ],
+        "max_shift_src_px": 3
+      },
+      "half_cycle": null,
+      "alternation": {
+        "verdict": "duplicated half-cycle: the same leg leads in both halves",
+        "pairs": [
+          [
+            0,
+            3,
+            true
+          ],
+          [
+            1,
+            4,
+            true
+          ],
+          [
+            2,
+            5,
+            true
+          ]
+        ],
+        "near_leading": 6,
+        "far_leading": 0,
+        "unclear": 0
+      },
+      "torso": {
+        "drift_game_px": 0.51
+      },
+      "row_baselines": {
+        "0": 124
+      },
+      "seam_ranking": [
+        {
+          "from": 3,
+          "to": 4,
+          "mae": 13.21,
+          "over_median": 2.7
+        },
+        {
+          "from": 2,
+          "to": 3,
+          "mae": 12.52,
+          "over_median": 2.56
+        },
+        {
+          "from": 5,
+          "to": 0,
+          "mae": 6.6,
+          "over_median": 1.35
+        },
+        {
+          "from": 0,
+          "to": 1,
+          "mae": 3.2,
+          "over_median": 0.65
+        },
+        {
+          "from": 4,
+          "to": 5,
+          "mae": 2.72,
+          "over_median": 0.56
+        },
+        {
+          "from": 1,
+          "to": 2,
+          "mae": 2.11,
+          "over_median": 0.43
+        }
+      ],
+      "seam": {
+        "frames": 6,
+        "seam": 6.602264404296875,
+        "adjacent_median": 3.1972198486328125,
+        "adjacent_p95": 13.068362426757812,
+        "adjacent_max": 13.205307006835938,
+        "seam_over_median": 2.065001694243866,
+        "seam_over_p95": 0.5052097721730281,
+        "method": "premultiplied RGBA mean absolute difference (0-255); seam = last -> first"
+      }
+    },
+    "run": {
+      "schema": "generate2dsprite.sheet_qc.v1",
+      "check": "frames",
+      "status": "warn",
+      "method": "solid alpha > 127; head ratio by multi-scale template match of the head band against the median frame; best-shift silhouette IoU; phases from ground clearance and stride width; NEAR/FAR lead from the declared NEAR/FAR colours; torso x from the trunk columns of the torso band; seams from forge_core.transition_mae (premultiplied RGBA)",
+      "notProven": [
+        "Pose quality, anatomy, appeal and readability at game scale: look at frames-review.png and the game-size frames.",
+        "That the head band holds only the head: arms raised into it change the match.",
+        "NEAR/FAR leads in auto mode rely on the 'FAR limbs one shade darker' convention; declare the colours to be sure.",
+        "Phase labels come from feet clearance and stride width, not from the pose."
+      ],
+      "checks": [
+        {
+          "id": "identity_head_ratio",
+          "status": "pass",
+          "value": {
+            "0": 1.0,
+            "1": 1.0,
+            "2": 1.0,
+            "3": 1.0,
+            "4": 1.0,
+            "5": 1.0,
+            "6": 1.0,
+            "7": 1.0
+          },
+          "threshold": [
+            0.95,
+            1.05
+          ],
+          "frames": [],
+          "note": "head scale against the median frame (frame 0 template)"
+        },
+        {
+          "id": "identity_residual",
+          "status": "pass",
+          "value": {
+            "0": null,
+            "1": 1.07,
+            "2": 0.87,
+            "3": 0.92,
+            "4": 0.99,
+            "5": 1.22,
+            "6": 1.0,
+            "7": 1.3
+          },
+          "threshold": 1.5,
+          "frames": [],
+          "note": "head match residual over the median: face or costume drift"
+        },
+        {
+          "id": "near_duplicates",
+          "status": "pass",
+          "value": [],
+          "threshold": 0.95,
+          "note": "pairs with best-shift silhouette IoU at or above the threshold and similar colours"
+        },
+        {
+          "id": "phase_coverage",
+          "status": "warn",
+          "value": [
+            [
+              "contact",
+              "narrow",
+              "narrow",
+              "flight"
+            ],
+            [
+              "narrow",
+              "narrow",
+              "narrow",
+              "flight"
+            ]
+          ],
+          "threshold": null,
+          "problems": [
+            "half 1 has no wide-stride contact frame"
+          ],
+          "note": "labels from ground clearance and stride width; they cannot judge the pose itself"
+        },
+        {
+          "id": "leg_alternation",
+          "status": "pass",
+          "value": [
+            "near",
+            "near",
+            "far",
+            "far",
+            "far",
+            "far",
+            "near",
+            "near"
+          ],
+          "threshold": "lead differs between i and i+n/2",
+          "verdict": "alternates",
+          "pairs": [
+            [
+              0,
+              4,
+              false
+            ],
+            [
+              1,
+              5,
+              false
+            ],
+            [
+              2,
+              6,
+              false
+            ],
+            [
+              3,
+              7,
+              false
+            ]
+          ],
+          "mode": "colour",
+          "near_leading": 4,
+          "unclear": 0,
+          "half_cycle": {
+            "pairs": [
+              {
+                "pair": [
+                  0,
+                  4
+                ],
+                "iou_best_shift": 0.6584
+              },
+              {
+                "pair": [
+                  1,
+                  5
+                ],
+                "iou_best_shift": 0.7604
+              },
+              {
+                "pair": [
+                  2,
+                  6
+                ],
+                "iou_best_shift": 0.7415
+              },
+              {
+                "pair": [
+                  3,
+                  7
+                ],
+                "iou_best_shift": 0.7501
+              }
+            ],
+            "adjacent_iou_median": 0.5702,
+            "half_cycle_iou_median": 0.7458
+          },
+          "fix": null
+        },
+        {
+          "id": "torso_drift",
+          "status": "pass",
+          "value": 1.05,
+          "threshold": 2.0,
+          "method": "trunk",
+          "median_x": 61.0,
+          "note": "range of the torso x in game px; scale_frames --root-lock torso-x removes it"
+        },
+        {
+          "id": "row_baseline",
+          "status": "pass",
+          "value": 0.0,
+          "threshold": 0.5,
+          "baselines": {
+            "0": 124
+          },
+          "note": "ground line of each sheet row; scale_frames --row-baseline aligns them"
+        },
+        {
+          "id": "seam",
+          "status": "pass",
+          "value": 1.19,
+          "threshold": 1.5,
+          "transitions": [],
+          "note": "largest frame-to-frame change over the median step; review these joins first"
+        }
+      ],
+      "inputs": [
+        {
+          "path": "../../../Assets/Characters/Asfour/Sprites/Asfour_Run.png",
+          "sha256": "ba54ff6ca50eb3aa123161b29b94e1cf9538b5f6bb31e906e1a1d22a47bcabcb",
+          "bytes": 51609
+        }
+      ],
+      "outputs": [
+        {
+          "path": "frames-review.png",
+          "sha256": "afafbb8a3da13678c4415be7b88103e57898cf3f86ddff333c9100352be2f52a",
+          "bytes": 49931
+        }
+      ],
+      "tool": {
+        "name": "sheet_qc.py",
+        "version": "0.4.0"
+      },
+      "grid": {
+        "rows": 1,
+        "cols": 8
+      },
+      "input": {
+        "sheet": {
+          "sha256": "ba54ff6ca50eb3aa123161b29b94e1cf9538b5f6bb31e906e1a1d22a47bcabcb",
+          "size": [
+            1024,
+            128
+          ],
+          "source_mode": "RGBA",
+          "bit_depth": 8,
+          "conversion": "none",
+          "keyed": null
+        },
+        "slicing": {
+          "method": "ownership (forge_core.ownership_slice, haze drop): solid components to the cell holding most of their pixels, soft pixels to the owner they reach through soft pixels; nominal cell origin plus one shared padding",
+          "haze": "drop",
+          "threshold": 127,
+          "min_area": 64,
+          "attach_radius": 6,
+          "cells_used": 8,
+          "unused_cells_px": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "canvas": [
+            128,
+            128
+          ],
+          "frame_origins_in_sheet": [
+            [
+              0,
+              0
+            ],
+            [
+              128,
+              0
+            ],
+            [
+              256,
+              0
+            ],
+            [
+              384,
+              0
+            ],
+            [
+              512,
+              0
+            ],
+            [
+              640,
+              0
+            ],
+            [
+              768,
+              0
+            ],
+            [
+              896,
+              0
+            ]
+          ],
+          "dropped_px": 0,
+          "dropped_max_alpha": 0
+        }
+      },
+      "params": {
+        "cycle": "run",
+        "facing": "right",
+        "game_pixel": 1.0,
+        "frames_per_row": 8,
+        "loop": true,
+        "alpha_threshold": 127,
+        "reference_frame": 0,
+        "head_frac": 0.35,
+        "torso_band": [
+          0.4,
+          0.6
+        ],
+        "torso_colors": [],
+        "near_colors": [
+          "#334565",
+          "#354869"
+        ],
+        "far_colors": [
+          "#1c2b48",
+          "#15233b"
+        ],
+        "colour_tolerance": 14.0,
+        "leg_band": 0.3
+      },
+      "cells": [
+        {
+          "frame": 0,
+          "row": 0,
+          "bbox": [
+            23,
+            38,
+            96,
+            124
+          ],
+          "height_px": 86,
+          "width_px": 73,
+          "solid_px": 2108,
+          "ground": 124,
+          "head": {
+            "head_ratio": 1.0,
+            "scale": 1.0,
+            "residual": 0.0,
+            "residual_over_median": null,
+            "template": true,
+            "head_box": [
+              43,
+              38,
+              83,
+              68
+            ]
+          },
+          "colour_l1_to_median": 0.1274,
+          "phase": {
+            "label": "contact",
+            "clearance_game_px": 0.0,
+            "stride_ratio": 0.973
+          },
+          "lead": {
+            "mode": "colour",
+            "near_px": 155,
+            "far_px": 181,
+            "near_x": 76.3,
+            "far_x": 49.6,
+            "separation_game_px": 26.65,
+            "lead": "near"
+          },
+          "torso_x": 60.5,
+          "torso_method": "trunk",
+          "cell": [
+            0,
+            0
+          ],
+          "source": "Asfour_Run.png"
+        },
+        {
+          "frame": 1,
+          "row": 0,
+          "bbox": [
+            37,
+            37,
+            86,
+            124
+          ],
+          "height_px": 87,
+          "width_px": 49,
+          "solid_px": 1897,
+          "ground": 124,
+          "head": {
+            "head_ratio": 1.0,
+            "scale": 1.0,
+            "residual": 26.64,
+            "residual_over_median": 1.07,
+            "template": false,
+            "head_box": [
+              46,
+              37,
+              82,
+              67
+            ]
+          },
+          "colour_l1_to_median": 0.1695,
+          "phase": {
+            "label": "narrow",
+            "clearance_game_px": 0.0,
+            "stride_ratio": 0.227
+          },
+          "lead": {
+            "mode": "colour",
+            "near_px": 137,
+            "far_px": 107,
+            "near_x": 64.4,
+            "far_x": 56.9,
+            "separation_game_px": 7.54,
+            "lead": "near"
+          },
+          "torso_x": 60.9,
+          "torso_method": "trunk",
+          "cell": [
+            0,
+            1
+          ],
+          "source": "Asfour_Run.png"
+        },
+        {
+          "frame": 2,
+          "row": 0,
+          "bbox": [
+            27,
+            38,
+            89,
+            124
+          ],
+          "height_px": 86,
+          "width_px": 62,
+          "solid_px": 2010,
+          "ground": 124,
+          "head": {
+            "head_ratio": 1.0,
+            "scale": 1.0,
+            "residual": 21.6,
+            "residual_over_median": 0.87,
+            "template": false,
+            "head_box": [
+              43,
+              38,
+              84,
+              68
+            ]
+          },
+          "colour_l1_to_median": 0.1405,
+          "phase": {
+            "label": "narrow",
+            "clearance_game_px": 0.0,
+            "stride_ratio": 0.533
+          },
+          "lead": {
+            "mode": "colour",
+            "near_px": 157,
+            "far_px": 138,
+            "near_x": 41.2,
+            "far_x": 62.0,
+            "separation_game_px": 20.74,
+            "lead": "far"
+          },
+          "torso_x": 60.5,
+          "torso_method": "trunk",
+          "cell": [
+            0,
+            2
+          ],
+          "source": "Asfour_Run.png"
+        },
+        {
+          "frame": 3,
+          "row": 0,
+          "bbox": [
+            26,
+            37,
+            100,
+            121
+          ],
+          "height_px": 84,
+          "width_px": 74,
+          "solid_px": 2063,
+          "ground": 121,
+          "head": {
+            "head_ratio": 1.0,
+            "scale": 1.0,
+            "residual": 22.89,
+            "residual_over_median": 0.92,
+            "template": false,
+            "head_box": [
+              45,
+              37,
+              83,
+              66
+            ]
+          },
+          "colour_l1_to_median": 0.1649,
+          "phase": {
+            "label": "flight",
+            "clearance_game_px": 3.0,
+            "stride_ratio": 0.333
+          },
+          "lead": {
+            "mode": "colour",
+            "near_px": 61,
+            "far_px": 210,
+            "near_x": 48.4,
+            "far_x": 75.7,
+            "separation_game_px": 27.28,
+            "lead": "far"
+          },
+          "torso_x": 61.0,
+          "torso_method": "trunk",
+          "cell": [
+            0,
+            3
+          ],
+          "source": "Asfour_Run.png"
+        },
+        {
+          "frame": 4,
+          "row": 0,
+          "bbox": [
+            20,
+            39,
+            96,
+            123
+          ],
+          "height_px": 84,
+          "width_px": 76,
+          "solid_px": 1975,
+          "ground": 123,
+          "head": {
+            "head_ratio": 1.0,
+            "scale": 1.0,
+            "residual": 24.52,
+            "residual_over_median": 0.99,
+            "template": false,
+            "head_box": [
+              48,
+              39,
+              83,
+              68
+            ]
+          },
+          "colour_l1_to_median": 0.173,
+          "phase": {
+            "label": "narrow",
+            "clearance_game_px": 1.0,
+            "stride_ratio": 0.32
+          },
+          "lead": {
+            "mode": "colour",
+            "near_px": 29,
+            "far_px": 192,
+            "near_x": 46.1,
+            "far_x": 74.2,
+            "separation_game_px": 28.14,
+            "lead": "far"
+          },
+          "torso_x": 60.5,
+          "torso_method": "trunk",
+          "cell": [
+            0,
+            4
+          ],
+          "source": "Asfour_Run.png"
+        },
+        {
+          "frame": 5,
+          "row": 0,
+          "bbox": [
+            33,
+            38,
+            88,
+            124
+          ],
+          "height_px": 86,
+          "width_px": 55,
+          "solid_px": 1835,
+          "ground": 124,
+          "head": {
+            "head_ratio": 1.0,
+            "scale": 1.0,
+            "residual": 30.34,
+            "residual_over_median": 1.22,
+            "template": false,
+            "head_box": [
+              51,
+              38,
+              82,
+              68
+            ]
+          },
+          "colour_l1_to_median": 0.1459,
+          "phase": {
+            "label": "narrow",
+            "clearance_game_px": 0.0,
+            "stride_ratio": 0.227
+          },
+          "lead": {
+            "mode": "colour",
+            "near_px": 66,
+            "far_px": 190,
+            "near_x": 54.5,
+            "far_x": 62.2,
+            "separation_game_px": 7.68,
+            "lead": "far"
+          },
+          "torso_x": 61.4,
+          "torso_method": "trunk",
+          "cell": [
+            0,
+            5
+          ],
+          "source": "Asfour_Run.png"
+        },
+        {
+          "frame": 6,
+          "row": 0,
+          "bbox": [
+            29,
+            38,
+            89,
+            124
+          ],
+          "height_px": 86,
+          "width_px": 60,
+          "solid_px": 1952,
+          "ground": 124,
+          "head": {
+            "head_ratio": 1.0,
+            "scale": 1.0,
+            "residual": 24.83,
+            "residual_over_median": 1.0,
+            "template": false,
+            "head_box": [
+              46,
+              38,
+              82,
+              68
+            ]
+          },
+          "colour_l1_to_median": 0.1696,
+          "phase": {
+            "label": "narrow",
+            "clearance_game_px": 0.0,
+            "stride_ratio": 0.533
+          },
+          "lead": {
+            "mode": "colour",
+            "near_px": 27,
+            "far_px": 187,
+            "near_x": 62.1,
+            "far_x": 44.0,
+            "separation_game_px": 18.1,
+            "lead": "near"
+          },
+          "torso_x": 61.5,
+          "torso_method": "trunk",
+          "cell": [
+            0,
+            6
+          ],
+          "source": "Asfour_Run.png"
+        },
+        {
+          "frame": 7,
+          "row": 0,
+          "bbox": [
+            24,
+            37,
+            100,
+            119
+          ],
+          "height_px": 82,
+          "width_px": 76,
+          "solid_px": 1929,
+          "ground": 119,
+          "head": {
+            "head_ratio": 1.0,
+            "scale": 1.0,
+            "residual": 32.25,
+            "residual_over_median": 1.3,
+            "template": false,
+            "head_box": [
+              51,
+              37,
+              81,
+              66
+            ]
+          },
+          "colour_l1_to_median": 0.1295,
+          "phase": {
+            "label": "flight",
+            "clearance_game_px": 5.0,
+            "stride_ratio": 1.0
+          },
+          "lead": {
+            "mode": "colour",
+            "near_px": 166,
+            "far_px": 161,
+            "near_x": 79.9,
+            "far_x": 51.3,
+            "separation_game_px": 28.52,
+            "lead": "near"
+          },
+          "torso_x": 61.0,
+          "torso_method": "trunk",
+          "cell": [
+            0,
+            7
+          ],
+          "source": "Asfour_Run.png"
+        }
+      ],
+      "identity": {
+        "median_scale": 1.0,
+        "median_residual": 24.83,
+        "reduction": 1,
+        "template": "frame 0",
+        "scales": [
+          0.9,
+          0.92,
+          0.94,
+          0.96,
+          0.98,
+          1.0,
+          1.02,
+          1.04,
+          1.06,
+          1.08,
+          1.1
+        ]
+      },
+      "near_duplicates": {
+        "pairs": [
+          {
+            "pair": [
+              0,
+              3
+            ],
+            "iou_best_shift": 0.7764,
+            "best_shift_src_px": [
+              -1,
+              3
+            ],
+            "colour_l1": 0.2429
+          },
+          {
+            "pair": [
+              1,
+              5
+            ],
+            "iou_best_shift": 0.7604,
+            "best_shift_src_px": [
+              0,
+              0
+            ],
+            "colour_l1": 0.2596
+          },
+          {
+            "pair": [
+              3,
+              7
+            ],
+            "iou_best_shift": 0.7501,
+            "best_shift_src_px": [
+              0,
+              0
+            ],
+            "colour_l1": 0.2445
+          },
+          {
+            "pair": [
+              2,
+              6
+            ],
+            "iou_best_shift": 0.7415,
+            "best_shift_src_px": [
+              -1,
+              1
+            ],
+            "colour_l1": 0.2653
+          },
+          {
+            "pair": [
+              3,
+              4
+            ],
+            "iou_best_shift": 0.7031,
+            "best_shift_src_px": [
+              1,
+              -2
+            ],
+            "colour_l1": 0.2724
+          },
+          {
+            "pair": [
+              4,
+              7
+            ],
+            "iou_best_shift": 0.6989,
+            "best_shift_src_px": [
+              -1,
+              1
+            ],
+            "colour_l1": 0.2471
+          },
+          {
+            "pair": [
+              0,
+              4
+            ],
+            "iou_best_shift": 0.6584,
+            "best_shift_src_px": [
+              1,
+              3
+            ],
+            "colour_l1": 0.2271
+          },
+          {
+            "pair": [
+              0,
+              7
+            ],
+            "iou_best_shift": 0.6305,
+            "best_shift_src_px": [
+              0,
+              3
+            ],
+            "colour_l1": 0.1934
+          },
+          {
+            "pair": [
+              1,
+              2
+            ],
+            "iou_best_shift": 0.6245,
+            "best_shift_src_px": [
+              -1,
+              0
+            ],
+            "colour_l1": 0.2465
+          },
+          {
+            "pair": [
+              1,
+              6
+            ],
+            "iou_best_shift": 0.5912,
+            "best_shift_src_px": [
+              -1,
+              0
+            ],
+            "colour_l1": 0.3065
+          },
+          {
+            "pair": [
+              2,
+              5
+            ],
+            "iou_best_shift": 0.5732,
+            "best_shift_src_px": [
+              1,
+              -1
+            ],
+            "colour_l1": 0.223
+          },
+          {
+            "pair": [
+              5,
+              6
+            ],
+            "iou_best_shift": 0.5727,
+            "best_shift_src_px": [
+              0,
+              0
+            ],
+            "colour_l1": 0.1906
+          },
+          {
+            "pair": [
+              2,
+              3
+            ],
+            "iou_best_shift": 0.5677,
+            "best_shift_src_px": [
+              0,
+              1
+            ],
+            "colour_l1": 0.23
+          },
+          {
+            "pair": [
+              0,
+              2
+            ],
+            "iou_best_shift": 0.5658,
+            "best_shift_src_px": [
+              -1,
+              1
+            ],
+            "colour_l1": 0.1788
+          },
+          {
+            "pair": [
+              5,
+              7
+            ],
+            "iou_best_shift": 0.5644,
+            "best_shift_src_px": [
+              1,
+              0
+            ],
+            "colour_l1": 0.2128
+          },
+          {
+            "pair": [
+              4,
+              5
+            ],
+            "iou_best_shift": 0.5596,
+            "best_shift_src_px": [
+              0,
+              0
+            ],
+            "colour_l1": 0.2676
+          },
+          {
+            "pair": [
+              0,
+              1
+            ],
+            "iou_best_shift": 0.5529,
+            "best_shift_src_px": [
+              1,
+              1
+            ],
+            "colour_l1": 0.1958
+          },
+          {
+            "pair": [
+              6,
+              7
+            ],
+            "iou_best_shift": 0.5456,
+            "best_shift_src_px": [
+              1,
+              0
+            ],
+            "colour_l1": 0.2132
+          },
+          {
+            "pair": [
+              2,
+              4
+            ],
+            "iou_best_shift": 0.541,
+            "best_shift_src_px": [
+              0,
+              -1
+            ],
+            "colour_l1": 0.2428
+          },
+          {
+            "pair": [
+              2,
+              7
+            ],
+            "iou_best_shift": 0.5405,
+            "best_shift_src_px": [
+              0,
+              1
+            ],
+            "colour_l1": 0.2337
+          },
+          {
+            "pair": [
+              3,
+              6
+            ],
+            "iou_best_shift": 0.5249,
+            "best_shift_src_px": [
+              1,
+              -1
+            ],
+            "colour_l1": 0.1889
+          },
+          {
+            "pair": [
+              1,
+              4
+            ],
+            "iou_best_shift": 0.5244,
+            "best_shift_src_px": [
+              -2,
+              0
+            ],
+            "colour_l1": 0.2532
+          },
+          {
+            "pair": [
+              1,
+              3
+            ],
+            "iou_best_shift": 0.5202,
+            "best_shift_src_px": [
+              -1,
+              2
+            ],
+            "colour_l1": 0.2907
+          },
+          {
+            "pair": [
+              3,
+              5
+            ],
+            "iou_best_shift": 0.5191,
+            "best_shift_src_px": [
+              0,
+              -2
+            ],
+            "colour_l1": 0.214
+          },
+          {
+            "pair": [
+              4,
+              6
+            ],
+            "iou_best_shift": 0.5162,
+            "best_shift_src_px": [
+              0,
+              0
+            ],
+            "colour_l1": 0.2923
+          },
+          {
+            "pair": [
+              0,
+              6
+            ],
+            "iou_best_shift": 0.511,
+            "best_shift_src_px": [
+              0,
+              1
+            ],
+            "colour_l1": 0.2619
+          },
+          {
+            "pair": [
+              1,
+              7
+            ],
+            "iou_best_shift": 0.5063,
+            "best_shift_src_px": [
+              -1,
+              1
+            ],
+            "colour_l1": 0.2377
+          },
+          {
+            "pair": [
+              0,
+              5
+            ],
+            "iou_best_shift": 0.484,
+            "best_shift_src_px": [
+              0,
+              1
+            ],
+            "colour_l1": 0.2397
+          }
+        ],
+        "max_shift_src_px": 3
+      },
+      "half_cycle": {
+        "pairs": [
+          {
+            "pair": [
+              0,
+              4
+            ],
+            "iou_best_shift": 0.6584
+          },
+          {
+            "pair": [
+              1,
+              5
+            ],
+            "iou_best_shift": 0.7604
+          },
+          {
+            "pair": [
+              2,
+              6
+            ],
+            "iou_best_shift": 0.7415
+          },
+          {
+            "pair": [
+              3,
+              7
+            ],
+            "iou_best_shift": 0.7501
+          }
+        ],
+        "adjacent_iou_median": 0.5702,
+        "half_cycle_iou_median": 0.7458
+      },
+      "alternation": {
+        "verdict": "alternates",
+        "pairs": [
+          [
+            0,
+            4,
+            false
+          ],
+          [
+            1,
+            5,
+            false
+          ],
+          [
+            2,
+            6,
+            false
+          ],
+          [
+            3,
+            7,
+            false
+          ]
+        ],
+        "near_leading": 4,
+        "far_leading": 4,
+        "unclear": 0
+      },
+      "torso": {
+        "drift_game_px": 1.05
+      },
+      "row_baselines": {
+        "0": 124
+      },
+      "seam_ranking": [
+        {
+          "from": 7,
+          "to": 0,
+          "mae": 12.86,
+          "over_median": 1.19
+        },
+        {
+          "from": 0,
+          "to": 1,
+          "mae": 12.07,
+          "over_median": 1.12
+        },
+        {
+          "from": 2,
+          "to": 3,
+          "mae": 11.34,
+          "over_median": 1.05
+        },
+        {
+          "from": 6,
+          "to": 7,
+          "mae": 11.08,
+          "over_median": 1.02
+        },
+        {
+          "from": 5,
+          "to": 6,
+          "mae": 10.56,
+          "over_median": 0.98
+        },
+        {
+          "from": 4,
+          "to": 5,
+          "mae": 10.31,
+          "over_median": 0.95
+        },
+        {
+          "from": 3,
+          "to": 4,
+          "mae": 9.95,
+          "over_median": 0.92
+        },
+        {
+          "from": 1,
+          "to": 2,
+          "mae": 9.64,
+          "over_median": 0.89
+        }
+      ],
+      "seam": {
+        "frames": 8,
+        "seam": 12.858001708984375,
+        "adjacent_median": 10.559585571289062,
+        "adjacent_p95": 11.852035522460938,
+        "adjacent_max": 12.071395874023438,
+        "seam_over_median": 1.2176615855024255,
+        "seam_over_p95": 1.084877081630157,
+        "method": "premultiplied RGBA mean absolute difference (0-255); seam = last -> first"
+      }
+    }
+  },
+  "motionAnalysis": {
+    "idle": {
+      "kind": "sprite-gen-motion-report",
+      "version": 1,
+      "status": "needs-review",
+      "frame_count": 6,
+      "duration_seconds": 0.6,
+      "size": [
+        128,
+        128
+      ],
+      "anchor_px": [
+        64.0,
+        124.0
+      ],
+      "facing": "right",
+      "contacts": [],
+      "foot_box": null,
+      "duplicate_frames": {
+        "exact": 0,
+        "adjacent_exact": 0,
+        "exact_silhouette": 0,
+        "near_silhouette": 0
+      },
+      "motion": {
+        "present": true,
+        "changed_transitions": 5,
+        "silhouette_changed_transitions": 5,
+        "silhouette_change_per_second": 1.2708566484037969
+      },
+      "frames": [
+        {
+          "frame": 0,
+          "time_seconds": 0.0,
+          "duration_seconds": 0.1,
+          "bbox": [
+            39,
+            28,
+            81,
+            124
+          ],
+          "anchor_px": [
+            64.0,
+            124.0
+          ],
+          "bbox_from_anchor": [
+            -25.0,
+            -96.0,
+            17.0,
+            0.0
+          ],
+          "centroid_px": [
+            60.35597014925373,
+            77.81455223880597
+          ],
+          "opaque_pixels": 2680,
+          "edge_sides": []
+        },
+        {
+          "frame": 1,
+          "time_seconds": 0.1,
+          "duration_seconds": 0.1,
+          "bbox": [
+            40,
+            28,
+            81,
+            124
+          ],
+          "anchor_px": [
+            64.0,
+            124.0
+          ],
+          "bbox_from_anchor": [
+            -24.0,
+            -96.0,
+            17.0,
+            0.0
+          ],
+          "centroid_px": [
+            60.4029423003439,
+            78.06515093618647
+          ],
+          "opaque_pixels": 2617,
+          "edge_sides": []
+        },
+        {
+          "frame": 2,
+          "time_seconds": 0.2,
+          "duration_seconds": 0.1,
+          "bbox": [
+            40,
+            28,
+            81,
+            124
+          ],
+          "anchor_px": [
+            64.0,
+            124.0
+          ],
+          "bbox_from_anchor": [
+            -24.0,
+            -96.0,
+            17.0,
+            0.0
+          ],
+          "centroid_px": [
+            60.321511179645334,
+            78.1195065535852
+          ],
+          "opaque_pixels": 2594,
+          "edge_sides": []
+        },
+        {
+          "frame": 3,
+          "time_seconds": 0.30000000000000004,
+          "duration_seconds": 0.1,
+          "bbox": [
+            36,
+            31,
+            77,
+            124
+          ],
+          "anchor_px": [
+            64.0,
+            124.0
+          ],
+          "bbox_from_anchor": [
+            -28.0,
+            -93.0,
+            13.0,
+            0.0
+          ],
+          "centroid_px": [
+            56.712941176470586,
+            79.66666666666667
+          ],
+          "opaque_pixels": 2550,
+          "edge_sides": []
+        },
+        {
+          "frame": 4,
+          "time_seconds": 0.4,
+          "duration_seconds": 0.1,
+          "bbox": [
+            40,
+            30,
+            82,
+            124
+          ],
+          "anchor_px": [
+            64.0,
+            124.0
+          ],
+          "bbox_from_anchor": [
+            -24.0,
+            -94.0,
+            18.0,
+            0.0
+          ],
+          "centroid_px": [
+            60.97686969930609,
+            79.55474171164225
+          ],
+          "opaque_pixels": 2594,
+          "edge_sides": []
+        },
+        {
+          "frame": 5,
+          "time_seconds": 0.5,
+          "duration_seconds": 0.1,
+          "bbox": [
+            40,
+            31,
+            82,
+            124
+          ],
+          "anchor_px": [
+            64.0,
+            124.0
+          ],
+          "bbox_from_anchor": [
+            -24.0,
+            -93.0,
+            18.0,
+            0.0
+          ],
+          "centroid_px": [
+            60.71050583657588,
+            79.69416342412451
+          ],
+          "opaque_pixels": 2570,
+          "edge_sides": []
+        }
+      ],
+      "bbox_stats": {
+        "union": [
+          36,
+          28,
+          82,
+          124
+        ],
+        "width_range": [
+          41,
+          42
+        ],
+        "height_range": [
+          93,
+          96
+        ],
+        "bottom_range": [
+          124,
+          124
+        ]
+      },
+      "edge_contact": {
+        "frames": [],
+        "sides": {
+          "left": [],
+          "top": [],
+          "right": [],
+          "bottom": []
+        }
+      },
+      "contact_candidates": [],
+      "confidence": 0.0,
+      "sequence": {
+        "source": "C:\\Users\\youssefvdel\\Projects\\einab-man-game\\tmp\\asfour-set-v2\\idle-frames\\asset.json",
+        "state": null,
+        "fps_override": null,
+        "frame_count": 6,
+        "size": [
+          128,
+          128
+        ],
+        "anchor_px": [
+          64.0,
+          124.0
+        ],
+        "durations_seconds": [
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1
+        ]
+      },
+      "source_fingerprints": {
+        "C:\\Users\\youssefvdel\\Projects\\einab-man-game\\tmp\\asfour-set-v2\\idle-frames\\asset.json": "b107ce5e901f9bae7a0f2867594d16b0e0c625fc1d5da5a942cca9656dc96d31",
+        "C:\\Users\\youssefvdel\\Projects\\einab-man-game\\tmp\\asfour-set-v2\\idle-frames\\frame-0.png": "5cdc530a0b1e4caee7a04ead1235e8e2ee1caf3f0856c5eca1c484d856fa9793",
+        "C:\\Users\\youssefvdel\\Projects\\einab-man-game\\tmp\\asfour-set-v2\\idle-frames\\frame-1.png": "6f56ca7ea5eefb3c8e3a51dde8b72f1bc0b83fe6e9fc26d97be7a273cb50ae7d",
+        "C:\\Users\\youssefvdel\\Projects\\einab-man-game\\tmp\\asfour-set-v2\\idle-frames\\frame-2.png": "217dde4bb9e2081eeb673fae7b02f35336dc720eff664983b358efa406fe6237",
+        "C:\\Users\\youssefvdel\\Projects\\einab-man-game\\tmp\\asfour-set-v2\\idle-frames\\frame-3.png": "f1e408b134726f3e0bb9fb9c697578e6aae0870ded315a8a2a47e71614e53b2a",
+        "C:\\Users\\youssefvdel\\Projects\\einab-man-game\\tmp\\asfour-set-v2\\idle-frames\\frame-4.png": "4018786f7582593e01b74e6da4cd83a1e9673a1bac514397e775fd4d2009e877",
+        "C:\\Users\\youssefvdel\\Projects\\einab-man-game\\tmp\\asfour-set-v2\\idle-frames\\frame-5.png": "6272d228b863d3dacaa183b693939d57e4d7b9eeb5bc5be73926d73c8d00f5cc"
+      },
+      "stride_verified": false,
+      "foot_velocity_px_per_second": null,
+      "stride_px_per_second": null,
+      "warnings": [
+        "Ground contact is unknown: provide both manual contacts and a single-foot ROI; silhouette bottoms do not identify a planted foot."
+      ],
+      "method": {
+        "silhouette": "alpha > 0 in source canvas coordinates; bbox right/bottom are exclusive",
+        "near_silhouette_iou": 0.98,
+        "duplicates": "Counts frames matching an earlier frame; near excludes exact silhouette matches. No time or frames are removed.",
+        "motion": "Adjacent visible pixel changes; silhouette XOR/union summed over full duration. No loop-seam assumption.",
+        "contact": "User-declared same-foot stance spans plus isolated ROI alpha centroid; no automatic contact or facing inference.",
+        "timing": "Cumulative frame-start seconds; repeated tracked poses use their first onset with all intervening durations retained. Final hold is included in duration but has no displacement endpoint.",
+        "velocity": "Endpoint horizontal displacement / pose-onset elapsed seconds; positive = image right. Stride is absolute velocity under manual ground-contact assumptions.",
+        "confidence": "0.9 = at least 3 distinct poses, stable baseline/shape, monotonic near-linear motion and consistent spans. Heuristic conditional confidence, not a calibrated contact probability.",
+        "sequence": "Identity of the analysed sequence: source, atlas state, fps override, frame count, size, anchor and effective per-frame durations. A consumer applying the stride must match all of it and source_fingerprints; another state or frame rate of the same files is a different sequence."
+      }
+    },
+    "run": {
+      "kind": "sprite-gen-motion-report",
+      "version": 1,
+      "status": "needs-review",
+      "frame_count": 8,
+      "duration_seconds": 0.6666666666666666,
+      "size": [
+        128,
+        128
+      ],
+      "anchor_px": [
+        64.0,
+        124.0
+      ],
+      "facing": "right",
+      "contacts": [],
+      "foot_box": null,
+      "duplicate_frames": {
+        "exact": 0,
+        "adjacent_exact": 0,
+        "exact_silhouette": 0,
+        "near_silhouette": 0
+      },
+      "motion": {
+        "present": true,
+        "changed_transitions": 7,
+        "silhouette_changed_transitions": 7,
+        "silhouette_change_per_second": 4.486272873758164
+      },
+      "frames": [
+        {
+          "frame": 0,
+          "time_seconds": 0.0,
+          "duration_seconds": 0.08333333333333333,
+          "bbox": [
+            23,
+            38,
+            96,
+            124
+          ],
+          "anchor_px": [
+            64.0,
+            124.0
+          ],
+          "bbox_from_anchor": [
+            -41.0,
+            -86.0,
+            32.0,
+            0.0
+          ],
+          "centroid_px": [
+            62.690702087286525,
+            80.2314990512334
+          ],
+          "opaque_pixels": 2108,
+          "edge_sides": []
+        },
+        {
+          "frame": 1,
+          "time_seconds": 0.08333333333333333,
+          "duration_seconds": 0.08333333333333333,
+          "bbox": [
+            37,
+            37,
+            86,
+            124
+          ],
+          "anchor_px": [
+            64.0,
+            124.0
+          ],
+          "bbox_from_anchor": [
+            -27.0,
+            -87.0,
+            22.0,
+            0.0
+          ],
+          "centroid_px": [
+            61.97865050079072,
+            77.44254085397996
+          ],
+          "opaque_pixels": 1897,
+          "edge_sides": []
+        },
+        {
+          "frame": 2,
+          "time_seconds": 0.16666666666666666,
+          "duration_seconds": 0.08333333333333333,
+          "bbox": [
+            27,
+            38,
+            89,
+            124
+          ],
+          "anchor_px": [
+            64.0,
+            124.0
+          ],
+          "bbox_from_anchor": [
+            -37.0,
+            -86.0,
+            25.0,
+            0.0
+          ],
+          "centroid_px": [
+            60.497014925373136,
+            78.89004975124378
+          ],
+          "opaque_pixels": 2010,
+          "edge_sides": []
+        },
+        {
+          "frame": 3,
+          "time_seconds": 0.25,
+          "duration_seconds": 0.08333333333333333,
+          "bbox": [
+            26,
+            37,
+            100,
+            121
+          ],
+          "anchor_px": [
+            64.0,
+            124.0
+          ],
+          "bbox_from_anchor": [
+            -38.0,
+            -87.0,
+            36.0,
+            -3.0
+          ],
+          "centroid_px": [
+            64.05113911778963,
+            77.29253514299563
+          ],
+          "opaque_pixels": 2063,
+          "edge_sides": []
+        },
+        {
+          "frame": 4,
+          "time_seconds": 0.3333333333333333,
+          "duration_seconds": 0.08333333333333333,
+          "bbox": [
+            20,
+            39,
+            96,
+            123
+          ],
+          "anchor_px": [
+            64.0,
+            124.0
+          ],
+          "bbox_from_anchor": [
+            -44.0,
+            -85.0,
+            32.0,
+            -1.0
+          ],
+          "centroid_px": [
+            62.65746835443038,
+            79.08025316455696
+          ],
+          "opaque_pixels": 1975,
+          "edge_sides": []
+        },
+        {
+          "frame": 5,
+          "time_seconds": 0.41666666666666663,
+          "duration_seconds": 0.08333333333333333,
+          "bbox": [
+            33,
+            38,
+            88,
+            124
+          ],
+          "anchor_px": [
+            64.0,
+            124.0
+          ],
+          "bbox_from_anchor": [
+            -31.0,
+            -86.0,
+            24.0,
+            0.0
+          ],
+          "centroid_px": [
+            62.082561307901905,
+            78.69564032697548
+          ],
+          "opaque_pixels": 1835,
+          "edge_sides": []
+        },
+        {
+          "frame": 6,
+          "time_seconds": 0.49999999999999994,
+          "duration_seconds": 0.08333333333333333,
+          "bbox": [
+            29,
+            38,
+            89,
+            124
+          ],
+          "anchor_px": [
+            64.0,
+            124.0
+          ],
+          "bbox_from_anchor": [
+            -35.0,
+            -86.0,
+            25.0,
+            0.0
+          ],
+          "centroid_px": [
+            60.98770491803279,
+            78.44108606557377
+          ],
+          "opaque_pixels": 1952,
+          "edge_sides": []
+        },
+        {
+          "frame": 7,
+          "time_seconds": 0.5833333333333333,
+          "duration_seconds": 0.08333333333333333,
+          "bbox": [
+            24,
+            37,
+            100,
+            119
+          ],
+          "anchor_px": [
+            64.0,
+            124.0
+          ],
+          "bbox_from_anchor": [
+            -40.0,
+            -87.0,
+            36.0,
+            -5.0
+          ],
+          "centroid_px": [
+            64.1215655780197,
+            78.39683773976154
+          ],
+          "opaque_pixels": 1929,
+          "edge_sides": []
+        }
+      ],
+      "bbox_stats": {
+        "union": [
+          20,
+          37,
+          100,
+          124
+        ],
+        "width_range": [
+          49,
+          76
+        ],
+        "height_range": [
+          82,
+          87
+        ],
+        "bottom_range": [
+          119,
+          124
+        ]
+      },
+      "edge_contact": {
+        "frames": [],
+        "sides": {
+          "left": [],
+          "top": [],
+          "right": [],
+          "bottom": []
+        }
+      },
+      "contact_candidates": [],
+      "confidence": 0.0,
+      "sequence": {
+        "source": "C:\\Users\\youssefvdel\\Projects\\einab-man-game\\tmp\\asfour-set-v2\\run-frames\\asset.json",
+        "state": null,
+        "fps_override": null,
+        "frame_count": 8,
+        "size": [
+          128,
+          128
+        ],
+        "anchor_px": [
+          64.0,
+          124.0
+        ],
+        "durations_seconds": [
+          0.08333333333333333,
+          0.08333333333333333,
+          0.08333333333333333,
+          0.08333333333333333,
+          0.08333333333333333,
+          0.08333333333333333,
+          0.08333333333333333,
+          0.08333333333333333
+        ]
+      },
+      "source_fingerprints": {
+        "C:\\Users\\youssefvdel\\Projects\\einab-man-game\\tmp\\asfour-set-v2\\run-frames\\asset.json": "459a08e384b3cc712f232445a743ec3151963257325a090093e9c9f9ed82fe11",
+        "C:\\Users\\youssefvdel\\Projects\\einab-man-game\\tmp\\asfour-set-v2\\run-frames\\frame-0.png": "b8f937d974460cac4cb9922a0482fb3e9084b26e39e7a2d72286f290957cfe2c",
+        "C:\\Users\\youssefvdel\\Projects\\einab-man-game\\tmp\\asfour-set-v2\\run-frames\\frame-1.png": "ae7bf2d167737b11c6fb000212f9c56874c04214433b50d160be9260e4ccb6b7",
+        "C:\\Users\\youssefvdel\\Projects\\einab-man-game\\tmp\\asfour-set-v2\\run-frames\\frame-2.png": "786b668bc3d1652ca3f943f7dc062ef51b1975809452bac4741afeb3e808fd32",
+        "C:\\Users\\youssefvdel\\Projects\\einab-man-game\\tmp\\asfour-set-v2\\run-frames\\frame-3.png": "6a9d8b9284a9ed497afd83905190a82942582371849e8ed2f0b7523543309a36",
+        "C:\\Users\\youssefvdel\\Projects\\einab-man-game\\tmp\\asfour-set-v2\\run-frames\\frame-4.png": "2330161ecec4d277a6a91bb5d625a3d79c5de8a5189ea5ac7d8584ab9630961e",
+        "C:\\Users\\youssefvdel\\Projects\\einab-man-game\\tmp\\asfour-set-v2\\run-frames\\frame-5.png": "ad41d68981791cb0b3df7c8adec88252dd933ebc1bafcb84d2f62fcaa94dd1b1",
+        "C:\\Users\\youssefvdel\\Projects\\einab-man-game\\tmp\\asfour-set-v2\\run-frames\\frame-6.png": "b7b1ac35fadaf3fc9442b9bc338c2a13a451a6a84e6822493c864acefc73a899",
+        "C:\\Users\\youssefvdel\\Projects\\einab-man-game\\tmp\\asfour-set-v2\\run-frames\\frame-7.png": "36ad870c19162b7e7d944a4bd6e66c802511f9feaaa8b3c958fec15c699271a1"
+      },
+      "stride_verified": false,
+      "foot_velocity_px_per_second": null,
+      "stride_px_per_second": null,
+      "warnings": [
+        "Ground contact is unknown: provide both manual contacts and a single-foot ROI; silhouette bottoms do not identify a planted foot."
+      ],
+      "method": {
+        "silhouette": "alpha > 0 in source canvas coordinates; bbox right/bottom are exclusive",
+        "near_silhouette_iou": 0.98,
+        "duplicates": "Counts frames matching an earlier frame; near excludes exact silhouette matches. No time or frames are removed.",
+        "motion": "Adjacent visible pixel changes; silhouette XOR/union summed over full duration. No loop-seam assumption.",
+        "contact": "User-declared same-foot stance spans plus isolated ROI alpha centroid; no automatic contact or facing inference.",
+        "timing": "Cumulative frame-start seconds; repeated tracked poses use their first onset with all intervening durations retained. Final hold is included in duration but has no displacement endpoint.",
+        "velocity": "Endpoint horizontal displacement / pose-onset elapsed seconds; positive = image right. Stride is absolute velocity under manual ground-contact assumptions.",
+        "confidence": "0.9 = at least 3 distinct poses, stable baseline/shape, monotonic near-linear motion and consistent spans. Heuristic conditional confidence, not a calibrated contact probability.",
+        "sequence": "Identity of the analysed sequence: source, atlas state, fps override, frame count, size, anchor and effective per-frame durations. A consumer applying the stride must match all of it and source_fingerprints; another state or frame rate of the same files is a different sequence."
+      }
+    },
+    "jump": {
+      "kind": "sprite-gen-motion-report",
+      "version": 1,
+      "status": "needs-review",
+      "frame_count": 6,
+      "duration_seconds": 0.6,
+      "size": [
+        128,
+        128
+      ],
+      "anchor_px": [
+        64.0,
+        124.0
+      ],
+      "facing": "right",
+      "contacts": [],
+      "foot_box": null,
+      "duplicate_frames": {
+        "exact": 0,
+        "adjacent_exact": 0,
+        "exact_silhouette": 0,
+        "near_silhouette": 0
+      },
+      "motion": {
+        "present": true,
+        "changed_transitions": 5,
+        "silhouette_changed_transitions": 5,
+        "silhouette_change_per_second": 4.4480152752707705
+      },
+      "frames": [
+        {
+          "frame": 0,
+          "time_seconds": 0.0,
+          "duration_seconds": 0.1,
+          "bbox": [
+            13,
+            59,
+            82,
+            124
+          ],
+          "anchor_px": [
+            64.0,
+            124.0
+          ],
+          "bbox_from_anchor": [
+            -51.0,
+            -65.0,
+            18.0,
+            0.0
+          ],
+          "centroid_px": [
+            53.32114204813591,
+            92.34237848041529
+          ],
+          "opaque_pixels": 2119,
+          "edge_sides": []
+        },
+        {
+          "frame": 1,
+          "time_seconds": 0.1,
+          "duration_seconds": 0.1,
+          "bbox": [
+            31,
+            20,
+            87,
+            123
+          ],
+          "anchor_px": [
+            64.0,
+            124.0
+          ],
+          "bbox_from_anchor": [
+            -33.0,
+            -104.0,
+            23.0,
+            -1.0
+          ],
+          "centroid_px": [
+            56.444211409395976,
+            73.34815436241611
+          ],
+          "opaque_pixels": 2384,
+          "edge_sides": []
+        },
+        {
+          "frame": 2,
+          "time_seconds": 0.2,
+          "duration_seconds": 0.1,
+          "bbox": [
+            24,
+            22,
+            97,
+            105
+          ],
+          "anchor_px": [
+            64.0,
+            124.0
+          ],
+          "bbox_from_anchor": [
+            -40.0,
+            -102.0,
+            33.0,
+            -19.0
+          ],
+          "centroid_px": [
+            61.76111111111111,
+            61.85259259259259
+          ],
+          "opaque_pixels": 2700,
+          "edge_sides": []
+        },
+        {
+          "frame": 3,
+          "time_seconds": 0.30000000000000004,
+          "duration_seconds": 0.1,
+          "bbox": [
+            14,
+            28,
+            103,
+            107
+          ],
+          "anchor_px": [
+            64.0,
+            124.0
+          ],
+          "bbox_from_anchor": [
+            -50.0,
+            -96.0,
+            39.0,
+            -17.0
+          ],
+          "centroid_px": [
+            60.72828784119107,
+            63.792803970223325
+          ],
+          "opaque_pixels": 2418,
+          "edge_sides": []
+        },
+        {
+          "frame": 4,
+          "time_seconds": 0.4,
+          "duration_seconds": 0.1,
+          "bbox": [
+            21,
+            28,
+            101,
+            121
+          ],
+          "anchor_px": [
+            64.0,
+            124.0
+          ],
+          "bbox_from_anchor": [
+            -43.0,
+            -96.0,
+            37.0,
+            -3.0
+          ],
+          "centroid_px": [
+            63.70637388262728,
+            70.67489312087058
+          ],
+          "opaque_pixels": 2573,
+          "edge_sides": []
+        },
+        {
+          "frame": 5,
+          "time_seconds": 0.5,
+          "duration_seconds": 0.1,
+          "bbox": [
+            33,
+            51,
+            103,
+            124
+          ],
+          "anchor_px": [
+            64.0,
+            124.0
+          ],
+          "bbox_from_anchor": [
+            -31.0,
+            -73.0,
+            39.0,
+            0.0
+          ],
+          "centroid_px": [
+            62.238004246284504,
+            89.08343949044585
+          ],
+          "opaque_pixels": 2355,
+          "edge_sides": []
+        }
+      ],
+      "bbox_stats": {
+        "union": [
+          13,
+          20,
+          103,
+          124
+        ],
+        "width_range": [
+          56,
+          89
+        ],
+        "height_range": [
+          65,
+          103
+        ],
+        "bottom_range": [
+          105,
+          124
+        ]
+      },
+      "edge_contact": {
+        "frames": [],
+        "sides": {
+          "left": [],
+          "top": [],
+          "right": [],
+          "bottom": []
+        }
+      },
+      "contact_candidates": [],
+      "confidence": 0.0,
+      "sequence": {
+        "source": "C:\\Users\\youssefvdel\\Projects\\einab-man-game\\tmp\\asfour-set-v2\\jump-frames\\asset.json",
+        "state": null,
+        "fps_override": null,
+        "frame_count": 6,
+        "size": [
+          128,
+          128
+        ],
+        "anchor_px": [
+          64.0,
+          124.0
+        ],
+        "durations_seconds": [
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1
+        ]
+      },
+      "source_fingerprints": {
+        "C:\\Users\\youssefvdel\\Projects\\einab-man-game\\tmp\\asfour-set-v2\\jump-frames\\asset.json": "b107ce5e901f9bae7a0f2867594d16b0e0c625fc1d5da5a942cca9656dc96d31",
+        "C:\\Users\\youssefvdel\\Projects\\einab-man-game\\tmp\\asfour-set-v2\\jump-frames\\frame-0.png": "9dfcbc89b44f526365f317389bb5c69a548e210e5a6cc5f755f6bd244971670f",
+        "C:\\Users\\youssefvdel\\Projects\\einab-man-game\\tmp\\asfour-set-v2\\jump-frames\\frame-1.png": "05ddb85fb36daa6a2e5d90f7aa67db4d632b5a35950efa6626f6b150f1888f4d",
+        "C:\\Users\\youssefvdel\\Projects\\einab-man-game\\tmp\\asfour-set-v2\\jump-frames\\frame-2.png": "e4faba37532294efa4021a83ea6c48af99c92c11daabed369096914fb0b383ed",
+        "C:\\Users\\youssefvdel\\Projects\\einab-man-game\\tmp\\asfour-set-v2\\jump-frames\\frame-3.png": "7b6aea00bac8696f3d073548ddadad616357eaaeb3fd1a5c321f49d6cae6f64d",
+        "C:\\Users\\youssefvdel\\Projects\\einab-man-game\\tmp\\asfour-set-v2\\jump-frames\\frame-4.png": "00c7166a660025dc7985a9c9e6145cd5779ce570669754e4c826100497c23d27",
+        "C:\\Users\\youssefvdel\\Projects\\einab-man-game\\tmp\\asfour-set-v2\\jump-frames\\frame-5.png": "9e6c98c0dd1898889cca191693dfadab3c2b1347d2dc9b9cc90223a125e8ac44"
+      },
+      "stride_verified": false,
+      "foot_velocity_px_per_second": null,
+      "stride_px_per_second": null,
+      "warnings": [
+        "Ground contact is unknown: provide both manual contacts and a single-foot ROI; silhouette bottoms do not identify a planted foot."
+      ],
+      "method": {
+        "silhouette": "alpha > 0 in source canvas coordinates; bbox right/bottom are exclusive",
+        "near_silhouette_iou": 0.98,
+        "duplicates": "Counts frames matching an earlier frame; near excludes exact silhouette matches. No time or frames are removed.",
+        "motion": "Adjacent visible pixel changes; silhouette XOR/union summed over full duration. No loop-seam assumption.",
+        "contact": "User-declared same-foot stance spans plus isolated ROI alpha centroid; no automatic contact or facing inference.",
+        "timing": "Cumulative frame-start seconds; repeated tracked poses use their first onset with all intervening durations retained. Final hold is included in duration but has no displacement endpoint.",
+        "velocity": "Endpoint horizontal displacement / pose-onset elapsed seconds; positive = image right. Stride is absolute velocity under manual ground-contact assumptions.",
+        "confidence": "0.9 = at least 3 distinct poses, stable baseline/shape, monotonic near-linear motion and consistent spans. Heuristic conditional confidence, not a calibrated contact probability.",
+        "sequence": "Identity of the analysed sequence: source, atlas state, fps override, frame count, size, anchor and effective per-frame durations. A consumer applying the stride must match all of it and source_fingerprints; another state or frame rate of the same files is a different sequence."
+      }
+    },
+    "attack": {
+      "kind": "sprite-gen-motion-report",
+      "version": 1,
+      "status": "needs-review",
+      "frame_count": 6,
+      "duration_seconds": 0.4285714285714285,
+      "size": [
+        128,
+        128
+      ],
+      "anchor_px": [
+        64.0,
+        124.0
+      ],
+      "facing": "right",
+      "contacts": [],
+      "foot_box": null,
+      "duplicate_frames": {
+        "exact": 0,
+        "adjacent_exact": 0,
+        "exact_silhouette": 0,
+        "near_silhouette": 0
+      },
+      "motion": {
+        "present": true,
+        "changed_transitions": 5,
+        "silhouette_changed_transitions": 5,
+        "silhouette_change_per_second": 5.058012419711547
+      },
+      "frames": [
+        {
+          "frame": 0,
+          "time_seconds": 0.0,
+          "duration_seconds": 0.07142857142857142,
+          "bbox": [
+            30,
+            36,
+            92,
+            124
+          ],
+          "anchor_px": [
+            64.0,
+            124.0
+          ],
+          "bbox_from_anchor": [
+            -34.0,
+            -88.0,
+            28.0,
+            0.0
+          ],
+          "centroid_px": [
+            61.50794646591385,
+            80.41342534504392
+          ],
+          "opaque_pixels": 2391,
+          "edge_sides": []
+        },
+        {
+          "frame": 1,
+          "time_seconds": 0.07142857142857142,
+          "duration_seconds": 0.07142857142857142,
+          "bbox": [
+            33,
+            39,
+            103,
+            124
+          ],
+          "anchor_px": [
+            64.0,
+            124.0
+          ],
+          "bbox_from_anchor": [
+            -31.0,
+            -85.0,
+            39.0,
+            0.0
+          ],
+          "centroid_px": [
+            65.56565464895635,
+            81.16869070208729
+          ],
+          "opaque_pixels": 2635,
+          "edge_sides": []
+        },
+        {
+          "frame": 2,
+          "time_seconds": 0.14285714285714285,
+          "duration_seconds": 0.07142857142857142,
+          "bbox": [
+            21,
+            39,
+            88,
+            124
+          ],
+          "anchor_px": [
+            64.0,
+            124.0
+          ],
+          "bbox_from_anchor": [
+            -43.0,
+            -85.0,
+            24.0,
+            0.0
+          ],
+          "centroid_px": [
+            57.23237653018151,
+            82.51815111861545
+          ],
+          "opaque_pixels": 2369,
+          "edge_sides": []
+        },
+        {
+          "frame": 3,
+          "time_seconds": 0.21428571428571427,
+          "duration_seconds": 0.07142857142857142,
+          "bbox": [
+            24,
+            40,
+            116,
+            124
+          ],
+          "anchor_px": [
+            64.0,
+            124.0
+          ],
+          "bbox_from_anchor": [
+            -40.0,
+            -84.0,
+            52.0,
+            0.0
+          ],
+          "centroid_px": [
+            65.89568871026671,
+            80.94830105955425
+          ],
+          "opaque_pixels": 2737,
+          "edge_sides": []
+        },
+        {
+          "frame": 4,
+          "time_seconds": 0.2857142857142857,
+          "duration_seconds": 0.07142857142857142,
+          "bbox": [
+            25,
+            41,
+            100,
+            124
+          ],
+          "anchor_px": [
+            64.0,
+            124.0
+          ],
+          "bbox_from_anchor": [
+            -39.0,
+            -83.0,
+            36.0,
+            0.0
+          ],
+          "centroid_px": [
+            63.27589063794532,
+            83.34507042253522
+          ],
+          "opaque_pixels": 2414,
+          "edge_sides": []
+        },
+        {
+          "frame": 5,
+          "time_seconds": 0.3571428571428571,
+          "duration_seconds": 0.07142857142857142,
+          "bbox": [
+            29,
+            41,
+            97,
+            124
+          ],
+          "anchor_px": [
+            64.0,
+            124.0
+          ],
+          "bbox_from_anchor": [
+            -35.0,
+            -83.0,
+            33.0,
+            0.0
+          ],
+          "centroid_px": [
+            61.928328370905994,
+            84.02275627392599
+          ],
+          "opaque_pixels": 2351,
+          "edge_sides": []
+        }
+      ],
+      "bbox_stats": {
+        "union": [
+          21,
+          36,
+          116,
+          124
+        ],
+        "width_range": [
+          62,
+          92
+        ],
+        "height_range": [
+          83,
+          88
+        ],
+        "bottom_range": [
+          124,
+          124
+        ]
+      },
+      "edge_contact": {
+        "frames": [],
+        "sides": {
+          "left": [],
+          "top": [],
+          "right": [],
+          "bottom": []
+        }
+      },
+      "contact_candidates": [],
+      "confidence": 0.0,
+      "sequence": {
+        "source": "C:\\Users\\youssefvdel\\Projects\\einab-man-game\\tmp\\asfour-set-v2\\attack-frames\\asset.json",
+        "state": null,
+        "fps_override": null,
+        "frame_count": 6,
+        "size": [
+          128,
+          128
+        ],
+        "anchor_px": [
+          64.0,
+          124.0
+        ],
+        "durations_seconds": [
+          0.07142857142857142,
+          0.07142857142857142,
+          0.07142857142857142,
+          0.07142857142857142,
+          0.07142857142857142,
+          0.07142857142857142
+        ]
+      },
+      "source_fingerprints": {
+        "C:\\Users\\youssefvdel\\Projects\\einab-man-game\\tmp\\asfour-set-v2\\attack-frames\\asset.json": "4e5e36a4852f3ea379223893dc8502d1e5e1fe427e9e72df28fd9e1d164e46cf",
+        "C:\\Users\\youssefvdel\\Projects\\einab-man-game\\tmp\\asfour-set-v2\\attack-frames\\frame-0.png": "a249ecfe475bc530aced63d8586724fbd5b53fd93f1f5c029a725a4e19fc4714",
+        "C:\\Users\\youssefvdel\\Projects\\einab-man-game\\tmp\\asfour-set-v2\\attack-frames\\frame-1.png": "dde4efac012890d7fe69b966e18139c9cb16958abb680c89676c899f8ef793ab",
+        "C:\\Users\\youssefvdel\\Projects\\einab-man-game\\tmp\\asfour-set-v2\\attack-frames\\frame-2.png": "3109c872caaac2d766114a72eebe21e312626b7500163e48cb2932141c03fe0f",
+        "C:\\Users\\youssefvdel\\Projects\\einab-man-game\\tmp\\asfour-set-v2\\attack-frames\\frame-3.png": "09f798f36c7038b18f1954afdbd02b5cfe6bcbd1216cd7b331a6178bfbb2c3d3",
+        "C:\\Users\\youssefvdel\\Projects\\einab-man-game\\tmp\\asfour-set-v2\\attack-frames\\frame-4.png": "e2282ca0d0b8bd32cbe5649a46c1e63e52a5f62516a2cc315bacdb71206d3399",
+        "C:\\Users\\youssefvdel\\Projects\\einab-man-game\\tmp\\asfour-set-v2\\attack-frames\\frame-5.png": "a09a7f645790dcd5fff608578b74902fed31dc4d134bb28c5b673af0d0a44dce"
+      },
+      "stride_verified": false,
+      "foot_velocity_px_per_second": null,
+      "stride_px_per_second": null,
+      "warnings": [
+        "Ground contact is unknown: provide both manual contacts and a single-foot ROI; silhouette bottoms do not identify a planted foot."
+      ],
+      "method": {
+        "silhouette": "alpha > 0 in source canvas coordinates; bbox right/bottom are exclusive",
+        "near_silhouette_iou": 0.98,
+        "duplicates": "Counts frames matching an earlier frame; near excludes exact silhouette matches. No time or frames are removed.",
+        "motion": "Adjacent visible pixel changes; silhouette XOR/union summed over full duration. No loop-seam assumption.",
+        "contact": "User-declared same-foot stance spans plus isolated ROI alpha centroid; no automatic contact or facing inference.",
+        "timing": "Cumulative frame-start seconds; repeated tracked poses use their first onset with all intervening durations retained. Final hold is included in duration but has no displacement endpoint.",
+        "velocity": "Endpoint horizontal displacement / pose-onset elapsed seconds; positive = image right. Stride is absolute velocity under manual ground-contact assumptions.",
+        "confidence": "0.9 = at least 3 distinct poses, stable baseline/shape, monotonic near-linear motion and consistent spans. Heuristic conditional confidence, not a calibrated contact probability.",
+        "sequence": "Identity of the analysed sequence: source, atlas state, fps override, frame count, size, anchor and effective per-frame durations. A consumer applying the stride must match all of it and source_fingerprints; another state or frame rate of the same files is a different sequence."
+      }
+    },
+    "hurt": {
+      "kind": "sprite-gen-motion-report",
+      "version": 1,
+      "status": "needs-review",
+      "frame_count": 5,
+      "duration_seconds": 0.5,
+      "size": [
+        128,
+        128
+      ],
+      "anchor_px": [
+        64.0,
+        124.0
+      ],
+      "facing": "right",
+      "contacts": [],
+      "foot_box": null,
+      "duplicate_frames": {
+        "exact": 0,
+        "adjacent_exact": 0,
+        "exact_silhouette": 0,
+        "near_silhouette": 0
+      },
+      "motion": {
+        "present": true,
+        "changed_transitions": 4,
+        "silhouette_changed_transitions": 4,
+        "silhouette_change_per_second": 4.889517489795405
+      },
+      "frames": [
+        {
+          "frame": 0,
+          "time_seconds": 0.0,
+          "duration_seconds": 0.1,
+          "bbox": [
+            36,
+            24,
+            93,
+            123
+          ],
+          "anchor_px": [
+            64.0,
+            124.0
+          ],
+          "bbox_from_anchor": [
+            -28.0,
+            -100.0,
+            29.0,
+            -1.0
+          ],
+          "centroid_px": [
+            63.07847244601998,
+            75.2576538833387
+          ],
+          "opaque_pixels": 3103,
+          "edge_sides": []
+        },
+        {
+          "frame": 1,
+          "time_seconds": 0.1,
+          "duration_seconds": 0.1,
+          "bbox": [
+            25,
+            31,
+            103,
+            123
+          ],
+          "anchor_px": [
+            64.0,
+            124.0
+          ],
+          "bbox_from_anchor": [
+            -39.0,
+            -93.0,
+            39.0,
+            -1.0
+          ],
+          "centroid_px": [
+            56.62046945115637,
+            78.67086641353124
+          ],
+          "opaque_pixels": 2897,
+          "edge_sides": []
+        },
+        {
+          "frame": 2,
+          "time_seconds": 0.2,
+          "duration_seconds": 0.1,
+          "bbox": [
+            15,
+            55,
+            113,
+            124
+          ],
+          "anchor_px": [
+            64.0,
+            124.0
+          ],
+          "bbox_from_anchor": [
+            -49.0,
+            -69.0,
+            49.0,
+            0.0
+          ],
+          "centroid_px": [
+            59.815564330371835,
+            89.42201382033564
+          ],
+          "opaque_pixels": 3039,
+          "edge_sides": []
+        },
+        {
+          "frame": 3,
+          "time_seconds": 0.30000000000000004,
+          "duration_seconds": 0.1,
+          "bbox": [
+            17,
+            78,
+            111,
+            124
+          ],
+          "anchor_px": [
+            64.0,
+            124.0
+          ],
+          "bbox_from_anchor": [
+            -47.0,
+            -46.0,
+            47.0,
+            0.0
+          ],
+          "centroid_px": [
+            64.24578136463683,
+            104.02861335289802
+          ],
+          "opaque_pixels": 2726,
+          "edge_sides": []
+        },
+        {
+          "frame": 4,
+          "time_seconds": 0.4,
+          "duration_seconds": 0.1,
+          "bbox": [
+            5,
+            95,
+            123,
+            124
+          ],
+          "anchor_px": [
+            64.0,
+            124.0
+          ],
+          "bbox_from_anchor": [
+            -59.0,
+            -29.0,
+            59.0,
+            0.0
+          ],
+          "centroid_px": [
+            59.86725463591135,
+            112.12822252374491
+          ],
+          "opaque_pixels": 2211,
+          "edge_sides": []
+        }
+      ],
+      "bbox_stats": {
+        "union": [
+          5,
+          24,
+          123,
+          124
+        ],
+        "width_range": [
+          57,
+          118
+        ],
+        "height_range": [
+          29,
+          99
+        ],
+        "bottom_range": [
+          123,
+          124
+        ]
+      },
+      "edge_contact": {
+        "frames": [],
+        "sides": {
+          "left": [],
+          "top": [],
+          "right": [],
+          "bottom": []
+        }
+      },
+      "contact_candidates": [],
+      "confidence": 0.0,
+      "sequence": {
+        "source": "C:\\Users\\youssefvdel\\Projects\\einab-man-game\\tmp\\asfour-set-v2\\hurt-frames\\asset.json",
+        "state": null,
+        "fps_override": null,
+        "frame_count": 5,
+        "size": [
+          128,
+          128
+        ],
+        "anchor_px": [
+          64.0,
+          124.0
+        ],
+        "durations_seconds": [
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1
+        ]
+      },
+      "source_fingerprints": {
+        "C:\\Users\\youssefvdel\\Projects\\einab-man-game\\tmp\\asfour-set-v2\\hurt-frames\\asset.json": "59198078fa672050dbb425902e769de81ecb80b96cff1691d5f92639ccec9982",
+        "C:\\Users\\youssefvdel\\Projects\\einab-man-game\\tmp\\asfour-set-v2\\hurt-frames\\frame-0.png": "f83fe3c5bd764941e4480850a2f4f0a5a0b1b0860be7489cdd41643c5e63d70e",
+        "C:\\Users\\youssefvdel\\Projects\\einab-man-game\\tmp\\asfour-set-v2\\hurt-frames\\frame-1.png": "9cc28ccabb2f2c1fddcbe9d58beabeaabac5d24f64ff0e237060897904cc230f",
+        "C:\\Users\\youssefvdel\\Projects\\einab-man-game\\tmp\\asfour-set-v2\\hurt-frames\\frame-2.png": "7b335144775eba036278291e79092f202a92da00fa9278392a7a482628765e81",
+        "C:\\Users\\youssefvdel\\Projects\\einab-man-game\\tmp\\asfour-set-v2\\hurt-frames\\frame-3.png": "59a267b7c25543832e3862179e7dd063438878062a85ec816eff74b383df3b5b",
+        "C:\\Users\\youssefvdel\\Projects\\einab-man-game\\tmp\\asfour-set-v2\\hurt-frames\\frame-4.png": "d368bf290db76c2ea16fb74c887fca6f14ba1595ad9e56dc181c5bc287340a5d"
+      },
+      "stride_verified": false,
+      "foot_velocity_px_per_second": null,
+      "stride_px_per_second": null,
+      "warnings": [
+        "Ground contact is unknown: provide both manual contacts and a single-foot ROI; silhouette bottoms do not identify a planted foot."
+      ],
+      "method": {
+        "silhouette": "alpha > 0 in source canvas coordinates; bbox right/bottom are exclusive",
+        "near_silhouette_iou": 0.98,
+        "duplicates": "Counts frames matching an earlier frame; near excludes exact silhouette matches. No time or frames are removed.",
+        "motion": "Adjacent visible pixel changes; silhouette XOR/union summed over full duration. No loop-seam assumption.",
+        "contact": "User-declared same-foot stance spans plus isolated ROI alpha centroid; no automatic contact or facing inference.",
+        "timing": "Cumulative frame-start seconds; repeated tracked poses use their first onset with all intervening durations retained. Final hold is included in duration but has no displacement endpoint.",
+        "velocity": "Endpoint horizontal displacement / pose-onset elapsed seconds; positive = image right. Stride is absolute velocity under manual ground-contact assumptions.",
+        "confidence": "0.9 = at least 3 distinct poses, stable baseline/shape, monotonic near-linear motion and consistent spans. Heuristic conditional confidence, not a calibrated contact probability.",
+        "sequence": "Identity of the analysed sequence: source, atlas state, fps override, frame count, size, anchor and effective per-frame durations. A consumer applying the stride must match all of it and source_fingerprints; another state or frame rate of the same files is a different sequence."
+      }
+    }
+  }
+}
