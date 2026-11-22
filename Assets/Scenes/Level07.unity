@@ -1189,7 +1189,7 @@ SpriteRenderer:
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 2
-  m_Size: {x: 50, y: 10.799999}
+  m_Size: {x: 51.053333, y: 10.799999}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -1203,7 +1203,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1646650676}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 14.17, y: 0.0022, z: 0}
+  m_LocalPosition: {x: 13.6825, y: 0.0022, z: 0}
   m_LocalScale: {x: 0.9256717, y: 0.9256717, z: 0.9256717}
   m_ConstrainProportionsScale: 0
   m_Children: []
