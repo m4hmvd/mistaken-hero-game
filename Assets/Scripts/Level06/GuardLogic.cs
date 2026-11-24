@@ -4,9 +4,12 @@ public class GuardLogic : MonoBehaviour
     public float moveSpeed = 1.5f;
     public float chaseRange = 6f;
     public float attackRange = 1.2f;
-    public float attackCooldown = 1.5f;   // seconds between punches
-    public float strikeDuration = 0.8f;   // how long the punch animation takes
-    public bool spriteFacesRight = true;  // which way his art faces by default
+    public float attackCooldown = 1.5f;
+    public float strikeDuration = 0.8f;
+    public bool isActive = false;   // guard does nothing until the talk is over
+    public Transform leftLimit;
+    public Transform rightLimit;
+    public bool spriteFacesRight = true;
     public GameObject healthBarCanvas;
     Transform player;
     Rigidbody2D rb;
@@ -28,23 +31,33 @@ public class GuardLogic : MonoBehaviour
         healthBarCanvas.SetActive(false);
     }
 
+    public void StartFight()
+    {
+        isActive = true;
+    }
+
     void Update()
     {
-        // 1. Dead? Do nothing.
+
         if (health.isDead)
         {
             StopMoving();
             return;
         }
+        if (!isActive)
+        {
+            StopMoving();
+            return;
+        }
 
-        // 2. In the middle of a punch? Stand still until it's done.
+
         if (Time.time < strikeEndTime)
         {
             StopMoving();
             return;
         }
 
-        // 3. How far is Einab Man? (left-right only)
+
         float distance = Mathf.Abs(player.position.x - transform.position.x);
         healthBarCanvas.SetActive(distance <= chaseRange);
 
@@ -52,15 +65,15 @@ public class GuardLogic : MonoBehaviour
 
         if (distance > chaseRange)
         {
-            StopMoving();                 // too far - ignore him
+            StopMoving();
         }
         else if (distance > attackRange)
         {
-            WalkTowardPlayer();           // close - chase!
+            WalkTowardPlayer();
         }
         else
         {
-            StopMoving();                 // very close - punch!
+            StopMoving();
             if (Time.time >= nextAttackTime)
             {
                 Attack();
@@ -71,6 +84,17 @@ public class GuardLogic : MonoBehaviour
     void WalkTowardPlayer()
     {
         float direction = Mathf.Sign(player.position.x - transform.position.x);
+
+
+        bool atLeftEdge = direction < 0 && transform.position.x <= leftLimit.position.x;
+        bool atRightEdge = direction > 0 && transform.position.x >= rightLimit.position.x;
+
+        if (atLeftEdge || atRightEdge)
+        {
+            StopMoving();
+            return;
+        }
+
         rb.velocity = new Vector2(direction * moveSpeed, rb.velocity.y);
         anim.SetBool("isWalking", true);
     }
@@ -94,7 +118,7 @@ public class GuardLogic : MonoBehaviour
         sr.flipX = spriteFacesRight ? !playerIsRight : playerIsRight;
     }
 
-    // Draws his ranges in the Scene view so you can SEE them
+
     void OnDrawGizmosSelected()
     {
         Gizmos.color = Color.yellow;

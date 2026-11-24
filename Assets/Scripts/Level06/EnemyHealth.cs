@@ -7,6 +7,7 @@ public class EnemyHealth : MonoBehaviour
     public Image healthBarFill;
     public GameObject healthBarCanvas;
     int currentHealth;
+    public Gate gateToOpen;
     [HideInInspector] public bool isDead = false;
     Animator anim;
 
@@ -45,14 +46,8 @@ public class EnemyHealth : MonoBehaviour
         isDead = true;
         anim.SetTrigger("Die");
         healthBarCanvas.SetActive(false);
-    }
-
-    // TEST ONLY - we delete this later
-    void Update()
-    {
-        if (Input.GetKeyDown(KeyCode.K))
-        {
-            TakeDamage(1);
-        }
+        if (gateToOpen != null) gateToOpen.Open();
     }
 }
+
+
