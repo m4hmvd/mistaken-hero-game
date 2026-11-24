@@ -1,3 +1,4 @@
+using EinabMan.Player;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -18,16 +19,20 @@ public class PlayerController : MonoBehaviour
     private Rigidbody2D rb;
     private SpriteRenderer sr;
     private Animator anim;
+    private PlayerHealth health;
 
     void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
         sr = GetComponent<SpriteRenderer>();
         anim = GetComponent<Animator>();
+        health = GetComponent<PlayerHealth>();
     }
 
     void Update()
     {
+        if (health && health.IsKnockedOut) return;
+
         float move = 0f;
         if (Input.GetKey(L)) move = -moveSpeed;
         if (Input.GetKey(R)) move = moveSpeed;

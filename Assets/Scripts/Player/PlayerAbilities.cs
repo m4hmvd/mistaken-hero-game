@@ -1,14 +1,17 @@
 using System.Collections;
+using EinabMan.Player;
 using UnityEngine;
 
 public class PlayerAbilities : MonoBehaviour
 {
+    private const float SuperPunchStunDuration = 1f;
+
     [Header("Basic Punch (J)")]
     public int punchDamage = 1;
     public float punchCooldown = 0.4f;
 
     [Header("Super Punch (K)")]
-    public int superPunchDamage = 2;
+    public int superPunchDamage = 3;
     public float superPunchCooldown = 3f;
 
     [Header("Punch Hitbox")]
@@ -27,11 +30,13 @@ public class PlayerAbilities : MonoBehaviour
     Rigidbody2D rb;
     SpriteRenderer sr;
     MonoBehaviour movement;
+    PlayerHealth health;
 
     float nextPunchTime = 0f;
     float nextSuperTime = 0f;
     float nextDashTime = 0f;
     bool isDashing = false;
+    float preDashGravity;
 
     void Start()
     {
@@ -39,10 +44,13 @@ public class PlayerAbilities : MonoBehaviour
         rb = GetComponent<Rigidbody2D>();
         sr = GetComponent<SpriteRenderer>();
         movement = GetComponent(playerMovementScript) as MonoBehaviour;
+        health = GetComponent<PlayerHealth>();
     }
 
     void Update()
     {
+        if (health && (health.IsKnockedOut || health.IsRecoveringFromHit)) return;
+
         // Frozen by dialogue or the gate transition? No moves allowed.
         if (movement != null && !movement.enabled && !isDashing) return;
 
@@ -59,7 +67,7 @@ public class PlayerAbilities : MonoBehaviour
         {
             nextSuperTime = Time.time + superPunchCooldown;
             anim.SetTrigger("SuperPunch");
-            StartCoroutine(DoHit(superPunchDamage));
+            StartCoroutine(DoHit(superPunchDamage, SuperPunchStunDuration));
         }
 
         // Shift = Air Dash
@@ -82,7 +90,7 @@ public class PlayerAbilities : MonoBehaviour
         return (Vector2)transform.position + new Vector2(attackOffset.x * FacingDirection(), attackOffset.y);
     }
 
-    IEnumerator DoHit(int damage)
+    IEnumerator DoHit(int damage, float? stunDuration = null)
     {
         yield return new WaitForSeconds(hitDelay);
 
@@ -93,7 +101,7 @@ public class PlayerAbilities : MonoBehaviour
             EnemyHealth enemy = hit.GetComponent<EnemyHealth>();
             if (enemy != null)
             {
-                enemy.TakeDamage(damage);
+                enemy.TakeDamage(damage, stunDuration);
             }
         }
     }
@@ -102,16 +110,31 @@ public class PlayerAbilities : MonoBehaviour
     {
         isDashing = true;
         nextDashTime = Time.time + dashCooldown;
-        anim.SetTrigger("AirDash");
+        anim.SetTrigger("Dash");
 
         if (movement != null) movement.enabled = false;   // stop PlayerController fighting the dash
-        float oldGravity = rb.gravityScale;
+        preDashGravity = rb.gravityScale;
         rb.gravityScale = 0f;                              // fly straight, don't fall
         rb.velocity = new Vector2(FacingDirection() * dashSpeed, 0f);
 
         yield return new WaitForSeconds(dashDuration);
 
-        rb.gravityScale = oldGravity;
+        FinishDash();
+    }
+
+    public void CancelPendingActions()
+    {
+        StopAllCoroutines();
+        if (isDashing) FinishDash();
+        if (!anim) return;
+        anim.ResetTrigger("Punch");
+        anim.ResetTrigger("SuperPunch");
+        anim.ResetTrigger("Dash");
+    }
+
+    void FinishDash()
+    {
+        rb.gravityScale = preDashGravity;
         rb.velocity = Vector2.zero;
         if (movement != null) movement.enabled = true;
         isDashing = false;

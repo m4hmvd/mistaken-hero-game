@@ -1,3 +1,4 @@
+using EinabMan.Player;
 using UnityEngine;
 public class GuardLogic : MonoBehaviour
 {
@@ -12,6 +13,9 @@ public class GuardLogic : MonoBehaviour
     public bool spriteFacesRight = true;
     public GameObject healthBarCanvas;
     Transform player;
+    Collider2D playerBody;
+    CapsuleCollider2D guardCapsule;
+    PlayerHealth playerHealth;
     Rigidbody2D rb;
     Animator anim;
     SpriteRenderer sr;
@@ -19,11 +23,20 @@ public class GuardLogic : MonoBehaviour
 
     float nextAttackTime = 0f;
     float strikeEndTime = 0f;
+    float strikeDirection;
+    bool strikePending;
 
     void Start()
     {
-        player = GameObject.FindGameObjectWithTag("Player").transform;
+        GameObject target = GameObject.FindGameObjectWithTag("Player");
+        if (target)
+        {
+            player = target.transform;
+            playerBody = target.GetComponent<Collider2D>();
+            playerHealth = target.GetComponent<PlayerHealth>();
+        }
         rb = GetComponent<Rigidbody2D>();
+        guardCapsule = GetComponent<CapsuleCollider2D>();
         anim = GetComponent<Animator>();
         sr = GetComponent<SpriteRenderer>();
         health = GetComponent<EnemyHealth>();
@@ -39,12 +52,12 @@ public class GuardLogic : MonoBehaviour
     void Update()
     {
 
-        if (health.isDead)
+        if (health.isDead || health.IsRecoveringFromHit)
         {
             StopMoving();
             return;
         }
-        if (!isActive)
+        if (!isActive || !player || (playerHealth && playerHealth.IsKnockedOut))
         {
             StopMoving();
             return;
@@ -58,7 +71,8 @@ public class GuardLogic : MonoBehaviour
         }
 
 
-        float distance = Mathf.Abs(player.position.x - transform.position.x);
+        float gap = player.position.x - transform.position.x;
+        float distance = Mathf.Abs(gap);
         healthBarCanvas.SetActive(distance <= chaseRange);
 
         FacePlayer();
@@ -67,7 +81,7 @@ public class GuardLogic : MonoBehaviour
         {
             StopMoving();
         }
-        else if (distance > attackRange)
+        else if (playerBody ? !CanHitPlayer(Mathf.Sign(gap)) : distance > attackRange)
         {
             WalkTowardPlayer();
         }
@@ -76,7 +90,7 @@ public class GuardLogic : MonoBehaviour
             StopMoving();
             if (Time.time >= nextAttackTime)
             {
-                Attack();
+                Attack(Mathf.Sign(gap));
             }
         }
     }
@@ -101,15 +115,61 @@ public class GuardLogic : MonoBehaviour
 
     void StopMoving()
     {
-        rb.velocity = new Vector2(0, rb.velocity.y);
-        anim.SetBool("isWalking", false);
+        if (rb) rb.velocity = new Vector2(0, rb.velocity.y);
+        if (anim) anim.SetBool("isWalking", false);
     }
 
-    void Attack()
+    void Attack(float direction)
     {
+        strikeDirection = direction;
+        strikePending = true;
         anim.SetTrigger("Strike");
         nextAttackTime = Time.time + attackCooldown;
         strikeEndTime = Time.time + strikeDuration;
+    }
+
+    public void CancelPendingStrike()
+    {
+        strikePending = false;
+        strikeEndTime = 0f;
+        if (anim) anim.ResetTrigger("Strike");
+        StopMoving();
+    }
+
+    // Called on the impact frame of Brute_Guard_Strike.
+    public void DealStrikeDamage()
+    {
+        if (!strikePending) return;
+        strikePending = false;
+        if (isActive && health && !health.isDead && !health.IsRecoveringFromHit &&
+            playerHealth && CanHitPlayer(strikeDirection))
+            playerHealth.TakeDamage(1);
+    }
+
+    public void FitKnockedOutCollider()
+    {
+        if (!health || !health.isDead || !guardCapsule) return;
+
+        // Keep the bottom of the capsule at floor height as the shape changes.
+        float bottom = guardCapsule.offset.y - guardCapsule.size.y * 0.5f;
+        var size = new Vector2(1.50f, 0.90f);
+        guardCapsule.direction = CapsuleDirection2D.Horizontal;
+        guardCapsule.size = size;
+        guardCapsule.offset = new Vector2(0f, bottom + size.y * 0.5f);
+
+        if (playerBody && playerBody.isActiveAndEnabled)
+            Physics2D.IgnoreCollision(guardCapsule, playerBody);
+    }
+
+    bool CanHitPlayer(float direction)
+    {
+        if (!playerBody || !playerBody.enabled || !playerBody.gameObject.activeInHierarchy)
+            return false;
+
+        Vector2 origin = (Vector2)transform.position + Vector2.up * 0.75f;
+        Vector2 gap = playerBody.ClosestPoint(origin) - origin;
+        float forward = gap.x * direction;
+        return forward >= 0f && forward <= attackRange && Mathf.Abs(gap.y) <= 0.4f;
     }
 
     void FacePlayer()

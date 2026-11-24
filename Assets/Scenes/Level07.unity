@@ -168,6 +168,11 @@ Transform:
   m_Father: {fileID: 0}
   m_RootOrder: 3
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!4 &147718442 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 8814874613863371594, guid: 9218f35c2761c5249a6ac1884180937a, type: 3}
+  m_PrefabInstance: {fileID: 8814874613788945810}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &629481565
 GameObject:
   m_ObjectHideFlags: 0
@@ -269,7 +274,8 @@ GameObject:
   - component: {fileID: 731019828}
   - component: {fileID: 731019830}
   - component: {fileID: 731019829}
-  m_Layer: 0
+  - component: {fileID: 2086000022}
+  m_Layer: 3
   m_Name: Ground
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1024,6 +1030,8 @@ GameObject:
   m_Component:
   - component: {fileID: 830603885}
   - component: {fileID: 830603884}
+  - component: {fileID: 2086000010}
+  - component: {fileID: 2086000011}
   m_Layer: 0
   m_Name: Checkpoint Beacon-1
   m_TagString: Untagged
@@ -1290,8 +1298,8 @@ TilemapRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
-  m_SortingLayerID: -1211223175
-  m_SortingLayer: 1
+  m_SortingLayerID: -1901947437
+  m_SortingLayer: 4
   m_SortingOrder: 0
   m_ChunkSize: {x: 32, y: 32, z: 32}
   m_ChunkCullingBounds: {x: 0, y: 0, z: 0}
@@ -1616,7 +1624,7 @@ BoxCollider2D:
   m_IsTrigger: 0
   m_UsedByEffector: 0
   m_UsedByComposite: 0
-  m_Offset: {x: -5.4971595, y: -4.0017014}
+  m_Offset: {x: -5.4971595, y: -4.007764}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0, y: 0}
@@ -1627,8 +1635,58 @@ BoxCollider2D:
     adaptiveTiling: 0
   m_AutoTiling: 0
   serializedVersion: 2
-  m_Size: {x: 9.005681, y: 1.996597}
+  m_Size: {x: 9.005681, y: 1.984472}
   m_EdgeRadius: 0
+--- !u!1 &1086385351 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8814874615121936167, guid: 9218f35c2761c5249a6ac1884180937a, type: 3}
+  m_PrefabInstance: {fileID: 8814874613788945810}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1086385352
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1086385351}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fb26417416fabad4780deefbdb93c1bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  punchDamage: 1
+  punchCooldown: 0.4
+  superPunchDamage: 2
+  superPunchCooldown: 3
+  attackOffset: {x: 0.8, y: 0}
+  attackRadius: 0.6
+  hitDelay: 0.1
+  dashSpeed: 14
+  dashDuration: 0.18
+  dashCooldown: 0.8
+  playerMovementScript: PlayerController
+--- !u!114 &1086385353
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1086385351}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 693c6cffdd762dc47b287fa938ac48f5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  moveSpeed: 5
+  jumpHeight: 10
+  Spacebar: 32
+  L: 97
+  R: 100
+  groundCheck: {fileID: 147718442}
+  groundCheckRadius: 0.2
+  whatIsGround:
+    serializedVersion: 2
+    m_Bits: 8
 --- !u!1 &1087105390
 GameObject:
   m_ObjectHideFlags: 0
@@ -2732,6 +2790,8 @@ GameObject:
   m_Component:
   - component: {fileID: 1688852434}
   - component: {fileID: 1688852433}
+  - component: {fileID: 2086000020}
+  - component: {fileID: 2086000021}
   m_Layer: 0
   m_Name: Checkpoint Beacon-0
   m_TagString: Untagged
@@ -3077,6 +3137,10 @@ PrefabInstance:
     - target: {fileID: 10001, guid: 1fa9c8e321865469b615f1ae1230b503, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 10071, guid: 1fa9c8e321865469b615f1ae1230b503, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 32.8351
       objectReference: {fileID: 0}
     - target: {fileID: 10073, guid: 1fa9c8e321865469b615f1ae1230b503, type: 3}
       propertyPath: m_Text
@@ -3591,11 +3655,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8814874615121936170, guid: 9218f35c2761c5249a6ac1884180937a, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -8.84
+      value: -9.022
       objectReference: {fileID: 0}
     - target: {fileID: 8814874615121936170, guid: 9218f35c2761c5249a6ac1884180937a, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -3.06
+      value: -3.107
       objectReference: {fileID: 0}
     - target: {fileID: 8814874615121936170, guid: 9218f35c2761c5249a6ac1884180937a, type: 3}
       propertyPath: m_LocalPosition.z
@@ -3631,3 +3695,107 @@ PrefabInstance:
       objectReference: {fileID: 0}
     m_RemovedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 9218f35c2761c5249a6ac1884180937a, type: 3}
+--- !u!61 &2086000010
+BoxCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 830603883}
+  m_Enabled: 1
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IsTrigger: 1
+  m_UsedByEffector: 0
+  m_UsedByComposite: 0
+  m_Offset: {x: 0, y: 0.45}
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0, y: 0}
+    oldSize: {x: 0, y: 0}
+    newSize: {x: 0, y: 0}
+    adaptiveTilingThreshold: 0
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  serializedVersion: 2
+  m_Size: {x: 0.9, y: 1.4}
+  m_EdgeRadius: 0
+--- !u!114 &2086000011
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 830603883}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 89b049fc54bfcaf4c92d731747606d07, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  spawnOffset: {x: 0, y: 0.17}
+--- !u!61 &2086000020
+BoxCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1688852432}
+  m_Enabled: 1
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IsTrigger: 1
+  m_UsedByEffector: 0
+  m_UsedByComposite: 0
+  m_Offset: {x: 0, y: 0.45}
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0, y: 0}
+    oldSize: {x: 0, y: 0}
+    newSize: {x: 0, y: 0}
+    adaptiveTilingThreshold: 0
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  serializedVersion: 2
+  m_Size: {x: 0.9, y: 1.4}
+  m_EdgeRadius: 0
+--- !u!114 &2086000021
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1688852432}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 89b049fc54bfcaf4c92d731747606d07, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  spawnOffset: {x: 0, y: 0.16}
+--- !u!61 &2086000022
+BoxCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 731019827}
+  m_Enabled: 1
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_UsedByComposite: 0
+  m_Offset: {x: 17, y: -2.5}
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0, y: 0}
+    oldSize: {x: 0, y: 0}
+    newSize: {x: 0, y: 0}
+    adaptiveTilingThreshold: 0
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  serializedVersion: 2
+  m_Size: {x: 18, y: 1}
+  m_EdgeRadius: 0

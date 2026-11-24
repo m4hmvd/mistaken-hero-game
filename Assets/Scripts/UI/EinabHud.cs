@@ -6,9 +6,13 @@ namespace EinabMan.UI
     [DisallowMultipleComponent]
     public sealed class EinabHud : MonoBehaviour
     {
-        public enum Stage { FoodFight = 6, FinalMistake = 7 }
+        public enum Stage { AccidentalHero = 1, FoodFight = 6, FinalMistake = 7 }
 
         [SerializeField] private Stage startingStage = Stage.FoodFight;
+        [SerializeField, Min(1)] private int maxPlayerHealth = 3;
+        [SerializeField] private Image playerHealthFill;
+        [SerializeField] private Image playerHealthIcon;
+        [SerializeField] private Text playerHealthCount, playerLives;
         [SerializeField] private Image[] hearts;
         [SerializeField] private Sprite heartFull, heartEmpty;
         [SerializeField] private GameObject objectivePanel, bossPanel, interactionPanel;
@@ -33,19 +37,25 @@ namespace EinabMan.UI
 
         public void SetLevel(Stage stage)
         {
-            InitializeLevel(stage, stage == Stage.FinalMistake ? "Reach the storage tower" : "Reach the food warehouse");
+            string objective = stage switch
+            {
+                Stage.AccidentalHero => "Inspect the formula bench",
+                Stage.FinalMistake => "Reach the storage tower",
+                _ => "Reach the food warehouse"
+            };
+            InitializeLevel(stage, objective);
         }
 
         private void InitializeLevel(Stage stage, string openingObjective)
         {
             bool final = stage == Stage.FinalMistake;
             bossMax = final ? 8 : 6;
-            if (levelLabel) levelLabel.text = final ? "LEVEL 07" : "LEVEL 06";
+            if (levelLabel) levelLabel.text = $"LEVEL {(int)stage:00}";
             if (bossName) bossName.text = final ? "TAMER" : "FARES";
             if (bossTrack) bossTrack.sprite = final ? tamerTrack : faresTrack;
             if (bossFill) bossFill.sprite = final ? tamerFill : faresFill;
             SetObjective(openingObjective);
-            SetPlayerHealth(3);
+            SetPlayerHealth(maxPlayerHealth);
             SetDashReady(true);
             SetSuperPunchCooldown(0f);
             HideBoss();
@@ -60,9 +70,24 @@ namespace EinabMan.UI
 
         public void SetPlayerHealth(int remaining)
         {
+            SetPlayerHealth(remaining, maxPlayerHealth);
+        }
+
+        public void SetPlayerLives(int remaining)
+        {
+            if (playerLives) playerLives.text = $"LIVES  {remaining}";
+        }
+
+        public void SetPlayerHealth(int remaining, int maxHealth)
+        {
+            int maximum = Mathf.Max(1, maxHealth);
+            int current = Mathf.Clamp(remaining, 0, maximum);
+            if (playerHealthFill) playerHealthFill.fillAmount = (float)current / maximum;
+            if (playerHealthIcon) playerHealthIcon.sprite = current > 0 ? heartFull : heartEmpty;
+            if (playerHealthCount) playerHealthCount.text = $"{current} / {maximum}";
             if (hearts == null) return;
             for (int i = 0; i < hearts.Length; i++)
-                if (hearts[i]) hearts[i].sprite = i < remaining ? heartFull : heartEmpty;
+                if (hearts[i]) hearts[i].sprite = i < current ? heartFull : heartEmpty;
         }
 
         public void SetDashReady(bool ready)

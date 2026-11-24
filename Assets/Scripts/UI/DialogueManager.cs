@@ -1,4 +1,5 @@
 using System.Collections;
+using EinabMan.UI;
 using UnityEngine;
 using UnityEngine.Events;
 using TMPro;
@@ -27,6 +28,8 @@ public class DialogueManager : MonoBehaviour
     public GameObject dialogueBox;
     public TMP_Text nameText;
     public TMP_Text lineText;
+    [SerializeField] private TMP_Text advanceText;
+    [SerializeField] private TMP_Text lineProgress;
     public float typingSpeed = 0.03f;
 
     public string playerMovementScript = "PlayerController";
@@ -39,6 +42,7 @@ public class DialogueManager : MonoBehaviour
     MonoBehaviour playerMovement;
     Rigidbody2D playerRb;
     Animator playerAnim;
+    EinabHud hud;
     int currentLine = 0;
     bool isPlaying = false;
     bool isTyping = false;
@@ -46,6 +50,7 @@ public class DialogueManager : MonoBehaviour
 
     IEnumerator Start()
     {
+        if (!advanceText) hud = FindObjectOfType<EinabHud>();
         GameObject player = GameObject.FindGameObjectWithTag("Player");
         playerMovement = player.GetComponent(playerMovementScript) as MonoBehaviour;
         playerRb = player.GetComponent<Rigidbody2D>();
@@ -76,6 +81,7 @@ public class DialogueManager : MonoBehaviour
         isPlaying = true;
         currentLine = 0;
         dialogueBox.SetActive(true);
+        if (hud) hud.ShowInteraction("Continue dialogue");
 
         if (playerMovement != null) playerMovement.enabled = false;
         if (playerRb != null) playerRb.velocity = new Vector2(0, playerRb.velocity.y);
@@ -128,6 +134,7 @@ public class DialogueManager : MonoBehaviour
     void ShowLine()
     {
         nameText.text = lines[currentLine].speaker;
+        if (lineProgress) lineProgress.text = $"{currentLine + 1} / {lines.Length}";
 
         if (typingRoutine != null) StopCoroutine(typingRoutine);
         typingRoutine = StartCoroutine(TypeLine(lines[currentLine].text));
@@ -137,26 +144,36 @@ public class DialogueManager : MonoBehaviour
     {
         isTyping = true;
         SetSalmaTalking(lines[currentLine].speaker == "Salma");
+        if (advanceText) advanceText.text = "Skip typing";
 
         lineText.maxVisibleCharacters = 0;
         lineText.text = text;
+        lineText.ForceMeshUpdate();
 
-        for (int i = 0; i <= text.Length; i++)
+        var delay = new WaitForSeconds(typingSpeed);
+        int characterCount = lineText.textInfo.characterCount;
+        for (int i = 1; i <= characterCount; i++)
         {
+            yield return delay;
             lineText.maxVisibleCharacters = i;
-            yield return new WaitForSeconds(typingSpeed);
         }
 
-        isTyping = false;
-        SetSalmaTalking(false);
+        RevealLine();
     }
 
     void FinishTyping()
     {
         if (typingRoutine != null) StopCoroutine(typingRoutine);
-        lineText.maxVisibleCharacters = lineText.text.Length;
+        RevealLine();
+    }
+
+    void RevealLine()
+    {
+        lineText.maxVisibleCharacters = int.MaxValue;
         isTyping = false;
         SetSalmaTalking(false);
+        if (advanceText)
+            advanceText.text = currentLine == lines.Length - 1 ? "Close" : "Continue";
     }
 
     void SetSalmaTalking(bool talking)
@@ -170,6 +187,7 @@ public class DialogueManager : MonoBehaviour
         isPlaying = false;
         dialogueBox.SetActive(false);
         SetSalmaTalking(false);
+        if (hud) hud.HideInteraction();
 
         if (playerMovement != null) playerMovement.enabled = true;
 
