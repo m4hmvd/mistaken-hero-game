@@ -1653,11 +1653,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 10071, guid: 1fa9c8e321865469b615f1ae1230b503, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 27.8
+      value: 24.1
       objectReference: {fileID: 0}
     - target: {fileID: 10071, guid: 1fa9c8e321865469b615f1ae1230b503, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -37.4
+      value: -38.1
+      objectReference: {fileID: 0}
+    - target: {fileID: 10073, guid: 1fa9c8e321865469b615f1ae1230b503, type: 3}
+      propertyPath: m_Text
+      value: "Enter the warehouse \n"
+      objectReference: {fileID: 0}
+    - target: {fileID: 10073, guid: 1fa9c8e321865469b615f1ae1230b503, type: 3}
+      propertyPath: m_FontData.m_RichText
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 1fa9c8e321865469b615f1ae1230b503, type: 3}
