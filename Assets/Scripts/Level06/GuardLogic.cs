@@ -7,7 +7,7 @@ public class GuardLogic : MonoBehaviour
     public float attackCooldown = 1.5f;   // seconds between punches
     public float strikeDuration = 0.8f;   // how long the punch animation takes
     public bool spriteFacesRight = true;  // which way his art faces by default
-
+    public GameObject healthBarCanvas;
     Transform player;
     Rigidbody2D rb;
     Animator anim;
@@ -24,6 +24,8 @@ public class GuardLogic : MonoBehaviour
         anim = GetComponent<Animator>();
         sr = GetComponent<SpriteRenderer>();
         health = GetComponent<EnemyHealth>();
+
+        healthBarCanvas.SetActive(false);
     }
 
     void Update()
@@ -44,6 +46,7 @@ public class GuardLogic : MonoBehaviour
 
         // 3. How far is Einab Man? (left-right only)
         float distance = Mathf.Abs(player.position.x - transform.position.x);
+        healthBarCanvas.SetActive(distance <= chaseRange);
 
         FacePlayer();
 

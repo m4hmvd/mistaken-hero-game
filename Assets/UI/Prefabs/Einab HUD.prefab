@@ -625,8 +625,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 18, y: -29}
-  m_SizeDelta: {x: 339, y: 43}
+  m_AnchoredPosition: {x: 19.75, y: -41.1}
+  m_SizeDelta: {x: 336.5, y: 59.7058}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &10072
 CanvasRenderer:
@@ -658,18 +658,20 @@ MonoBehaviour:
       m_Calls: []
   m_FontData:
     m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 22
+    m_FontSize: 30
     m_FontStyle: 1
     m_BestFit: 1
-    m_MinSize: 12
-    m_MaxSize: 22
+    m_MinSize: 3
+    m_MaxSize: 50
     m_Alignment: 3
     m_AlignByGeometry: 0
     m_RichText: 0
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: Reach the food warehouse
+  m_Text: 'Eliminate Brute Guard
+
+'
 --- !u!1 &10080
 GameObject:
   m_ObjectHideFlags: 0
