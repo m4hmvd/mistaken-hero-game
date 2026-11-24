@@ -23,10 +23,20 @@ namespace EinabMan.UI
 
         private void Awake()
         {
-            if (bossMax == 0) SetLevel(startingStage);
+            if (bossMax == 0) InitializeFromScene();
+        }
+
+        private void InitializeFromScene()
+        {
+            InitializeLevel(startingStage, objectiveText ? objectiveText.text : string.Empty);
         }
 
         public void SetLevel(Stage stage)
+        {
+            InitializeLevel(stage, stage == Stage.FinalMistake ? "Reach the storage tower" : "Reach the food warehouse");
+        }
+
+        private void InitializeLevel(Stage stage, string openingObjective)
         {
             bool final = stage == Stage.FinalMistake;
             bossMax = final ? 8 : 6;
@@ -34,7 +44,7 @@ namespace EinabMan.UI
             if (bossName) bossName.text = final ? "TAMER" : "FARES";
             if (bossTrack) bossTrack.sprite = final ? tamerTrack : faresTrack;
             if (bossFill) bossFill.sprite = final ? tamerFill : faresFill;
-            SetObjective(final ? "Reach the storage tower" : "Reach the food warehouse");
+            SetObjective(openingObjective);
             SetPlayerHealth(3);
             SetDashReady(true);
             SetSuperPunchCooldown(0f);
@@ -77,7 +87,7 @@ namespace EinabMan.UI
 
         public void SetBossHealth(int remaining)
         {
-            if (bossMax == 0) SetLevel(startingStage);
+            if (bossMax == 0) InitializeFromScene();
             int current = Mathf.Clamp(remaining, 0, bossMax);
             if (bossCount) bossCount.text = current + " / " + bossMax;
             if (bossFill) bossFill.fillAmount = (float)current / bossMax;
