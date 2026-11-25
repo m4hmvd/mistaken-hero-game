@@ -20,6 +20,7 @@ public class PlayerController : MonoBehaviour
     private SpriteRenderer sr;
     private Animator anim;
     private PlayerHealth health;
+    private PlayerAbilities abilities;
 
     public bool IsGrounded => grounded;
 
@@ -29,6 +30,7 @@ public class PlayerController : MonoBehaviour
         sr = GetComponent<SpriteRenderer>();
         anim = GetComponent<Animator>();
         health = GetComponent<PlayerHealth>();
+        abilities = GetComponent<PlayerAbilities>();
     }
 
     void Start()
@@ -40,6 +42,7 @@ public class PlayerController : MonoBehaviour
     void Update()
     {
         if (health && health.IsKnockedOut) return;
+        if (abilities && abilities.IsAirPunching) return;
 
         float move = 0f;
         if (Input.GetKey(L)) move = -moveSpeed;

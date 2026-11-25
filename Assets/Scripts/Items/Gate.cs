@@ -18,6 +18,8 @@ public class Gate : MonoBehaviour
     private Collider2D blocker;
     private SpriteRenderer spriteRenderer;
 
+    public bool IsOpen => isOpen;
+
     private void Start()
     {
         blocker = GetComponent<Collider2D>();
