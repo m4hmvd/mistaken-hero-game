@@ -88,6 +88,20 @@ warehouse interior art. One direct script ref: ParallaxLayer.
 Each task: apply → you playtest on PC → next. Nothing merges
 to `main` without your test.
 
+## GDD cross-check (Phase 2 campaign doc, read 25 Nov)
+
+Route match: entry → E2 × 2 → switch → [CHECKPOINT] → boss → clue → exit.
+Beacon 2 sits deep in the level (y=-27) = pre-arena checkpoint. Fits.
+
+Gaps the GDD exposes for later tasks:
+- E2s are slingshot ranged in the GDD; our Henchmen are melee chasers.
+  Task 4 must decide: convert or approve melee. Boss Al-Aqrab spec:
+  6 HP, 1-heart punch, 0.8s warn, 1.2s recovery (flowchart 5).
+- Switch, document, and exit all need E-interaction. Check
+  `PlayerAbilities` for an interact path before building Task 2.
+- Zero cutscenes allowed in Level 4: boss intro + arena gate via
+  trigger only. Checkpoint-saved objectives stay done on respawn.
+
 ## Non-goals
 
 No rewrites of working scripts for style alone. No new packages,
