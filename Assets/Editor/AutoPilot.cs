@@ -23,6 +23,7 @@ public static class AutoPilot
     private static DateTime lastWrite = DateTime.MinValue;
     private static float forceX;
     private static int forceFrames;
+    private static double lastTrace;
 
     static AutoPilot()
     {
@@ -41,6 +42,8 @@ public static class AutoPilot
         {
             ApplyForce();
         }
+
+        TracePlaying();
 
         if (!File.Exists(CmdPath))
         {
@@ -72,6 +75,35 @@ public static class AutoPilot
                 continue;
             }
             Run(line);
+        }
+    }
+
+    // While play mode runs, record the player's position once a second so a
+    // human play test leaves behind evidence an agent can read afterwards.
+    private static void TracePlaying()
+    {
+        if (!EditorApplication.isPlaying)
+        {
+            return;
+        }
+
+        double now = EditorApplication.timeSinceStartup;
+        if (now - lastTrace < 1.0)
+        {
+            return;
+        }
+
+        lastTrace = now;
+        string state = DumpPlayer();
+        try
+        {
+            File.AppendAllText(
+                "Temp/autopilot.trace",
+                $"{DateTime.Now:HH:mm:ss.fff} {state}{Environment.NewLine}",
+                Encoding.UTF8);
+        }
+        catch (IOException)
+        {
         }
     }
 
