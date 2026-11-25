@@ -1,43 +1,75 @@
+using System;
 using UnityEngine;
 
 public class Gate : MonoBehaviour
 {
-    public Sprite openSprite;        // optional - leave empty if you don't have one
-    public float openHeight = 3f;    // how far it slides up (if no open sprite)
+    public Sprite openSprite;
+    public float openHeight = 3f;
     public float openSpeed = 2f;
 
-    bool isOpening = false;
-    Vector3 openPosition;
-    Collider2D blocker;
-    SpriteRenderer sr;
+    [SerializeField] private Sprite[] openingFrames = Array.Empty<Sprite>();
+    [SerializeField, Min(0.01f)] private float openingDuration = 0.8f;
 
-    void Start()
+    private bool isSliding;
+    private bool isAnimating;
+    private bool isOpen;
+    private float elapsed;
+    private Vector3 openPosition;
+    private Collider2D blocker;
+    private SpriteRenderer spriteRenderer;
+
+    private void Start()
     {
         blocker = GetComponent<Collider2D>();
-        sr = GetComponent<SpriteRenderer>();
-        openPosition = transform.position + new Vector3(0, openHeight, 0);
+        spriteRenderer = GetComponent<SpriteRenderer>();
+        openPosition = transform.position + new Vector3(0f, openHeight, 0f);
     }
 
     public void Open()
     {
-        if (blocker) blocker.enabled = false;     // the wall disappears - Einab Man can pass
+        if (isOpen || isAnimating) return;
 
-        if (openSprite != null && sr)
+        if (spriteRenderer && openingFrames != null && openingFrames.Length > 0)
         {
-            sr.sprite = openSprite;  // swap to the open picture
+            spriteRenderer.sprite = openingFrames[0];
+            isAnimating = true;
+            return;
         }
+
+        if (openSprite && spriteRenderer)
+            spriteRenderer.sprite = openSprite;
         else
+            isSliding = true;
+
+        UnblockPassage();
+    }
+
+    private void Update()
+    {
+        if (isAnimating)
         {
-            isOpening = true;        // start sliding up
+            elapsed += Time.deltaTime;
+            float progress = elapsed / Mathf.Max(openingDuration, 0.01f);
+            if (progress >= 1f)
+            {
+                spriteRenderer.sprite = openSprite ? openSprite : openingFrames[openingFrames.Length - 1];
+                isAnimating = false;
+                UnblockPassage();
+                return;
+            }
+
+            int frame = Mathf.Min((int)(progress * openingFrames.Length), openingFrames.Length - 1);
+            spriteRenderer.sprite = openingFrames[frame];
+        }
+        else if (isSliding)
+        {
+            transform.position = Vector3.MoveTowards(transform.position, openPosition, openSpeed * Time.deltaTime);
         }
     }
 
-    void Update()
+    private void UnblockPassage()
     {
-        if (isOpening)
-        {
-            transform.position = Vector3.MoveTowards(
-                transform.position, openPosition, openSpeed * Time.deltaTime);
-        }
+        isOpen = true;
+        if (blocker) blocker.enabled = false;
     }
 }
