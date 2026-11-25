@@ -36,4 +36,12 @@ public class CameraFollow : MonoBehaviour
             Mathf.Clamp(target.position.y, minY, maxY),
             -10f);
     }
+
+    public void SetBounds(Vector2 minimum, Vector2 maximum)
+    {
+        minX = minimum.x;
+        minY = minimum.y;
+        maxX = maximum.x;
+        maxY = maximum.y;
+    }
 }
