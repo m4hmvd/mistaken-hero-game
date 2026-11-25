@@ -21,4 +21,19 @@ public class CameraFollow : MonoBehaviour
 
         transform.position = new Vector3(clampX, clampY, -10f);
     }
+
+    public void SetMaxX(float value)
+    {
+        maxX = value;
+    }
+
+    public void SnapToTarget()
+    {
+        if (target == null) return;
+
+        transform.position = new Vector3(
+            Mathf.Clamp(target.position.x, minX, maxX),
+            Mathf.Clamp(target.position.y, minY, maxY),
+            -10f);
+    }
 }

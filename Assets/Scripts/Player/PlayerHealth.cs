@@ -10,6 +10,7 @@ namespace EinabMan.Player
     {
         [SerializeField, Min(1)] private int maxHealth = 3;
         [SerializeField] private EinabHud hud;
+        [SerializeField] private SpriteRenderer spriteRenderer;
 
         private const int StartingLives = 3;
         private const float KnockoutDuration = 0.7f;
@@ -32,7 +33,7 @@ namespace EinabMan.Player
         public bool IsRecoveringFromHit => Time.time < recoverFromHitAt;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetLives()
+        public static void ResetLives()
         {
             livesRemaining = StartingLives;
         }
@@ -42,6 +43,7 @@ namespace EinabMan.Player
             animator = GetComponent<Animator>();
             body = GetComponent<Rigidbody2D>();
             abilities = GetComponent<PlayerAbilities>();
+            if (!spriteRenderer) spriteRenderer = GetComponent<SpriteRenderer>();
             checkpoint = transform.position;
             maxHealth = Mathf.Max(1, maxHealth);
             CurrentHealth = maxHealth;
@@ -65,9 +67,10 @@ namespace EinabMan.Player
                 livesRemaining--;
                 StartCoroutine(KnockOutAndRetry());
             }
-            else if (animator)
+            else
             {
-                animator.SetTrigger(Hurt);
+                if (animator) animator.SetTrigger(Hurt);
+                StartCoroutine(SpriteFlicker());
             }
 
             UpdateHud();
@@ -96,6 +99,18 @@ namespace EinabMan.Player
                 yield break;
             }
 
+            PlaceAtCheckpoint();
+        }
+
+        public void RespawnAtCheckpoint()
+        {
+            StopAllCoroutines();
+            PlaceAtCheckpoint();
+        }
+
+        private void PlaceAtCheckpoint()
+        {
+            if (abilities) abilities.CancelPendingActions();
             transform.position = new Vector3(checkpoint.x, checkpoint.y, transform.position.z);
             if (body)
             {
@@ -104,10 +119,25 @@ namespace EinabMan.Player
                 body.angularVelocity = 0f;
             }
 
+            if (spriteRenderer) spriteRenderer.enabled = true;
             if (animator) animator.Play(Idle, 0, 0f);
             CurrentHealth = maxHealth;
+            recoverFromHitAt = 0f;
             canTakeDamageAt = Time.time + RespawnProtection;
             UpdateHud();
+        }
+
+        private IEnumerator SpriteFlicker()
+        {
+            if (!spriteRenderer) yield break;
+
+            for (int i = 0; i < 5; i++)
+            {
+                spriteRenderer.enabled = false;
+                yield return new WaitForSeconds(0.08f);
+                spriteRenderer.enabled = true;
+                yield return new WaitForSeconds(0.08f);
+            }
         }
 
         private void UpdateHud()

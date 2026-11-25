@@ -8,26 +8,73 @@
 ## Completed Work by Category
 
 ### Gameplay & Mechanics
-- Feature / Component: [What was built]
-  - Details: [Brief description of functionality implemented]
-  - Files: `Assets/Scripts/...`
-  - Commits: [Commit hashes or PR numbers]
+- Level 1 flow manager
+  - Details: Intro dialogue, training deck objective, dummy punch, suit transformation, lab exit, checkpoint, optional grape, two street thugs, shopkeeper rescue, exit and level complete.
+  - Files: `Assets/Scripts/Core/Level1Manager.cs`
+  - Commits: Pending commit
+- Player integration
+  - Details: Level 1 player setup with movement, jump, melee punch, health, lives, respawn, hurt flicker and checkpoint return.
+  - Files: `Assets/Scripts/Player/PlayerController.cs`, `PlayerAbilities.cs`, `PlayerHealth.cs`
+  - Commits: Pending commit
+- Street Thug combat
+  - Details: Two thugs use the existing guard chase and attack logic with a Level 1 Animator controller and punch animation event.
+  - Files: `Assets/Scripts/Enemies/GuardLogic.cs`, `EnemyHealth.cs`, `Assets/Characters/StreetThug/Animations/StreetThug_Level1.controller`
+  - Commits: Pending commit
+- Checkpoint and fall recovery
+  - Details: Checkpoint beacon sets the respawn point. The street pit respawns the player without losing a life. Added a second checkpoint before the shopkeeper.
+  - Files: `Assets/Scripts/Items/DeadlyDrop.cs`, `Assets/Scripts/Items/Checkpoint.cs`
+  - Commits: Pending commit
+- Checkpoint effect
+  - Details: Gold glow pulse, spark burst and checkpoint sound when the player touches a checkpoint.
+  - Files: `Assets/Scripts/Items/CheckpointEffect.cs`, `Assets/Scripts/Items/CheckpointSpark.cs`
+  - Commits: Pending commit
+- Optional collectibles
+  - Details: Three optional grapes around the street route, with a HUD count toast and completion stats.
+  - Files: `Assets/Scripts/Items/GrapePickup.cs`, `Assets/Scripts/Core/Level1Manager.cs`
+  - Commits: Pending commit
+- Audio
+  - Details: Level 1 audio manager with jump, punch, hit, checkpoint, grape, suit, knockout and victory sounds.
+  - Files: `Assets/Scripts/Core/AudioManager.cs`
+  - Commits: Pending commit
 
 ### Environment & Level Design
-- Feature / Component: [What was built]
-  - Details: [Brief description of levels, tilemaps, or obstacles added]
-  - Files: `Assets/Tilemaps/...`, `Assets/Prefabs/...`
-  - Commits: [Commit hashes or PR numbers]
+- Level 1 scene
+  - Details: Assembled the lab and street from the Level 1 backgrounds and props. Added ground colliders, training deck, suit case, lab shutter, checkpoint, crates, awning, balcony, pit, thugs, shopkeeper and exit arch.
+  - Files: `Assets/Scenes/Level01.unity`, `Assets/Editor/Level01Builder.cs`
+  - Commits: Pending commit
+- Level 1 ground tilemap
+  - Details: Painted the lab and street floor with the Level 1 Curb and Paving tiles. Added TilemapCollider2D, CompositeCollider2D and a static Rigidbody2D on the Ground layer.
+  - Files: `Assets/Scenes/Level01.unity`, `Assets/Environment/Tilesets/Level 1 Lab and Street`
+  - Commits: Pending commit
+- Sorting layers
+  - Details: Backgrounds on Default, ground and props on Ground, characters and interactables on Player. Fixed the pit and platform overlap order.
+  - Files: `Assets/Scenes/Level01.unity`
+  - Commits: Pending commit
 
 ### User Interface & Menus
-- Feature / Component: [What was built]
-  - Details: [Brief description of UI screens, HUD, or menus created]
-  - Files: `Assets/Scripts/UI/...`, `Assets/Prefabs/UI/...`
-  - Commits: [Commit hashes or PR numbers]
+- Level 1 HUD
+  - Details: Reused the existing Einab HUD prefab and the Level 6 dialogue canvas so Level 1 matches the other levels. Removed Air Dash and Super Punch from the Level 1 HUD, resized the ability bar and fitted the objective text inside its docket.
+  - Files: `Assets/Scenes/Level01.unity`
+  - Commits: Pending commit
+- Dialogue popup
+  - Details: Replaced the bottom-center box with a world-tracked speech bubble that follows each speaker, points at them with a pixel tail, and shows speaker portraits. Added a generated VT323 TMP font and a pixel bubble frame.
+  - Files: `Assets/Scripts/UI/DialogueManager.cs`, `Assets/Scenes/Level01.unity`, `Assets/UI/Fonts/VT323-Regular.ttf`, `Assets/UI/Sprites/Level 01/Dialogue Bubble.png`, `Assets/UI/Sprites/Level 01/Dialogue Tail.png`
+  - Commits: Pending commit
+- Level complete and pause overlays
+  - Details: Added a themed plum and gold completion card with grape and thug stats, a Play Again button, and a simple Esc pause overlay. The completion card now uses the pixel VT323 font, a scaled gold title, dark button label and pixel frame art.
+  - Files: `Assets/Scenes/Level01.unity`, `Assets/Editor/Level01FinalPolish.cs`
+  - Commits: Pending commit
+- Character grounding and shopkeeper facing
+  - Details: Aligned the player, thugs and lab NPCs to the same floor line, moved the shopkeeper clear of the cart, and made him flip toward the player. Fixed Play Again to reload the level reliably.
+  - Files: `Assets/Scripts/Core/Level1Manager.cs`, `Assets/Scripts/Items/FacePlayer.cs`, `Assets/Scenes/Level01.unity`
+  - Commits: Pending commit
 
 ### Art, Animation & Audio
-- Asset / Component: [What was built]
-  - Details: [Brief description of sprites, animations, or audio integrated]
-  - Files: `Assets/Sprites/...`, `Assets/Audio/...`
-  - Commits: [Commit hashes or PR numbers]
-
+- Asfour and Street Thug Animator controllers
+  - Details: Added code-driven controllers for the civilian player and the Level 1 street thug, including a punch impact animation event.
+  - Files: `Assets/Characters/Asfour/Animations/Asfour_Level1.controller`, `Assets/Characters/StreetThug/Animations/StreetThug_Level1.controller`
+  - Commits: Pending commit
+- Level 1 audio integration
+  - Details: Wired the existing Level 1 SFX and the grape and victory clips into the level events.
+  - Files: `Assets/Scripts/Core/Level1Manager.cs`
+  - Commits: Pending commit

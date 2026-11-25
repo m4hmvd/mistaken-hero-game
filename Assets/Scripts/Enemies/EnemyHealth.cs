@@ -1,3 +1,4 @@
+using System;
 using EinabMan.UI;
 using UnityEngine;
 using UnityEngine.UI;
@@ -10,14 +11,17 @@ public class EnemyHealth : MonoBehaviour
     int currentHealth;
     public Gate gateToOpen;
     [HideInInspector] public bool isDead = false;
-    [SerializeField, Min(0f)] private float hurtRecoveryDuration = 0.8f;
+    [Min(0f)] public float hurtRecoveryDuration = 0.8f;
 
     Animator anim;
     EnemyHealthBar healthBar;
     GuardLogic guard;
     private float recoverFromHitAt;
 
+    public int CurrentHealth => currentHealth;
     public bool IsRecoveringFromHit => Time.time < recoverFromHitAt;
+    public event Action<EnemyHealth> Damaged;
+    public event Action<EnemyHealth> Died;
 
     void Start()
     {
@@ -42,10 +46,12 @@ public class EnemyHealth : MonoBehaviour
         {
             Die();
         }
-        else
+        else if (anim)
         {
             anim.SetTrigger("Hurt");
         }
+
+        Damaged?.Invoke(this);
     }
 
     void UpdateHealthBar(bool showHit)
@@ -58,10 +64,11 @@ public class EnemyHealth : MonoBehaviour
     void Die()
     {
         isDead = true;
-        anim.SetTrigger("Die");
+        if (anim) anim.SetTrigger("Die");
         if (healthBar) healthBar.FadeOut();
         else if (healthBarCanvas) healthBarCanvas.SetActive(false);
         if (gateToOpen != null) gateToOpen.Open();
+        Died?.Invoke(this);
     }
 }
 

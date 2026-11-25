@@ -20,9 +20,9 @@ public class Gate : MonoBehaviour
 
     public void Open()
     {
-        blocker.enabled = false;     // the wall disappears - Einab Man can pass
+        if (blocker) blocker.enabled = false;     // the wall disappears - Einab Man can pass
 
-        if (openSprite != null)
+        if (openSprite != null && sr)
         {
             sr.sprite = openSprite;  // swap to the open picture
         }

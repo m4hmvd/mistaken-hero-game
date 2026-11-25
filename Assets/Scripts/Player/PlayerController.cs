@@ -21,12 +21,20 @@ public class PlayerController : MonoBehaviour
     private Animator anim;
     private PlayerHealth health;
 
+    public bool IsGrounded => grounded;
+
     void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
         sr = GetComponent<SpriteRenderer>();
         anim = GetComponent<Animator>();
         health = GetComponent<PlayerHealth>();
+    }
+
+    void Start()
+    {
+        if (groundCheck)
+            grounded = Physics2D.OverlapCircle(groundCheck.position, groundCheckRadius, whatIsGround);
     }
 
     void Update()

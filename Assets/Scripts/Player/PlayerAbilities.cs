@@ -24,7 +24,13 @@ public class PlayerAbilities : MonoBehaviour
     public float dashDuration = 0.18f;
     public float dashCooldown = 0.8f;
 
+    [Header("Level Unlocks")]
+    public bool allowSuperPunch = true;
+    public bool allowAirDash = true;
+
     public string playerMovementScript = "PlayerController";
+
+    public bool CanPunch => Time.time >= nextPunchTime;
 
     Animator anim;
     Rigidbody2D rb;
@@ -63,7 +69,7 @@ public class PlayerAbilities : MonoBehaviour
         }
 
         // K = Super Punch
-        if (Input.GetKeyDown(KeyCode.K) && Time.time >= nextSuperTime)
+        if (allowSuperPunch && Input.GetKeyDown(KeyCode.K) && Time.time >= nextSuperTime)
         {
             nextSuperTime = Time.time + superPunchCooldown;
             anim.SetTrigger("SuperPunch");
@@ -71,7 +77,7 @@ public class PlayerAbilities : MonoBehaviour
         }
 
         // Shift = Air Dash
-        if (Input.GetKeyDown(KeyCode.LeftShift) && Time.time >= nextDashTime && !isDashing)
+        if (allowAirDash && Input.GetKeyDown(KeyCode.LeftShift) && Time.time >= nextDashTime && !isDashing)
         {
             StartCoroutine(Dash());
         }

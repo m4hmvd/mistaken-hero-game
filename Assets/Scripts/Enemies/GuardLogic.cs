@@ -41,7 +41,7 @@ public class GuardLogic : MonoBehaviour
         sr = GetComponent<SpriteRenderer>();
         health = GetComponent<EnemyHealth>();
 
-        healthBarCanvas.SetActive(false);
+        if (healthBarCanvas) healthBarCanvas.SetActive(false);
     }
 
     public void StartFight()
@@ -52,7 +52,7 @@ public class GuardLogic : MonoBehaviour
     void Update()
     {
 
-        if (health.isDead || health.IsRecoveringFromHit)
+        if (!health || health.isDead || health.IsRecoveringFromHit)
         {
             StopMoving();
             return;
@@ -73,7 +73,7 @@ public class GuardLogic : MonoBehaviour
 
         float gap = player.position.x - transform.position.x;
         float distance = Mathf.Abs(gap);
-        healthBarCanvas.SetActive(distance <= chaseRange);
+        if (healthBarCanvas) healthBarCanvas.SetActive(distance <= chaseRange);
 
         FacePlayer();
 
@@ -100,8 +100,8 @@ public class GuardLogic : MonoBehaviour
         float direction = Mathf.Sign(player.position.x - transform.position.x);
 
 
-        bool atLeftEdge = direction < 0 && transform.position.x <= leftLimit.position.x;
-        bool atRightEdge = direction > 0 && transform.position.x >= rightLimit.position.x;
+        bool atLeftEdge = direction < 0 && leftLimit && transform.position.x <= leftLimit.position.x;
+        bool atRightEdge = direction > 0 && rightLimit && transform.position.x >= rightLimit.position.x;
 
         if (atLeftEdge || atRightEdge)
         {
@@ -110,7 +110,7 @@ public class GuardLogic : MonoBehaviour
         }
 
         rb.velocity = new Vector2(direction * moveSpeed, rb.velocity.y);
-        anim.SetBool("isWalking", true);
+        if (anim) anim.SetBool("isWalking", true);
     }
 
     void StopMoving()
@@ -123,7 +123,7 @@ public class GuardLogic : MonoBehaviour
     {
         strikeDirection = direction;
         strikePending = true;
-        anim.SetTrigger("Strike");
+        if (anim) anim.SetTrigger("Strike");
         nextAttackTime = Time.time + attackCooldown;
         strikeEndTime = Time.time + strikeDuration;
     }
@@ -174,6 +174,7 @@ public class GuardLogic : MonoBehaviour
 
     void FacePlayer()
     {
+        if (!sr) return;
         bool playerIsRight = player.position.x > transform.position.x;
         sr.flipX = spriteFacesRight ? !playerIsRight : playerIsRight;
     }

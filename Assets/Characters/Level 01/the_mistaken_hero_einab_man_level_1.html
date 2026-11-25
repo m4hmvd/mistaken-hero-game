@@ -1,0 +1,1864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>The Mistaken Hero: Einab Man — Level 1</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Cairo:wght@600;700;800&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    body {
+      margin: 0;
+      padding: 0;
+      background: #0f172a;
+      color: #f8fafc;
+      font-family: 'Inter', sans-serif;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+    }
+    .font-comic { font-family: 'Bangers', cursive; letter-spacing: 0.06em; }
+    .font-arabic { font-family: 'Cairo', sans-serif; direction: rtl; }
+
+    #game-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 1200px;
+      aspect-ratio: 16 / 9;
+      background: #0b1120;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7), 0 0 0 2px rgba(251, 191, 36, 0.35);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .hud-key {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: #1e293b;
+      border: 1px solid #475569;
+      color: #f8fafc;
+      font-weight: 700;
+      font-size: 11px;
+      box-shadow: 0 2px 0 #0f172a;
+    }
+    .hud-key.locked {
+      background: #0f172a;
+      border-color: #334155;
+      color: #64748b;
+    }
+
+    .btn-hero {
+      background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+      color: #1e1b4b;
+      font-weight: 800;
+      border: 2px solid #fef3c7;
+      box-shadow: 0 4px 0 #92400e, 0 8px 20px rgba(245, 158, 11, 0.35);
+      transition: transform 0.1s, box-shadow 0.1s;
+    }
+    .btn-hero:hover { transform: translateY(-2px); box-shadow: 0 6px 0 #92400e, 0 12px 24px rgba(245, 158, 11, 0.45); }
+    .btn-hero:active { transform: translateY(2px); box-shadow: 0 2px 0 #92400e; }
+
+    .btn-secondary {
+      background: linear-gradient(180deg, #334155 0%, #1e293b 100%);
+      color: #f8fafc;
+      font-weight: 700;
+      border: 1px solid #64748b;
+      box-shadow: 0 3px 0 #0f172a;
+      transition: transform 0.1s, background 0.15s;
+    }
+    .btn-secondary:hover { background: linear-gradient(180deg, #475569 0%, #334155 100%); transform: translateY(-1px); }
+    .btn-secondary:active { transform: translateY(2px); box-shadow: 0 1px 0 #0f172a; }
+
+    /* Mobile Touch Controls */
+    #touch-controls {
+      display: none;
+    }
+    @media (pointer: coarse), (max-width: 820px) {
+      #touch-controls {
+        display: flex;
+      }
+    }
+    .touch-btn {
+      background: rgba(15, 23, 42, 0.78);
+      border: 2px solid rgba(251, 191, 36, 0.6);
+      color: #f8fafc;
+      border-radius: 14px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: manipulation;
+    }
+    .touch-btn:active {
+      background: rgba(245, 158, 11, 0.85);
+      color: #0f172a;
+    }
+  </style>
+</head>
+<body class="p-2 sm:p-4">
+
+  <!-- Main Game Container -->
+  <div id="game-wrapper">
+    <canvas id="gameCanvas" width="1200" height="675"></canvas>
+
+    <!-- TOP HUD BAR (Visible during Gameplay / Dialogue / Pause) -->
+    <div id="hud-bar" class="hidden absolute top-0 left-0 right-0 bg-[#0b132b]/95 border-b-2 border-amber-400/50 px-3 sm:px-5 py-1.5 z-20">
+      <div class="flex items-center justify-between gap-2 text-xs sm:text-sm">
+        <!-- Left: Health -->
+        <div class="flex items-center gap-2 min-w-[120px]">
+          <span class="text-slate-300 font-semibold hidden sm:inline">Health</span>
+          <div id="hud-hearts" class="flex items-center gap-1"></div>
+        </div>
+        <!-- Center: Objective -->
+        <div id="hud-objective" class="text-center font-bold text-amber-300 tracking-wide truncate px-2 text-xs sm:text-base">
+          Jump onto the lab platform
+        </div>
+        <!-- Right: Pickup + Mute -->
+        <div class="flex items-center gap-2 sm:gap-3 justify-end min-w-[130px]">
+          <div id="hud-pickup" class="flex items-center gap-1 bg-purple-950/80 border border-purple-400/50 px-2 py-0.5 rounded-full text-purple-200 font-bold text-xs">
+            <span>🍇</span> <span id="hud-pickup-count">0/1</span>
+          </div>
+          <button id="btn-mute" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold" title="Toggle Sound">
+            🔊
+          </button>
+        </div>
+      </div>
+      <!-- Bottom Row: Ability Keys -->
+      <div class="hidden sm:flex items-center justify-between text-[11px] text-slate-300 mt-1 pt-1 border-t border-slate-700/70">
+        <div class="flex items-center gap-3 flex-wrap">
+          <span><span class="hud-key">A/D</span> Move</span>
+          <span><span class="hud-key">Space</span> High Jump</span>
+          <span><span class="hud-key">J</span> Basic Punch</span>
+          <span><span class="hud-key">E</span> Interact</span>
+          <span class="opacity-50"><span class="hud-key locked">Shift</span> Air Dash <em class="text-[10px]">(Lv.2)</em></span>
+          <span class="opacity-50"><span class="hud-key locked">K</span> Super Punch <em class="text-[10px]">(Lv.5)</em></span>
+        </div>
+        <div>
+          <span><span class="hud-key">Esc</span> Pause</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- DIALOGUE OVERLAY -->
+    <div id="dialogue-overlay" class="hidden absolute bottom-3 left-3 right-3 bg-[#0b132b]/95 border-2 border-amber-400 rounded-xl p-3 sm:p-4 z-30 shadow-2xl">
+      <div class="flex items-center gap-3 sm:gap-4">
+        <canvas id="portraitCanvas" width="76" height="76" class="w-14 h-14 sm:w-[76px] sm:h-[76px] rounded-lg border-2 border-amber-300 bg-slate-800 shrink-0"></canvas>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center justify-between mb-1">
+            <span id="dlg-speaker" class="font-bold text-amber-400 text-sm sm:text-base">Dr. Bayram</span>
+            <span class="text-[11px] text-slate-400">Press <strong class="text-amber-300">Space</strong> or <strong class="text-amber-300">E</strong> to continue</span>
+          </div>
+          <p id="dlg-arabic" class="font-arabic text-base sm:text-xl font-bold text-white leading-snug mb-1"></p>
+          <p id="dlg-english" class="text-xs sm:text-sm text-slate-300"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- CUTSCENE CONTROLS OVERLAY -->
+    <div id="cutscene-overlay" class="hidden absolute inset-0 pointer-events-none z-30 flex flex-col justify-between p-4">
+      <div class="flex justify-between items-start">
+        <div id="cutscene-badge" class="bg-[#0b132b]/90 border border-amber-400/70 px-3 py-1 rounded-full text-amber-300 font-bold text-xs sm:text-sm">
+          Cutscene 1: Just Another Normal Day
+        </div>
+        <button id="btn-cutscene-skip" class="pointer-events-auto btn-secondary px-3 py-1 rounded-lg text-xs sm:text-sm">
+          Skip Cutscene ⏭
+        </button>
+      </div>
+      <div class="bg-[#0b132b]/92 border-2 border-amber-400/80 rounded-xl p-3 sm:p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div class="flex-1 w-full">
+          <p id="cs-arabic" class="font-arabic text-base sm:text-xl font-bold text-white mb-0.5"></p>
+          <p id="cs-english" class="text-xs sm:text-sm text-slate-300"></p>
+        </div>
+        <button id="btn-cutscene-next" class="pointer-events-auto btn-hero px-5 py-2 rounded-lg text-sm shrink-0">
+          Next ▶
+        </button>
+      </div>
+    </div>
+
+    <!-- MAIN MENU OVERLAY -->
+    <div id="menu-overlay" class="absolute inset-0 z-40 flex flex-col items-center justify-center p-4 bg-gradient-to-b from-[#1e1b4b]/80 via-[#0f172a]/70 to-[#0f172a]/92">
+      <div class="text-center max-w-2xl">
+        <div class="inline-block px-3 py-1 rounded-full bg-purple-900/80 border border-purple-400/60 text-purple-200 text-xs font-bold tracking-widest uppercase mb-2">
+          An Ordinary Egyptian Guy • A Mysterious Grape Formula
+        </div>
+        <h1 class="font-comic text-4xl sm:text-6xl md:text-7xl text-amber-400 drop-shadow-[0_5px_0_#7c2d12] leading-none">
+          THE MISTAKEN HERO:<br/>EINAB MAN
+        </h1>
+        <p class="text-base sm:text-xl font-bold text-rose-300 mt-2 tracking-wide">
+          Level 1: The Accidental Hero
+        </p>
+
+        <div class="mt-6 flex flex-wrap items-center justify-center gap-4">
+          <button id="btn-play" class="btn-hero px-8 py-3 rounded-xl text-lg sm:text-xl tracking-wide">
+            ▶ PLAY LEVEL 1
+          </button>
+        </div>
+
+        <!-- Controls Card -->
+        <div class="mt-6 bg-[#0b132b]/90 border border-slate-600/80 rounded-xl p-3 sm:p-4 text-left text-xs sm:text-sm grid grid-cols-2 sm:grid-cols-3 gap-2.5 shadow-xl">
+          <div class="flex items-center gap-2"><span class="hud-key">A / D</span> <span class="text-slate-200">Walk / Run</span></div>
+          <div class="flex items-center gap-2"><span class="hud-key">Space</span> <span class="text-slate-200">High Jump (Hold)</span></div>
+          <div class="flex items-center gap-2"><span class="hud-key">J</span> <span class="text-slate-200">Basic Punch</span></div>
+          <div class="flex items-center gap-2"><span class="hud-key">E</span> <span class="text-slate-200">Interact / Talk</span></div>
+          <div class="flex items-center gap-2"><span class="hud-key">Esc</span> <span class="text-slate-200">Pause Game</span></div>
+          <div class="flex items-center gap-2 text-purple-300"><span>🍇</span> <span>Find 1 Optional Pickup</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAUSE MENU OVERLAY -->
+    <div id="pause-overlay" class="hidden absolute inset-0 z-40 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="bg-[#0b132b] border-2 border-amber-400 rounded-2xl p-6 w-full max-w-xs text-center shadow-2xl">
+        <h2 class="font-comic text-4xl text-amber-400 tracking-wider mb-4">PAUSED</h2>
+        <div class="flex flex-col gap-3">
+          <button id="btn-resume" class="btn-hero py-2.5 rounded-xl text-base">Resume</button>
+          <button id="btn-restart-cp" class="btn-secondary py-2.5 rounded-xl text-sm">Restart Checkpoint</button>
+          <button id="btn-pause-menu" class="btn-secondary py-2.5 rounded-xl text-sm">Main Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LEVEL COMPLETE OVERLAY -->
+    <div id="complete-overlay" class="hidden absolute inset-0 z-40 bg-slate-950/85 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="bg-[#0b132b] border-2 border-amber-400 rounded-2xl p-6 sm:p-8 w-full max-w-md text-center shadow-2xl">
+        <div class="text-4xl mb-2">🍇🦸‍♂️✨</div>
+        <h2 class="font-comic text-4xl sm:text-5xl text-amber-400 drop-shadow-[0_3px_0_#7c2d12]">
+          LEVEL 1 COMPLETE!
+        </h2>
+        <p class="text-slate-200 text-sm sm:text-base mt-2">
+          Asfour has his powers and the shopkeeper is safe.
+        </p>
+
+        <div class="my-5 bg-slate-900/90 border border-slate-700 rounded-xl p-4 text-sm space-y-2">
+          <div class="flex justify-between">
+            <span class="text-slate-400">Primary Objectives</span>
+            <span class="text-emerald-400 font-bold">All Complete ✓</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-400">Optional Grape Pickup</span>
+            <span id="stat-pickup" class="text-purple-300 font-bold">0 / 1</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-400">Street Thugs Knocked Out</span>
+            <span class="text-amber-300 font-bold">2 / 2</span>
+          </div>
+        </div>
+
+        <div class="flex gap-3 justify-center">
+          <button id="btn-play-again" class="btn-hero px-6 py-2.5 rounded-xl text-base">Play Again</button>
+          <button id="btn-complete-menu" class="btn-secondary px-5 py-2.5 rounded-xl text-sm">Main Menu</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Touch Controls (Below Canvas on small/touch screens) -->
+  <div id="touch-controls" class="w-full max-w-[1200px] mt-3 px-2 justify-between items-center gap-2">
+    <div class="flex gap-2">
+      <button id="tc-left" class="touch-btn w-14 h-12 text-xl">◀</button>
+      <button id="tc-right" class="touch-btn w-14 h-12 text-xl">▶</button>
+    </div>
+    <div class="flex gap-2">
+      <button id="tc-interact" class="touch-btn px-3 h-12 text-sm">E</button>
+      <button id="tc-punch" class="touch-btn px-4 h-12 text-sm">PUNCH</button>
+      <button id="tc-jump" class="touch-btn px-4 h-12 text-sm">JUMP</button>
+    </div>
+  </div>
+
+<script>
+(() => {
+  // ============================================================================
+  // 1. CANVAS & DOM REFERENCES
+  // ============================================================================
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+  const pCanvas = document.getElementById('portraitCanvas');
+  const pCtx = pCanvas.getContext('2d');
+
+  const W = 1200;
+  const H = 675;
+  const GROUND_Y = 560;
+  const WORLD_W = 3850;
+
+  // UI Elements
+  const hudBar = document.getElementById('hud-bar');
+  const hudHearts = document.getElementById('hud-hearts');
+  const hudObjective = document.getElementById('hud-objective');
+  const hudPickupCount = document.getElementById('hud-pickup-count');
+  const btnMute = document.getElementById('btn-mute');
+
+  const menuOverlay = document.getElementById('menu-overlay');
+  const cutsceneOverlay = document.getElementById('cutscene-overlay');
+  const cutsceneBadge = document.getElementById('cutscene-badge');
+  const csArabic = document.getElementById('cs-arabic');
+  const csEnglish = document.getElementById('cs-english');
+
+  const dialogueOverlay = document.getElementById('dialogue-overlay');
+  const dlgSpeaker = document.getElementById('dlg-speaker');
+  const dlgArabic = document.getElementById('dlg-arabic');
+  const dlgEnglish = document.getElementById('dlg-english');
+
+  const pauseOverlay = document.getElementById('pause-overlay');
+  const completeOverlay = document.getElementById('complete-overlay');
+  const statPickup = document.getElementById('stat-pickup');
+
+  // ============================================================================
+  // 2. SYNTHESIZED WEB AUDIO ENGINE (No External Files)
+  // ============================================================================
+  class SoundEngine {
+    constructor() {
+      this.ctx = null;
+      this.muted = false;
+    }
+    init() {
+      if (!this.ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) this.ctx = new AudioCtx();
+      }
+      if (this.ctx && this.ctx.state === 'suspended') {
+        this.ctx.resume();
+      }
+    }
+    toggleMute() {
+      this.muted = !this.muted;
+      btnMute.textContent = this.muted ? '🔇' : '🔊';
+    }
+    playTone(freq, endFreq, duration, type = 'square', gainVal = 0.14, delay = 0) {
+      if (this.muted) return;
+      this.init();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime + delay;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      if (endFreq !== freq) {
+        osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + duration);
+      }
+      gain.gain.setValueAtTime(gainVal, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration);
+    }
+    jump() { this.playTone(220, 560, 0.16, 'triangle', 0.16); }
+    punch() { this.playTone(180, 70, 0.11, 'sawtooth', 0.15); }
+    hit() {
+      this.playTone(150, 55, 0.12, 'square', 0.18);
+      this.playTone(320, 120, 0.08, 'triangle', 0.12, 0.02);
+    }
+    hurt() {
+      this.playTone(240, 90, 0.22, 'sawtooth', 0.18);
+      this.playTone(160, 65, 0.25, 'square', 0.14, 0.05);
+    }
+    warning() {
+      this.playTone(620, 880, 0.12, 'square', 0.11);
+      this.playTone(620, 880, 0.12, 'square', 0.11, 0.14);
+    }
+    energyBurst() {
+      this.playTone(180, 740, 0.35, 'sawtooth', 0.14);
+      this.playTone(360, 1100, 0.4, 'triangle', 0.15, 0.08);
+      this.playTone(520, 1320, 0.3, 'sine', 0.12, 0.18);
+    }
+    checkpoint() {
+      this.playTone(523, 523, 0.12, 'triangle', 0.15, 0);
+      this.playTone(659, 659, 0.12, 'triangle', 0.15, 0.1);
+      this.playTone(784, 784, 0.22, 'triangle', 0.16, 0.2);
+    }
+    pickup() {
+      this.playTone(587, 880, 0.1, 'sine', 0.15, 0);
+      this.playTone(880, 1174, 0.2, 'sine', 0.16, 0.09);
+    }
+    victory() {
+      const notes = [523, 659, 784, 1046];
+      notes.forEach((n, i) => this.playTone(n, n, 0.18, 'triangle', 0.16, i * 0.12));
+    }
+    carBump() {
+      this.playTone(420, 260, 0.18, 'sawtooth', 0.12);
+      this.playTone(110, 45, 0.15, 'square', 0.2, 0.15);
+    }
+  }
+  const sfx = new SoundEngine();
+
+  // ============================================================================
+  // 3. GAME STATE & INPUT
+  // ============================================================================
+  let gameState = 'MENU'; // MENU | CUTSCENE | PLAYING | DIALOGUE | PAUSED | COMPLETE
+  let globalTime = 0;
+  let cameraX = 0;
+
+  const keys = {};
+  const justPressed = {};
+
+  function setKey(code, isDown) {
+    if (isDown && !keys[code]) justPressed[code] = true;
+    keys[code] = isDown;
+  }
+
+  window.addEventListener('keydown', (e) => {
+    if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) {
+      e.preventDefault();
+    }
+    setKey(e.code, true);
+
+    if (e.code === 'Escape') {
+      if (gameState === 'PLAYING') openPause();
+      else if (gameState === 'PAUSED') closePause();
+    } else if (gameState === 'DIALOGUE' && (e.code === 'Space' || e.code === 'KeyE' || e.code === 'Enter')) {
+      advanceDialogue();
+    } else if (gameState === 'CUTSCENE' && (e.code === 'Space' || e.code === 'KeyE' || e.code === 'Enter')) {
+      advanceCutscene();
+    }
+  });
+
+  window.addEventListener('keyup', (e) => setKey(e.code, false));
+
+  // Touch controls binding
+  function bindTouch(id, code) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('touchstart', (e) => { e.preventDefault(); setKey(code, true); });
+    el.addEventListener('touchend', (e) => { e.preventDefault(); setKey(code, false); });
+    el.addEventListener('mousedown', () => setKey(code, true));
+    el.addEventListener('mouseup', () => setKey(code, false));
+    el.addEventListener('mouseleave', () => setKey(code, false));
+  }
+  bindTouch('tc-left', 'ArrowLeft');
+  bindTouch('tc-right', 'ArrowRight');
+  bindTouch('tc-jump', 'Space');
+  bindTouch('tc-punch', 'KeyJ');
+  bindTouch('tc-interact', 'KeyE');
+
+  // ============================================================================
+  // 4. CUTSCENE DATA (Cutscene 1 & Cutscene 2 from GDD)
+  // ============================================================================
+  const cutsceneSlides = [
+    {
+      scene: 1,
+      badge: 'Cutscene 1: Just Another Normal Day',
+      arabic: 'صباح عادي جداً في الحارة... إيه يعني اللي ممكن يحصل النهاردة؟',
+      english: 'Just another normal morning in the neighborhood... what could possibly happen today?',
+      draw: 'cs1_walk'
+    },
+    {
+      scene: 1,
+      badge: 'Cutscene 1: Just Another Normal Day',
+      arabic: 'حاااسب! يا خبر أبيض... أنا آسف جداً يا ابني، تعالى معايا المعمل أطمن عليك!',
+      english: 'Watch out! Oh dear—I am terribly sorry! Come to my lab so I can make sure you are okay!',
+      draw: 'cs1_bump'
+    },
+    {
+      scene: 2,
+      badge: 'Cutscene 2: The Grape Experiment',
+      arabic: 'بص يا عصفور، دي تركيبة العنب السرية... استني يا شفيقة، ماتلمسيش الزرار ده!',
+      english: 'Look Asfour, this is my secret grape formula... Wait, Shafiqa, do NOT touch that button!',
+      draw: 'cs2_monkey'
+    },
+    {
+      scene: 2,
+      badge: 'Cutscene 2: The Grape Experiment',
+      arabic: 'بووووم!! إيه الطاقة البنفسجي دي؟! أنا حاسس إني أقدر أطير!',
+      english: 'BOOM!! What is this purple energy?! I feel like I can jump over a building!',
+      draw: 'cs2_burst'
+    }
+  ];
+  let cutsceneIndex = 0;
+  let cutsceneTimer = 0;
+
+  function startCutscenes() {
+    sfx.init();
+    gameState = 'CUTSCENE';
+    cutsceneIndex = 0;
+    cutsceneTimer = 0;
+    menuOverlay.classList.add('hidden');
+    hudBar.classList.add('hidden');
+    cutsceneOverlay.classList.remove('hidden');
+    updateCutsceneUI();
+  }
+
+  function updateCutsceneUI() {
+    const slide = cutsceneSlides[cutsceneIndex];
+    cutsceneBadge.textContent = slide.badge;
+    csArabic.textContent = slide.arabic;
+    csEnglish.textContent = slide.english;
+    if (slide.draw === 'cs1_bump') sfx.carBump();
+    if (slide.draw === 'cs2_burst') sfx.energyBurst();
+  }
+
+  function advanceCutscene() {
+    cutsceneIndex++;
+    cutsceneTimer = 0;
+    if (cutsceneIndex >= cutsceneSlides.length) {
+      cutsceneOverlay.classList.add('hidden');
+      startLevel1();
+    } else {
+      updateCutsceneUI();
+    }
+  }
+
+  // ============================================================================
+  // 5. DIALOGUE SYSTEM
+  // ============================================================================
+  let dialogueQueue = [];
+  let dialogueCallback = null;
+
+  function startDialogue(lines, onComplete = null) {
+    dialogueQueue = [...lines];
+    dialogueCallback = onComplete;
+    gameState = 'DIALOGUE';
+    dialogueOverlay.classList.remove('hidden');
+    showNextDialogueLine();
+  }
+
+  function showNextDialogueLine() {
+    if (dialogueQueue.length === 0) {
+      dialogueOverlay.classList.add('hidden');
+      gameState = 'PLAYING';
+      if (dialogueCallback) {
+        const cb = dialogueCallback;
+        dialogueCallback = null;
+        cb();
+      }
+      return;
+    }
+    const line = dialogueQueue.shift();
+    dlgSpeaker.textContent = line.speaker;
+    dlgArabic.textContent = line.arabic;
+    dlgEnglish.textContent = line.english;
+    drawPortrait(line.portrait);
+  }
+
+  function advanceDialogue() {
+    showNextDialogueLine();
+  }
+
+  // ============================================================================
+  // 6. LEVEL 1 ENTITIES, WORLD & CHECKPOINT STATE
+  // ============================================================================
+  let player, level, enemies, particles, floatingTexts;
+
+  // Solid platforms & obstacles
+  const labPlatforms = [
+    // Lab floor
+    { x: 0, y: GROUND_Y, w: 2080, h: 120, type: 'floor' },
+    // Street floor after gap (gap is 2080..2240)
+    { x: 2240, y: GROUND_Y, w: 1650, h: 120, type: 'floor' },
+
+    // Lab tutorial raised platform
+    { x: 380, y: 455, w: 190, h: 24, type: 'lab_plat' },
+
+    // Street stacked crates & awning leading to optional Grape Pickup
+    { x: 1620, y: 500, w: 62, h: 60, type: 'crate' },
+    { x: 1682, y: 445, w: 62, h: 115, type: 'crate' },
+    { x: 1790, y: 360, w: 190, h: 22, type: 'awning' },
+    { x: 2010, y: 290, w: 150, h: 20, type: 'balcony' },
+
+    // Small market crate before thugs
+    { x: 2440, y: 505, w: 58, h: 55, type: 'crate' }
+  ];
+
+  function createInitialLevelState() {
+    return {
+      // Objectives
+      jumpedPlatform: false,
+      dummyBroken: false,
+      hasSuit: false,
+      labDoorOpen: false,
+      checkpointReached: false,
+      signTilted: false,
+      signAngle: 0,
+      pickupCollected: false,
+      pickupSavedAtCheckpoint: false,
+      thugsDefeated: 0,
+      shopkeeperHelped: false,
+      exitUnlocked: false,
+
+      // Checkpoint data
+      checkpointX: 140,
+      checkpointY: GROUND_Y - 72,
+
+      // Interactive objects
+      dummy: { x: 690, y: GROUND_Y - 82, w: 46, h: 82, broken: false, flyX: 0, flyY: 0, flyAngle: 0 },
+      suitCase: { x: 910, y: GROUND_Y - 46, w: 54, h: 46 },
+      pickup: { x: 2085, y: 250, r: 18, collected: false },
+      shopkeeper: { x: 3320, y: GROUND_Y - 74, w: 44, h: 74, helped: false },
+      exitArch: { x: 3630, y: GROUND_Y - 145, w: 110, h: 145 }
+    };
+  }
+
+  function createEnemies() {
+    return [
+      {
+        id: 1, x: 2780, y: GROUND_Y - 74, w: 44, h: 74,
+        vx: 0, facing: -1, hp: 2, maxHp: 2,
+        state: 'IDLE', // IDLE | APPROACH | WINDUP | PUNCH | RECOVER | HURT | KO
+        timer: 0, hitPlayerThisSwing: false, hurtFlash: 0, animFrame: 0
+      },
+      {
+        id: 2, x: 3060, y: GROUND_Y - 74, w: 44, h: 74,
+        vx: 0, facing: -1, hp: 2, maxHp: 2,
+        state: 'IDLE',
+        timer: 0, hitPlayerThisSwing: false, hurtFlash: 0, animFrame: 0
+      }
+    ];
+  }
+
+  function createPlayer(x, y, hasSuit) {
+    return {
+      x, y, w: 42, h: 72,
+      vx: 0, vy: 0,
+      facing: 1,
+      onGround: false,
+      hearts: 3,
+      maxHearts: 3,
+      invulnTimer: 0,
+      hasSuit: hasSuit,
+
+      // Variable jump
+      jumpHeld: false,
+      jumpTime: 0,
+
+      // Basic Punch
+      punchTimer: 0,
+      punchCooldown: 0,
+      punchHitIds: new Set(),
+
+      // Animation
+      animTimer: 0
+    };
+  }
+
+  function startLevel1() {
+    level = createInitialLevelState();
+    enemies = createEnemies();
+    particles = [];
+    floatingTexts = [];
+    player = createPlayer(140, GROUND_Y - 72, false);
+    cameraX = 0;
+
+    hudBar.classList.remove('hidden');
+    pauseOverlay.classList.add('hidden');
+    completeOverlay.classList.add('hidden');
+    updateHUD();
+
+    // Opening lab tutorial dialogue
+    startDialogue([
+      {
+        speaker: 'Dr. Bayram',
+        portrait: 'bayram',
+        arabic: 'يا عصفور! التركيبة إدتك قوة خارقة! جرب تنط على المنصة دي بـ Space.',
+        english: 'Asfour! The grape formula gave you superpowers! Hold Space to High Jump onto that platform.'
+      }
+    ]);
+  }
+
+  function restartFromCheckpoint() {
+    player = createPlayer(level.checkpointX, level.checkpointY, level.hasSuit);
+    enemies = createEnemies();
+    // Restore pickup if it wasn't saved at checkpoint
+    if (!level.pickupSavedAtCheckpoint) {
+      level.pickupCollected = false;
+      level.pickup.collected = false;
+    }
+    level.thugsDefeated = 0;
+    particles = [];
+    floatingTexts = [];
+    addFloatingText(player.x + 20, player.y - 20, 'Respawned at Checkpoint', '#fbbf24');
+    updateHUD();
+  }
+
+  // ============================================================================
+  // 7. HUD & HELPERS
+  // ============================================================================
+  function updateHUD() {
+    // Hearts
+    hudHearts.innerHTML = '';
+    for (let i = 0; i < player.maxHearts; i++) {
+      const span = document.createElement('span');
+      span.textContent = i < player.hearts ? '❤️' : '🖤';
+      span.className = 'text-base sm:text-lg leading-none';
+      hudHearts.appendChild(span);
+    }
+
+    // Pickup
+    hudPickupCount.textContent = `${level.pickupCollected ? 1 : 0}/1`;
+
+    // Dynamic Objective
+    let obj = 'Jump onto the lab platform (Space)';
+    if (level.jumpedPlatform && !level.dummyBroken) obj = 'Punch the training dummy (J)';
+    else if (level.dummyBroken && !level.hasSuit) obj = 'Put on the prototype suit (E)';
+    else if (level.hasSuit && !level.checkpointReached) obj = 'Head outside to the street →';
+    else if (level.checkpointReached && level.thugsDefeated < 2) obj = `Defeat the Street Thugs (${level.thugsDefeated}/2)`;
+    else if (level.thugsDefeated >= 2 && !level.shopkeeperHelped) obj = 'Help the Shopkeeper (E)';
+    else if (level.exitUnlocked) obj = 'Reach the Level Exit archway →';
+    hudObjective.textContent = obj;
+  }
+
+  function addParticles(x, y, color, count = 14, speed = 220) {
+    for (let i = 0; i < count; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const spd = (0.3 + Math.random() * 0.7) * speed;
+      particles.push({
+        x, y,
+        vx: Math.cos(angle) * spd,
+        vy: Math.sin(angle) * spd - 60,
+        r: 3 + Math.random() * 4,
+        color,
+        life: 0.4 + Math.random() * 0.35,
+        maxLife: 0.75
+      });
+    }
+  }
+
+  function addFloatingText(x, y, text, color = '#fbbf24') {
+    floatingTexts.push({ x, y, text, color, life: 1.4 });
+  }
+
+  function rectsOverlap(a, b) {
+    return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+  }
+
+  // ============================================================================
+  // 8. GAMEPLAY UPDATE LOOP
+  // ============================================================================
+  function updateGameplay(dt) {
+    // 1. Player Horizontal Movement
+    const moveLeft = keys['KeyA'] || keys['ArrowLeft'];
+    const moveRight = keys['KeyD'] || keys['ArrowRight'];
+    const speed = 300;
+    if (moveLeft) { player.vx = -speed; player.facing = -1; }
+    else if (moveRight) { player.vx = speed; player.facing = 1; }
+    else { player.vx *= 0.75; if (Math.abs(player.vx) < 8) player.vx = 0; }
+
+    // 2. Variable High Jump (Space)
+    if (justPressed['Space'] && player.onGround) {
+      player.vy = -530;
+      player.onGround = false;
+      player.jumpHeld = true;
+      player.jumpTime = 0;
+      sfx.jump();
+      addParticles(player.x + player.w / 2, player.y + player.h, '#e2e8f0', 6, 90);
+    }
+    if (player.jumpHeld && keys['Space'] && player.jumpTime < 0.20 && player.vy < 0) {
+      player.vy -= 1150 * dt; // extra upward boost while holding Space
+      player.jumpTime += dt;
+    } else {
+      player.jumpHeld = false;
+    }
+
+    // Gravity
+    player.vy += 1550 * dt;
+    if (player.vy > 900) player.vy = 900;
+
+    // Move X & Collide with lab wall/door
+    player.x += player.vx * dt;
+    if (player.x < 20) player.x = 20;
+    if (!level.labDoorOpen && player.x + player.w > 1110) {
+      player.x = 1110 - player.w;
+    }
+    if (player.x + player.w > WORLD_W - 20) player.x = WORLD_W - 20 - player.w;
+
+    // Solid horizontal collision for crates
+    for (const p of labPlatforms) {
+      if (p.type === 'crate' && rectsOverlap(player, p)) {
+        if (player.vx > 0 && player.y + player.h > p.y + 10) player.x = p.x - player.w;
+        else if (player.vx < 0 && player.y + player.h > p.y + 10) player.x = p.x + p.w;
+      }
+    }
+
+    // Move Y & Platform Collisions
+    const prevBottom = player.y + player.h;
+    player.y += player.vy * dt;
+    player.onGround = false;
+
+    for (const p of labPlatforms) {
+      const horiz = player.x + player.w > p.x + 4 && player.x < p.x + p.w - 4;
+      if (horiz && player.vy >= 0 && prevBottom <= p.y + 14 && player.y + player.h >= p.y) {
+        player.y = p.y - player.h;
+        player.vy = 0;
+        player.onGround = true;
+
+        // Objective 1: Jumped onto lab platform
+        if (p.type === 'lab_plat' && !level.jumpedPlatform) {
+          level.jumpedPlatform = true;
+          sfx.checkpoint();
+          addFloatingText(p.x + 95, p.y - 25, 'High Jump Mastered!', '#a855f7');
+          updateHUD();
+        }
+      }
+    }
+
+    // Fall into pit hazard
+    if (player.y > H + 80) {
+      sfx.hurt();
+      restartFromCheckpoint();
+      return;
+    }
+
+    // Timers
+    if (player.invulnTimer > 0) player.invulnTimer -= dt;
+    if (player.punchCooldown > 0) player.punchCooldown -= dt;
+    if (player.punchTimer > 0) player.punchTimer -= dt;
+    if (Math.abs(player.vx) > 20 && player.onGround) player.animTimer += dt * 10;
+
+    // 3. Basic Punch (J)
+    if (justPressed['KeyJ'] && player.punchCooldown <= 0) {
+      player.punchTimer = 0.22;
+      player.punchCooldown = 0.32;
+      player.punchHitIds.clear();
+      sfx.punch();
+    }
+
+    if (player.punchTimer > 0.04) {
+      const punchBox = {
+        x: player.facing === 1 ? player.x + player.w - 4 : player.x - 46,
+        y: player.y + 14,
+        w: 50,
+        h: 36
+      };
+
+      // Hit Training Dummy (1 hit breaks it)
+      if (!level.dummyBroken && !player.punchHitIds.has('dummy') && rectsOverlap(punchBox, level.dummy)) {
+        player.punchHitIds.add('dummy');
+        level.dummyBroken = true;
+        level.dummy.broken = true;
+        sfx.hit();
+        addParticles(level.dummy.x + 23, level.dummy.y + 30, '#c084fc', 18, 260);
+        addFloatingText(level.dummy.x, level.dummy.y - 20, 'SMASH!', '#f59e0b');
+        updateHUD();
+        startDialogue([
+          {
+            speaker: 'Dr. Bayram',
+            portrait: 'bayram',
+            arabic: 'الله أكبر! كسرت الدمية من أول ضربة! البس البدلة التجريبية دي بالزرار E.',
+            english: 'Incredible! You broke the dummy in one punch! Press E at the case to put on my prototype suit.'
+          }
+        ]);
+      }
+
+      // Hit Street Thugs (1 damage per swing, cannot hit same enemy twice)
+      for (const e of enemies) {
+        if (e.state === 'KO') continue;
+        if (!player.punchHitIds.has(e.id) && rectsOverlap(punchBox, e)) {
+          player.punchHitIds.add(e.id);
+          e.hp -= 1;
+          e.hurtFlash = 0.25;
+          sfx.hit();
+          addParticles(e.x + e.w / 2, e.y + 26, '#fbbf24', 12, 200);
+          if (e.hp <= 0) {
+            e.state = 'KO';
+            level.thugsDefeated++;
+            addFloatingText(e.x + 10, e.y - 10, 'K.O.!', '#f43f5e');
+            updateHUD();
+          } else {
+            e.state = 'HURT';
+            e.timer = 0.25;
+            e.x += player.facing * 18;
+          }
+        }
+      }
+    }
+
+    // Animate broken dummy flying off stand
+    if (level.dummy.broken && level.dummy.flyY < 160) {
+      level.dummy.flyX += 240 * dt;
+      level.dummy.flyY += 90 * dt;
+      level.dummy.flyAngle += 6 * dt;
+    }
+
+    // 4. Interact (E)
+    if (justPressed['KeyE']) {
+      // Suit Case in Lab
+      if (level.dummyBroken && !level.hasSuit && Math.abs(player.x - level.suitCase.x) < 75) {
+        level.hasSuit = true;
+        player.hasSuit = true;
+        level.labDoorOpen = true;
+        sfx.energyBurst();
+        addParticles(player.x + 21, player.y + 36, '#a855f7', 35, 320);
+        addParticles(player.x + 21, player.y + 36, '#f43f5e', 20, 260);
+        addFloatingText(player.x - 10, player.y - 25, 'EINAB MAN!', '#e879f9');
+        updateHUD();
+        startDialogue([
+          {
+            speaker: 'Einab Man',
+            portrait: 'einab',
+            arabic: 'جامدة أوي البدلة دي! سمّوني... الرجل العنّاب! يلا نخرج للشارع!',
+            english: 'This suit is awesome! Call me... Einab Man! Time to head outside!'
+          }
+        ]);
+      }
+
+      // Shopkeeper Rescue
+      if (level.thugsDefeated >= 2 && !level.shopkeeperHelped && Math.abs(player.x - level.shopkeeper.x) < 95) {
+        level.shopkeeperHelped = true;
+        level.shopkeeper.helped = true;
+        level.exitUnlocked = true;
+        sfx.checkpoint();
+        updateHUD();
+        startDialogue([
+          {
+            speaker: 'Shopkeeper',
+            portrait: 'shopkeeper',
+            arabic: 'الحمد لله إنك وقفتهم... بس بصراحة مش عارف إنت أنقذتني ولا إنت اللي كسرت اليافطة!',
+            english: 'Thank goodness you stopped them... though honestly, I am not sure if you saved me or caused the mess!'
+          },
+          {
+            speaker: 'Einab Man',
+            portrait: 'einab',
+            arabic: 'هاها، دي مجرد البداية يا عم الحاج! البوابة اتفتحت، يلا نكمل!',
+            english: 'Haha, that is just the beginning! The street exit is open—onward!'
+          }
+        ]);
+      }
+    }
+
+    // 5. Street Checkpoint Trigger
+    if (!level.checkpointReached && player.x > 1220) {
+      level.checkpointReached = true;
+      level.checkpointX = 1230;
+      level.checkpointY = GROUND_Y - 72;
+      level.pickupSavedAtCheckpoint = level.pickupCollected;
+      sfx.checkpoint();
+      addFloatingText(1250, GROUND_Y - 120, '★ Checkpoint Saved!', '#34d399');
+      updateHUD();
+    }
+
+    // 6. Loose Grape Shop Sign Gag
+    if (!level.signTilted && player.x > 1440) {
+      level.signTilted = true;
+      addFloatingText(1480, 355, 'CREAK!', '#fbbf24');
+    }
+    if (level.signTilted && level.signAngle < 0.38) {
+      level.signAngle += 1.6 * dt;
+    }
+
+    // 7. Optional Grape Energy Pickup
+    if (!level.pickup.collected) {
+      const dx = (player.x + player.w / 2) - level.pickup.x;
+      const dy = (player.y + player.h / 2) - level.pickup.y;
+      if (Math.hypot(dx, dy) < 42) {
+        level.pickup.collected = true;
+        level.pickupCollected = true;
+        sfx.pickup();
+        addParticles(level.pickup.x, level.pickup.y, '#c084fc', 22, 220);
+        addFloatingText(level.pickup.x - 30, level.pickup.y - 20, '+1 Grape Energy!', '#d8b4fe');
+        updateHUD();
+      }
+    }
+
+    // 8. Update E1 Street Thugs AI
+    for (const e of enemies) {
+      if (e.hurtFlash > 0) e.hurtFlash -= dt;
+      if (e.state === 'KO') continue;
+
+      const dist = (player.x + player.w / 2) - (e.x + e.w / 2);
+      const absDist = Math.abs(dist);
+
+      if (e.state === 'HURT') {
+        e.timer -= dt;
+        if (e.timer <= 0) e.state = 'IDLE';
+        continue;
+      }
+
+      if (e.state === 'IDLE') {
+        if (absDist < 260) {
+          e.state = 'APPROACH';
+        }
+      } else if (e.state === 'APPROACH') {
+        e.facing = dist >= 0 ? 1 : -1;
+        if (absDist > 64) {
+          e.x += e.facing * 125 * dt;
+          e.animFrame += dt * 8;
+        } else {
+          // Start 0.5s windup telegraph
+          e.state = 'WINDUP';
+          e.timer = 0.5;
+          sfx.warning();
+        }
+      } else if (e.state === 'WINDUP') {
+        e.timer -= dt;
+        if (e.timer <= 0) {
+          e.state = 'PUNCH';
+          e.timer = 0.22;
+          e.hitPlayerThisSwing = false;
+          sfx.punch();
+        }
+      } else if (e.state === 'PUNCH') {
+        e.timer -= dt;
+        const ePunchBox = {
+          x: e.facing === 1 ? e.x + e.w - 4 : e.x - 42,
+          y: e.y + 14,
+          w: 46,
+          h: 36
+        };
+        if (!e.hitPlayerThisSwing && player.invulnTimer <= 0 && rectsOverlap(ePunchBox, player)) {
+          e.hitPlayerThisSwing = true;
+          player.hearts -= 1;
+          player.invulnTimer = 1.0;
+          player.vy = -260;
+          player.vx = e.facing * 200;
+          sfx.hurt();
+          addParticles(player.x + 21, player.y + 30, '#ef4444', 14, 180);
+          updateHUD();
+          if (player.hearts <= 0) {
+            restartFromCheckpoint();
+            return;
+          }
+        }
+        if (e.timer <= 0) {
+          e.state = 'RECOVER';
+          e.timer = 0.8;
+        }
+      } else if (e.state === 'RECOVER') {
+        e.timer -= dt;
+        if (e.timer <= 0) {
+          e.state = 'IDLE';
+        }
+      }
+    }
+
+    // 9. Level Exit Archway
+    if (level.exitUnlocked && rectsOverlap(player, level.exitArch)) {
+      gameState = 'COMPLETE';
+      sfx.victory();
+      statPickup.textContent = `${level.pickupCollected ? 1 : 0} / 1`;
+      completeOverlay.classList.remove('hidden');
+    }
+
+    // 10. Particles & Floating Texts
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vy += 400 * dt;
+      p.life -= dt;
+      if (p.life <= 0) particles.splice(i, 1);
+    }
+    for (let i = floatingTexts.length - 1; i >= 0; i--) {
+      const ft = floatingTexts[i];
+      ft.y -= 32 * dt;
+      ft.life -= dt;
+      if (ft.life <= 0) floatingTexts.splice(i, 1);
+    }
+
+    // 11. Smooth Camera (Asfour on left third)
+    const targetCam = Math.max(0, Math.min(WORLD_W - W, player.x - W * 0.34));
+    cameraX += (targetCam - cameraX) * Math.min(1, dt * 8);
+  }
+
+  // ============================================================================
+  // 9. RENDERING: BACKGROUNDS, SPRITES & PROPS
+  // ============================================================================
+  function drawSkyAndCairoParallax() {
+    // Morning golden-purple Cairo sky
+    const sky = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
+    sky.addColorStop(0, '#4c1d95');
+    sky.addColorStop(0.45, '#db2777');
+    sky.addColorStop(0.82, '#f59e0b');
+    sky.addColorStop(1, '#fde68a');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, H);
+
+    // Morning Sun
+    ctx.fillStyle = '#fef08a';
+    ctx.beginPath();
+    ctx.arc(860 - cameraX * 0.05, 190, 56, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Distant Cairo Minarets & Domes (Parallax 0.2)
+    ctx.fillStyle = '#7c2d12';
+    ctx.globalAlpha = 0.45;
+    const offset = -(cameraX * 0.2) % 600;
+    for (let i = -1; i < 4; i++) {
+      const bx = offset + i * 600;
+      // Mosque dome
+      ctx.beginPath();
+      ctx.arc(bx + 180, 420, 65, Math.PI, 0);
+      ctx.fill();
+      ctx.fillRect(bx + 115, 420, 130, 150);
+      // Minaret
+      ctx.fillRect(bx + 265, 290, 22, 280);
+      ctx.beginPath();
+      ctx.arc(bx + 276, 290, 14, Math.PI, 0);
+      ctx.fill();
+      // City blocks
+      ctx.fillRect(bx + 330, 380, 90, 190);
+      ctx.fillRect(bx + 440, 350, 110, 220);
+      ctx.fillRect(bx + 10, 400, 85, 170);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function drawWorld() {
+    drawSkyAndCairoParallax();
+
+    ctx.save();
+    ctx.translate(-cameraX, 0);
+
+    // --- SECTION 1: DR. BAYRAM'S LAB (x: 0..1120) ---
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(0, 80, 1120, GROUND_Y - 80);
+    // Lab ceiling & tiles
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(0, 0, 1120, 95);
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 2;
+    for (let lx = 0; lx < 1120; lx += 80) {
+      ctx.beginPath(); ctx.moveTo(lx, 95); ctx.lineTo(lx, GROUND_Y); ctx.stroke();
+    }
+    // Lab window showing Cairo sky
+    ctx.fillStyle = '#f59e0b';
+    ctx.fillRect(190, 160, 150, 110);
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 6;
+    ctx.strokeRect(190, 160, 150, 110);
+
+    // Glowing Grape Formula Vat in Lab
+    ctx.fillStyle = '#334155';
+    ctx.fillRect(60, 340, 84, 220);
+    ctx.fillStyle = '#a855f7';
+    ctx.globalAlpha = 0.75 + Math.sin(globalTime * 4) * 0.15;
+    ctx.fillRect(72, 360, 60, 140);
+    ctx.globalAlpha = 1;
+    // Grape bubbles
+    ctx.fillStyle = '#f3e8ff';
+    ctx.beginPath();
+    ctx.arc(95, 450 - (globalTime * 40 % 70), 6, 0, Math.PI * 2);
+    ctx.arc(115, 480 - ((globalTime * 55 + 20) % 80), 4, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Lab Sign
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(420, 130, 290, 44);
+    ctx.strokeStyle = '#a855f7';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(420, 130, 290, 44);
+    ctx.fillStyle = '#e9d5ff';
+    ctx.font = 'bold 18px Inter';
+    ctx.textAlign = 'center';
+    ctx.fillText("DR. BAYRAM'S GRAPE LAB", 565, 158);
+
+    // Dr. Bayram & Shafiqa inside lab
+    drawBayram(230, GROUND_Y - 76);
+    drawShafiqa(155, GROUND_Y - 46);
+
+    // Training Dummy
+    drawDummy();
+
+    // Prototype Suit Case
+    drawSuitCase();
+
+    // Lab Exit Wall & Sliding Door
+    ctx.fillStyle = '#475569';
+    ctx.fillRect(1105, 80, 30, GROUND_Y - 80);
+    if (!level.labDoorOpen) {
+      ctx.fillStyle = '#ef4444';
+      ctx.fillRect(1108, GROUND_Y - 140, 24, 140);
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold 11px Inter';
+      ctx.fillText('LOCKED', 1120, GROUND_Y - 150);
+    } else {
+      ctx.fillStyle = '#22c55e';
+      ctx.fillRect(1108, GROUND_Y - 155, 24, 14);
+    }
+
+    // --- SECTION 2 & 3: EGYPTIAN NEIGHBORHOOD (x: 1135..3850) ---
+    drawEgyptianBuildings();
+
+    // Loose Grape Shop Sign (x: 1475)
+    ctx.save();
+    ctx.translate(1485, 390);
+    ctx.rotate(level.signAngle);
+    ctx.fillStyle = '#78350f';
+    ctx.fillRect(-55, -24, 110, 48);
+    ctx.strokeStyle = '#fbbf24';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(-55, -24, 110, 48);
+    ctx.fillStyle = '#c084fc';
+    ctx.font = '24px serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('🍇', 0, 8);
+    ctx.restore();
+
+    // Checkpoint Flag at x: 1230
+    ctx.fillStyle = '#64748b';
+    ctx.fillRect(1230, GROUND_Y - 95, 6, 95);
+    ctx.fillStyle = level.checkpointReached ? '#10b981' : '#f59e0b';
+    ctx.beginPath();
+    ctx.moveTo(1236, GROUND_Y - 95);
+    ctx.lineTo(1276, GROUND_Y - 80);
+    ctx.lineTo(1236, GROUND_Y - 65);
+    ctx.fill();
+
+    // Platforms, Crates & Floors
+    for (const p of labPlatforms) {
+      if (p.type === 'floor') {
+        // Sandstone cobblestone street
+        ctx.fillStyle = '#b45309';
+        ctx.fillRect(p.x, p.y, p.w, p.h);
+        ctx.fillStyle = '#d97706';
+        ctx.fillRect(p.x, p.y, p.w, 16);
+        ctx.strokeStyle = '#78350f';
+        ctx.lineWidth = 2;
+        for (let sx = p.x; sx < p.x + p.w; sx += 44) {
+          ctx.strokeRect(sx, p.y + 16, 44, 24);
+        }
+      } else if (p.type === 'lab_plat') {
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(p.x, p.y, p.w, p.h);
+        ctx.fillStyle = '#a855f7';
+        ctx.fillRect(p.x, p.y, p.w, 6);
+      } else if (p.type === 'crate') {
+        ctx.fillStyle = '#92400e';
+        ctx.fillRect(p.x, p.y, p.w, p.h);
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(p.x + 2, p.y + 2, p.w - 4, p.h - 4);
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y); ctx.lineTo(p.x + p.w, p.y + p.h);
+        ctx.moveTo(p.x + p.w, p.y); ctx.lineTo(p.x, p.y + p.h);
+        ctx.stroke();
+      } else if (p.type === 'awning') {
+        // Red & white striped market awning
+        for (let ax = 0; ax < p.w; ax += 24) {
+          ctx.fillStyle = (ax / 24) % 2 === 0 ? '#dc2626' : '#f8fafc';
+          ctx.fillRect(p.x + ax, p.y, Math.min(24, p.w - ax), p.h);
+        }
+        ctx.strokeStyle = '#7f1d1d';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(p.x, p.y, p.w, p.h);
+      } else if (p.type === 'balcony') {
+        ctx.fillStyle = '#d97706';
+        ctx.fillRect(p.x, p.y, p.w, p.h);
+        ctx.strokeStyle = '#78350f';
+        ctx.strokeRect(p.x, p.y, p.w, p.h);
+      }
+    }
+
+    // Pit Hazard Warning Signs
+    ctx.fillStyle = '#f59e0b';
+    ctx.fillRect(2040, GROUND_Y - 40, 32, 40);
+    ctx.fillStyle = '#0f172a';
+    ctx.font = 'bold 20px Inter';
+    ctx.textAlign = 'center';
+    ctx.fillText('!', 2056, GROUND_Y - 14);
+
+    // Optional Grape Energy Pickup
+    if (!level.pickup.collected) {
+      const bob = Math.sin(globalTime * 5) * 6;
+      ctx.save();
+      ctx.translate(level.pickup.x, level.pickup.y + bob);
+      ctx.fillStyle = 'rgba(168, 85, 247, 0.35)';
+      ctx.beginPath(); ctx.arc(0, 0, 26, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#c084fc';
+      ctx.beginPath(); ctx.arc(0, 0, 15, 0, Math.PI * 2); ctx.fill();
+      ctx.font = '18px serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('🍇', 0, 6);
+      ctx.restore();
+    }
+
+    // Shopkeeper
+    drawShopkeeper(level.shopkeeper.x, level.shopkeeper.y);
+
+    // Level Exit Archway
+    drawExitArch();
+
+    // Enemies
+    for (const e of enemies) {
+      drawStreetThug(e);
+    }
+
+    // Player (Asfour / Einab Man)
+    drawPlayer();
+
+    // Interactive [E] Prompts
+    if (level.dummyBroken && !level.hasSuit && Math.abs(player.x - level.suitCase.x) < 85) {
+      drawPrompt(level.suitCase.x + 27, level.suitCase.y - 18, '[E] Wear Suit');
+    }
+    if (level.thugsDefeated >= 2 && !level.shopkeeperHelped && Math.abs(player.x - level.shopkeeper.x) < 105) {
+      drawPrompt(level.shopkeeper.x + 22, level.shopkeeper.y - 22, '[E] Help Shopkeeper');
+    }
+
+    // Particles
+    for (const p of particles) {
+      ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // Floating Texts
+    ctx.font = 'bold 18px Inter';
+    ctx.textAlign = 'center';
+    for (const ft of floatingTexts) {
+      ctx.globalAlpha = Math.min(1, ft.life);
+      ctx.fillStyle = '#0f172a';
+      ctx.fillText(ft.text, ft.x + 2, ft.y + 2);
+      ctx.fillStyle = ft.color;
+      ctx.fillText(ft.text, ft.x, ft.y);
+    }
+    ctx.globalAlpha = 1;
+
+    ctx.restore();
+  }
+
+  function drawEgyptianBuildings() {
+    const buildings = [
+      { x: 1180, w: 380, h: 310, color: '#eab308', awning: true },
+      { x: 1600, w: 420, h: 350, color: '#f59e0b', awning: false },
+      { x: 2290, w: 360, h: 290, color: '#d97706', awning: true },
+      { x: 2690, w: 440, h: 330, color: '#eab308', awning: true },
+      { x: 3170, w: 380, h: 300, color: '#f59e0b', awning: true }
+    ];
+    for (const b of buildings) {
+      ctx.fillStyle = b.color;
+      ctx.fillRect(b.x, GROUND_Y - b.h, b.w, b.h);
+      ctx.strokeStyle = '#92400e';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(b.x, GROUND_Y - b.h, b.w, b.h);
+
+      // Windows with mashrabiya lattice
+      ctx.fillStyle = '#451a03';
+      for (let wx = b.x + 40; wx < b.x + b.w - 60; wx += 110) {
+        ctx.fillRect(wx, GROUND_Y - b.h + 50, 52, 68);
+        ctx.strokeStyle = '#fef3c7';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(wx, GROUND_Y - b.h + 50, 52, 68);
+      }
+
+      // Decorative red/white awning
+      if (b.awning) {
+        for (let ax = 0; ax < 140; ax += 20) {
+          ctx.fillStyle = (ax / 20) % 2 === 0 ? '#dc2626' : '#ffffff';
+          ctx.fillRect(b.x + 30 + ax, GROUND_Y - 125, 20, 22);
+        }
+      }
+    }
+  }
+
+  function drawDummy() {
+    const d = level.dummy;
+    // Wooden stand
+    ctx.fillStyle = '#78350f';
+    ctx.fillRect(d.x + 8, GROUND_Y - 16, 30, 16);
+    ctx.fillRect(d.x + 19, GROUND_Y - 40, 8, 24);
+
+    // Dummy torso
+    ctx.save();
+    ctx.translate(d.x + 23 + d.flyX, d.y + 32 - d.flyY * 0.4);
+    ctx.rotate(d.flyAngle);
+    ctx.fillStyle = '#e2e8f0';
+    ctx.fillRect(-18, -28, 36, 48);
+    ctx.strokeStyle = '#475569';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(-18, -28, 36, 48);
+    // Head
+    ctx.beginPath(); ctx.arc(0, -38, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // Grape emblem on dummy
+    ctx.font = '16px serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('🍇', 0, 2);
+    ctx.restore();
+  }
+
+  function drawSuitCase() {
+    const sc = level.suitCase;
+    if (level.hasSuit) return;
+    if (level.dummyBroken) {
+      ctx.fillStyle = 'rgba(168, 85, 247, 0.35)';
+      ctx.beginPath();
+      ctx.arc(sc.x + sc.w / 2, sc.y + sc.h / 2, 36 + Math.sin(globalTime * 6) * 5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillStyle = '#7f1d1d';
+    ctx.fillRect(sc.x, sc.y, sc.w, sc.h);
+    ctx.strokeStyle = '#fbbf24';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(sc.x, sc.y, sc.w, sc.h);
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 20px Cairo';
+    ctx.textAlign = 'center';
+    ctx.fillText('ع', sc.x + sc.w / 2, sc.y + 30);
+  }
+
+  function drawExitArch() {
+    const ex = level.exitArch;
+    ctx.save();
+    if (level.exitUnlocked) {
+      ctx.fillStyle = 'rgba(52, 211, 153, 0.35)';
+      ctx.beginPath();
+      ctx.arc(ex.x + ex.w / 2, ex.y + ex.h / 2, 85 + Math.sin(globalTime * 5) * 8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // Archway frame
+    ctx.fillStyle = level.exitUnlocked ? '#10b981' : '#475569';
+    ctx.beginPath();
+    ctx.arc(ex.x + ex.w / 2, ex.y + 50, ex.w / 2, Math.PI, 0);
+    ctx.lineTo(ex.x + ex.w, ex.y + ex.h);
+    ctx.lineTo(ex.x, ex.y + ex.h);
+    ctx.closePath();
+    ctx.fill();
+
+    // Inner portal
+    ctx.fillStyle = level.exitUnlocked ? '#fef08a' : '#1e293b';
+    ctx.beginPath();
+    ctx.arc(ex.x + ex.w / 2, ex.y + 55, ex.w / 2 - 14, Math.PI, 0);
+    ctx.lineTo(ex.x + ex.w - 14, ex.y + ex.h);
+    ctx.lineTo(ex.x + 14, ex.y + ex.h);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = '#0f172a';
+    ctx.font = 'bold 14px Inter';
+    ctx.textAlign = 'center';
+    ctx.fillText(level.exitUnlocked ? 'EXIT →' : 'LOCKED', ex.x + ex.w / 2, ex.y + 90);
+    ctx.restore();
+  }
+
+  function drawPrompt(x, y, text) {
+    const bob = Math.sin(globalTime * 6) * 4;
+    ctx.font = 'bold 13px Inter';
+    const tw = ctx.measureText(text).width + 18;
+    ctx.fillStyle = '#0b132b';
+    ctx.fillRect(x - tw / 2, y - 22 + bob, tw, 24);
+    ctx.strokeStyle = '#fbbf24';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(x - tw / 2, y - 22 + bob, tw, 24);
+    ctx.fillStyle = '#fef08a';
+    ctx.textAlign = 'center';
+    ctx.fillText(text, x, y - 6 + bob);
+  }
+
+  // ============================================================================
+  // 10. CHARACTER SPRITE RENDERERS (Canvas Vector/Pixel-Inspired)
+  // ============================================================================
+  function drawPlayer() {
+    if (player.invulnTimer > 0 && Math.floor(globalTime * 16) % 2 === 0) return;
+
+    ctx.save();
+    ctx.translate(player.x + player.w / 2, player.y + player.h / 2);
+    ctx.scale(player.facing, 1);
+
+    const legSwing = player.onGround ? Math.sin(player.animTimer) * 9 : 7;
+    const isPunching = player.punchTimer > 0.04;
+
+    if (player.hasSuit) {
+      // --- EINAB MAN (Dark-Maroon Suit, Flowing Red Cape, White Mask & 'ع') ---
+      // Flowing Cape
+      ctx.fillStyle = '#991b1b';
+      ctx.beginPath();
+      ctx.moveTo(-8, -14);
+      ctx.quadraticCurveTo(-34, 0 + Math.sin(globalTime * 10) * 6, -38, 24);
+      ctx.lineTo(-10, 18);
+      ctx.closePath();
+      ctx.fill();
+
+      // Legs & Dark Boots
+      ctx.fillStyle = '#7f1d1d';
+      ctx.fillRect(-10 + legSwing, 12, 9, 18);
+      ctx.fillRect(2 - legSwing, 12, 9, 18);
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(-11 + legSwing, 26, 12, 10);
+      ctx.fillRect(1 - legSwing, 26, 12, 10);
+
+      // Torso
+      ctx.fillStyle = '#881337';
+      ctx.fillRect(-14, -14, 28, 30);
+      // White Belt
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillRect(-14, 10, 28, 5);
+      // White 'ع' Emblem
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 16px Cairo';
+      ctx.textAlign = 'center';
+      ctx.fillText('ع', 1, 5);
+
+      // Head & Mask
+      ctx.fillStyle = '#881337';
+      ctx.beginPath(); ctx.arc(0, -24, 13, 0, Math.PI * 2); ctx.fill();
+      // Face cutout
+      ctx.fillStyle = '#f5cba7';
+      ctx.fillRect(2, -23, 10, 9);
+      // White mask eye markings
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(2, -28, 9, 4);
+      ctx.fillRect(-6, -26, 6, 3);
+
+      // Arm & Punch Glove
+      ctx.fillStyle = '#881337';
+      if (isPunching) {
+        ctx.fillRect(6, -10, 28, 10);
+        ctx.fillStyle = '#475569';
+        ctx.beginPath(); ctx.arc(36, -5, 8, 0, Math.PI * 2); ctx.fill();
+        // Purple impact arc
+        ctx.strokeStyle = '#c084fc';
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(38, -5, 13, -0.9, 0.9); ctx.stroke();
+      } else {
+        ctx.fillRect(4, -8, 12, 16);
+        ctx.fillStyle = '#475569';
+        ctx.fillRect(4, 4, 10, 8);
+      }
+    } else {
+      // --- CIVILIAN ASFOUR (Red patterned shirt, blue jeans, curly dark hair) ---
+      // Jeans
+      ctx.fillStyle = '#1d4ed8';
+      ctx.fillRect(-10 + legSwing, 12, 9, 20);
+      ctx.fillRect(2 - legSwing, 12, 9, 20);
+      // Sneakers
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(-10 + legSwing, 30, 12, 6);
+      ctx.fillRect(2 - legSwing, 30, 12, 6);
+
+      // Red Patterned Shirt
+      ctx.fillStyle = '#dc2626';
+      ctx.fillRect(-13, -14, 26, 28);
+      ctx.fillStyle = '#fef08a';
+      ctx.fillRect(-8, -8, 4, 4);
+      ctx.fillRect(4, -4, 4, 4);
+      ctx.fillRect(-4, 4, 4, 4);
+
+      // Head & Short Curly Hair
+      ctx.fillStyle = '#f5cba7';
+      ctx.beginPath(); ctx.arc(0, -24, 12, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#1e1b4b';
+      ctx.beginPath(); ctx.arc(-2, -30, 11, Math.PI, 0); ctx.fill();
+      ctx.fillRect(-12, -30, 6, 10);
+      // Eye
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(5, -26, 3, 3);
+
+      // Arm / Punch
+      ctx.fillStyle = '#f5cba7';
+      if (isPunching) {
+        ctx.fillRect(8, -10, 26, 9);
+        ctx.beginPath(); ctx.arc(35, -5, 7, 0, Math.PI * 2); ctx.fill();
+      } else {
+        ctx.fillRect(4, -6, 9, 16);
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawStreetThug(e) {
+    ctx.save();
+    ctx.translate(e.x + e.w / 2, e.y + e.h / 2);
+
+    if (e.state === 'KO') {
+      // Knocked out cartoonishly flat with dizzy stars
+      ctx.rotate(-Math.PI / 2);
+      ctx.translate(-22, 0);
+      ctx.fillStyle = '#1e293b'; ctx.fillRect(-10, 10, 20, 24);
+      ctx.fillStyle = '#b91c1c'; ctx.fillRect(-13, -14, 26, 26);
+      ctx.fillStyle = '#f5cba7'; ctx.beginPath(); ctx.arc(0, -24, 11, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      // Spinning dizzy stars above head
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = '16px serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('★', e.x + 12 + Math.cos(globalTime * 6) * 14, e.y + 42);
+      ctx.fillText('★', e.x + 12 - Math.cos(globalTime * 6) * 14, e.y + 38);
+      return;
+    }
+
+    ctx.scale(e.facing, 1);
+
+    // Windup telegraph glow (0.5s flashing yellow/orange)
+    if (e.state === 'WINDUP') {
+      ctx.fillStyle = Math.floor(globalTime * 18) % 2 === 0 ? 'rgba(251, 191, 36, 0.55)' : 'rgba(249, 115, 22, 0.55)';
+      ctx.beginPath(); ctx.arc(0, 0, 42, 0, Math.PI * 2); ctx.fill();
+    }
+
+    const legSwing = e.state === 'APPROACH' ? Math.sin(e.animFrame) * 8 : 0;
+
+    // Dark track pants
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(-10 + legSwing, 12, 9, 22);
+    ctx.fillRect(2 - legSwing, 12, 9, 22);
+    // White tank + Red open shirt
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(-11, -14, 22, 28);
+    ctx.fillStyle = e.hurtFlash > 0 ? '#ffffff' : '#b91c1c';
+    ctx.fillRect(-14, -14, 9, 28);
+    ctx.fillRect(5, -14, 9, 28);
+
+    // Head & Spiky Hair
+    ctx.fillStyle = '#f5cba7';
+    ctx.beginPath(); ctx.arc(0, -24, 12, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath();
+    ctx.moveTo(-12, -28); ctx.lineTo(-6, -40); ctx.lineTo(0, -32);
+    ctx.lineTo(6, -40); ctx.lineTo(12, -28);
+    ctx.fill();
+    // Angry eyebrow & eye
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(4, -26, 4, 3);
+
+    // Arm pose
+    ctx.fillStyle = '#f5cba7';
+    if (e.state === 'WINDUP') {
+      ctx.fillRect(-20, -14, 16, 9); // pulled back
+    } else if (e.state === 'PUNCH') {
+      ctx.fillRect(8, -10, 28, 10);
+      ctx.beginPath(); ctx.arc(38, -5, 7, 0, Math.PI * 2); ctx.fill();
+    } else {
+      ctx.fillRect(4, -6, 10, 16);
+    }
+
+    ctx.restore();
+
+    // Small HP bar above enemy
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(e.x + 2, e.y - 14, 40, 6);
+    ctx.fillStyle = '#ef4444';
+    ctx.fillRect(e.x + 3, e.y - 13, (e.hp / e.maxHp) * 38, 4);
+  }
+
+  function drawBayram(x, y) {
+    ctx.save();
+    ctx.translate(x, y);
+    // Blue Lab Coat
+    ctx.fillStyle = '#38bdf8';
+    ctx.fillRect(4, 24, 34, 42);
+    ctx.fillStyle = '#1e3a8a';
+    ctx.fillRect(10, 64, 9, 12);
+    ctx.fillRect(23, 64, 9, 12);
+    // Messy Hair & Head
+    ctx.fillStyle = '#78350f';
+    ctx.beginPath(); ctx.arc(21, 14, 16, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#f5cba7';
+    ctx.beginPath(); ctx.arc(22, 14, 11, 0, Math.PI * 2); ctx.fill();
+    // Round Glasses
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(26, 13, 4, 0, Math.PI * 2); ctx.stroke();
+    // Glowing Flask
+    ctx.fillStyle = '#c084fc';
+    ctx.fillRect(36, 32, 8, 14);
+    ctx.restore();
+  }
+
+  function drawShafiqa(x, y) {
+    ctx.save();
+    ctx.translate(x, y + Math.sin(globalTime * 4) * 2);
+    // Brown monkey body + red vest
+    ctx.fillStyle = '#78350f';
+    ctx.beginPath(); ctx.arc(16, 12, 10, 0, Math.PI * 2); ctx.fill();
+    ctx.fillRect(8, 20, 16, 20);
+    ctx.fillStyle = '#dc2626';
+    ctx.fillRect(9, 21, 14, 12);
+    ctx.fillStyle = '#fde68a';
+    ctx.beginPath(); ctx.arc(19, 12, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawShopkeeper(x, y) {
+    ctx.save();
+    const shake = (!level.shopkeeperHelped && level.thugsDefeated < 2) ? Math.sin(globalTime * 22) * 2 : 0;
+    ctx.translate(x + shake, y);
+    // Yellow Galabeya
+    ctx.fillStyle = '#facc15';
+    ctx.fillRect(6, 24, 32, 46);
+    // Olive Vest
+    ctx.fillStyle = '#4d7c0f';
+    ctx.fillRect(6, 24, 10, 26);
+    ctx.fillRect(28, 24, 10, 26);
+    // Head & Moustache
+    ctx.fillStyle = '#f5cba7';
+    ctx.beginPath(); ctx.arc(22, 14, 12, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#cbd5e1';
+    ctx.fillRect(14, 17, 14, 4);
+    ctx.restore();
+  }
+
+  function drawPortrait(who) {
+    pCtx.clearRect(0, 0, 76, 76);
+    pCtx.fillStyle = '#1e293b';
+    pCtx.fillRect(0, 0, 76, 76);
+    if (who === 'bayram') {
+      pCtx.fillStyle = '#78350f'; pCtx.beginPath(); pCtx.arc(38, 36, 24, 0, Math.PI * 2); pCtx.fill();
+      pCtx.fillStyle = '#f5cba7'; pCtx.beginPath(); pCtx.arc(38, 38, 17, 0, Math.PI * 2); pCtx.fill();
+      pCtx.strokeStyle = '#0f172a'; pCtx.lineWidth = 2.5;
+      pCtx.beginPath(); pCtx.arc(31, 36, 6, 0, Math.PI * 2); pCtx.stroke();
+      pCtx.beginPath(); pCtx.arc(45, 36, 6, 0, Math.PI * 2); pCtx.stroke();
+      pCtx.fillStyle = '#38bdf8'; pCtx.fillRect(14, 56, 48, 20);
+    } else if (who === 'einab') {
+      pCtx.fillStyle = '#881337'; pCtx.beginPath(); pCtx.arc(38, 36, 22, 0, Math.PI * 2); pCtx.fill();
+      pCtx.fillStyle = '#ffffff'; pCtx.fillRect(22, 28, 12, 6); pCtx.fillRect(42, 28, 12, 6);
+      pCtx.fillStyle = '#f5cba7'; pCtx.fillRect(26, 40, 24, 12);
+      pCtx.fillStyle = '#881337'; pCtx.fillRect(14, 56, 48, 20);
+    } else {
+      pCtx.fillStyle = '#f5cba7'; pCtx.beginPath(); pCtx.arc(38, 36, 20, 0, Math.PI * 2); pCtx.fill();
+      pCtx.fillStyle = '#cbd5e1'; pCtx.fillRect(26, 42, 24, 6);
+      pCtx.fillStyle = '#facc15'; pCtx.fillRect(14, 56, 48, 20);
+    }
+  }
+
+  // ============================================================================
+  // 11. CUTSCENE STORYBOARD RENDERER
+  // ============================================================================
+  function drawCutscene() {
+    cutsceneTimer += 0.016;
+    const slide = cutsceneSlides[cutsceneIndex];
+
+    // Background
+    drawSkyAndCairoParallax();
+    ctx.fillStyle = '#b45309';
+    ctx.fillRect(0, 470, W, 205);
+
+    if (slide.draw === 'cs1_walk') {
+      // Asfour strolling happily
+      const ax = 360 + Math.sin(cutsceneTimer * 2) * 30;
+      drawCutsceneAsfour(ax, 380);
+      // Bayram's grape car approaching from left
+      drawGrapeCar(100 + Math.min(180, cutsceneTimer * 70), 395);
+    } else if (slide.draw === 'cs1_bump') {
+      // Car bumps Asfour!
+      drawGrapeCar(440, 395);
+      drawCutsceneAsfour(670, 360, -0.25);
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = 'bold 42px Bangers';
+      ctx.textAlign = 'center';
+      ctx.fillText('BUMP!', 625, 350);
+    } else if (slide.draw === 'cs2_monkey') {
+      // Lab interior
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(200, 380, 800, 120);
+      drawBayram(350, 290);
+      drawShafiqa(560, 330);
+      // Glowing purple beaker
+      ctx.fillStyle = '#a855f7';
+      ctx.fillRect(620, 310, 46, 70);
+      drawCutsceneAsfour(780, 300);
+    } else if (slide.draw === 'cs2_burst') {
+      ctx.fillStyle = '#1e1b4b';
+      ctx.fillRect(0, 0, W, H);
+      // Giant purple energy burst
+      const r = 120 + Math.sin(cutsceneTimer * 10) * 25;
+      const grad = ctx.createRadialGradient(600, 320, 20, 600, 320, r * 2);
+      grad.addColorStop(0, '#f5d0fe');
+      grad.addColorStop(0.5, '#a855f7');
+      grad.addColorStop(1, 'rgba(88, 28, 135, 0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath(); ctx.arc(600, 320, r * 2, 0, Math.PI * 2); ctx.fill();
+      drawCutsceneAsfour(580, 270);
+    }
+  }
+
+  function drawGrapeCar(x, y) {
+    ctx.fillStyle = '#e2e8f0';
+    ctx.fillRect(x, y, 190, 65);
+    ctx.fillRect(x + 35, y - 42, 110, 45);
+    ctx.fillStyle = '#38bdf8';
+    ctx.fillRect(x + 48, y - 34, 84, 30);
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath(); ctx.arc(x + 42, y + 66, 20, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(x + 148, y + 66, 20, 0, Math.PI * 2); ctx.fill();
+    ctx.font = '26px serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('🍇', x + 95, y + 42);
+  }
+
+  function drawCutsceneAsfour(x, y, rot = 0) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    ctx.fillStyle = '#1d4ed8'; ctx.fillRect(-14, 30, 12, 42); ctx.fillRect(4, 30, 12, 42);
+    ctx.fillStyle = '#dc2626'; ctx.fillRect(-18, -16, 36, 48);
+    ctx.fillStyle = '#f5cba7'; ctx.beginPath(); ctx.arc(0, -34, 18, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#1e1b4b'; ctx.beginPath(); ctx.arc(-2, -42, 16, Math.PI, 0); ctx.fill();
+    ctx.restore();
+  }
+
+  // ============================================================================
+  // 12. PAUSE & BUTTON HANDLERS
+  // ============================================================================
+  function openPause() {
+    gameState = 'PAUSED';
+    pauseOverlay.classList.remove('hidden');
+  }
+  function closePause() {
+    pauseOverlay.classList.add('hidden');
+    gameState = 'PLAYING';
+  }
+  function returnToMenu() {
+    gameState = 'MENU';
+    hudBar.classList.add('hidden');
+    pauseOverlay.classList.add('hidden');
+    completeOverlay.classList.add('hidden');
+    dialogueOverlay.classList.add('hidden');
+    cutsceneOverlay.classList.add('hidden');
+    menuOverlay.classList.remove('hidden');
+  }
+
+  document.getElementById('btn-play').addEventListener('click', startCutscenes);
+  document.getElementById('btn-cutscene-next').addEventListener('click', advanceCutscene);
+  document.getElementById('btn-cutscene-skip').addEventListener('click', () => {
+    cutsceneOverlay.classList.add('hidden');
+    startLevel1();
+  });
+  document.getElementById('btn-resume').addEventListener('click', closePause);
+  document.getElementById('btn-restart-cp').addEventListener('click', () => {
+    closePause();
+    restartFromCheckpoint();
+  });
+  document.getElementById('btn-pause-menu').addEventListener('click', returnToMenu);
+  document.getElementById('btn-play-again').addEventListener('click', startLevel1);
+  document.getElementById('btn-complete-menu').addEventListener('click', returnToMenu);
+  btnMute.addEventListener('click', () => sfx.toggleMute());
+
+  // ============================================================================
+  // 13. MAIN ANIMATION LOOP
+  // ============================================================================
+  let lastTime = 0;
+
+  function gameLoop(timestamp) {
+    const dt = Math.min(0.05, (timestamp - lastTime) / 1000 || 0.016);
+    lastTime = timestamp;
+    globalTime += dt;
+
+    if (gameState === 'MENU') {
+      drawSkyAndCairoParallax();
+    } else if (gameState === 'CUTSCENE') {
+      drawCutscene();
+    } else if (gameState === 'PLAYING') {
+      updateGameplay(dt);
+      drawWorld();
+    } else if (gameState === 'DIALOGUE' || gameState === 'PAUSED' || gameState === 'COMPLETE') {
+      drawWorld();
+    }
+
+    // Clear one-frame key presses
+    for (const k in justPressed) justPressed[k] = false;
+
+    requestAnimationFrame(gameLoop);
+  }
+
+  window.onload = () => {
+    requestAnimationFrame(gameLoop);
+  };
+})();
+</script>
+</body>
+</html>
