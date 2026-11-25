@@ -73,7 +73,7 @@ public class DialogueManager : MonoBehaviour
 
     IEnumerator Start()
     {
-        if (!hud) hud = FindObjectOfType<EinabHud>();
+        if (!hud && (dialogueRect || !advanceText)) hud = FindObjectOfType<EinabHud>();
 
         GameObject player = GameObject.FindGameObjectWithTag("Player");
         if (!player)
@@ -91,17 +91,14 @@ public class DialogueManager : MonoBehaviour
             Debug.LogWarning("Couldn't find a script called '" + playerMovementScript + "' on the Player!");
         }
 
-        if (!dialogueRect && dialogueBox)
-            dialogueRect = dialogueBox.GetComponent<RectTransform>();
-
+        // A Dialogue Rect assigned in the Inspector opts into speaker tracking.
         if (dialogueRect)
         {
             canvas = dialogueRect.GetComponentInParent<Canvas>();
             if (canvas) canvasRect = canvas.transform as RectTransform;
+            if (!worldCamera) worldCamera = Camera.main;
+            if (!speakerAnchor) speakerAnchor = player.transform;
         }
-
-        if (!worldCamera) worldCamera = Camera.main;
-        if (!speakerAnchor && player) speakerAnchor = player.transform;
 
         if (dialogueBox) dialogueBox.SetActive(false);
 
@@ -193,8 +190,11 @@ public class DialogueManager : MonoBehaviour
             portraitImage.enabled = portrait != null;
         }
 
-        activeSpeaker = ResolveSpeaker(line);
-        activeBubbleOffset = line.bubbleHeight;
+        if (dialogueRect)
+        {
+            activeSpeaker = ResolveSpeaker(line);
+            activeBubbleOffset = line.bubbleHeight;
+        }
 
         if (typingRoutine != null) StopCoroutine(typingRoutine);
         typingRoutine = StartCoroutine(TypeLine(line.text));
@@ -303,7 +303,7 @@ public class DialogueManager : MonoBehaviour
         lineText.maxVisibleCharacters = 0;
         lineText.text = text;
         lineText.ForceMeshUpdate();
-        FitBubble(lineText.preferredHeight);
+        if (dialogueRect) FitBubble(lineText.preferredHeight);
 
         var delay = new WaitForSeconds(typingSpeed);
         int characterCount = lineText.textInfo.characterCount;
