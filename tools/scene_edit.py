@@ -69,6 +69,31 @@ def main():
         if not moved:
             raise SystemExit(f"no Transform for {name}")
 
+    elif cmd == "collider":
+        # collider "<GameObject>" ox oy sx sy  -> 2D box offset + size
+        ox, oy, sx, sy = sys.argv[4:8]
+        changed = False
+        for d in docs:
+            if d[2] != "61" or f"m_GameObject: {{fileID: {target[3]}}}" not in d[4]:
+                continue
+            d[4] = re.sub(
+                r"(?m)^  m_Offset: .*$", f"  m_Offset: {{x: {ox}, y: {oy}}}", d[4]
+            )
+            d[4] = re.sub(
+                r"(?m)^  m_Size: .*$", f"  m_Size: {{x: {sx}, y: {sy}}}", d[4]
+            )
+            changed = True
+        if not changed:
+            raise SystemExit(f"no BoxCollider2D on {name}")
+
+    elif cmd == "layer":
+        value = sys.argv[4]
+        target[4] = re.sub(r"(?m)^  m_Layer: \d+$", f"  m_Layer: {value}", target[4])
+
+    elif cmd == "tag":
+        value = sys.argv[4]
+        target[4] = re.sub(r"(?m)^  m_TagString: .*$", f"  m_TagString: {value}", target[4])
+
     elif cmd == "remove-component":
         want = sys.argv[4]
         removed = 0
