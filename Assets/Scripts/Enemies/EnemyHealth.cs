@@ -20,6 +20,7 @@ public class EnemyHealth : MonoBehaviour
 
     public int CurrentHealth => currentHealth;
     public bool IsRecoveringFromHit => Time.time < recoverFromHitAt;
+    public bool IsInvulnerable { get; set; }
     public event Action<EnemyHealth> Damaged;
     public event Action<EnemyHealth> Died;
 
@@ -34,7 +35,7 @@ public class EnemyHealth : MonoBehaviour
 
     public void TakeDamage(int damage, float? stunDuration = null)
     {
-        if (damage <= 0 || isDead || IsRecoveringFromHit) return;
+        if (damage <= 0 || isDead || IsInvulnerable || IsRecoveringFromHit) return;
 
         currentHealth -= damage;
         recoverFromHitAt = Time.time + (stunDuration ?? hurtRecoveryDuration);

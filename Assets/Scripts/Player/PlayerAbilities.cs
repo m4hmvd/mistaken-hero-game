@@ -1,5 +1,7 @@
 using System.Collections;
+using EinabMan.Core;
 using EinabMan.Player;
+using EinabMan.UI;
 using UnityEngine;
 
 public class PlayerAbilities : MonoBehaviour
@@ -30,7 +32,21 @@ public class PlayerAbilities : MonoBehaviour
 
     public string playerMovementScript = "PlayerController";
 
+    [SerializeField] private AudioClip punchSound;
+    [SerializeField] private AudioClip superPunchSound;
+    [SerializeField] private AudioClip hitSound;
+
+    [Header("Air Punch (L)")]
+    [SerializeField] private Sprite airPunchSprite;
+    [SerializeField, Min(0.1f)] private float airPunchCooldown = 3f;
+    private static readonly int AirPunchState = Animator.StringToHash("Base Layer.AirPunch");
+    private EinabHud hud;
+    private float nextAirPunchTime;
+    private float airPunchEndsAt;
+    private bool airPunchPending;
+
     public bool CanPunch => Time.time >= nextPunchTime;
+    public bool IsAirPunching => Time.time < airPunchEndsAt;
 
     Animator anim;
     Rigidbody2D rb;
@@ -51,6 +67,7 @@ public class PlayerAbilities : MonoBehaviour
         sr = GetComponent<SpriteRenderer>();
         movement = GetComponent(playerMovementScript) as MonoBehaviour;
         health = GetComponent<PlayerHealth>();
+        hud = FindObjectOfType<EinabHud>();
     }
 
     void Update()
@@ -59,12 +76,24 @@ public class PlayerAbilities : MonoBehaviour
 
         // Frozen by dialogue or the gate transition? No moves allowed.
         if (movement != null && !movement.enabled && !isDashing) return;
+        if (IsAirPunching) return;
+
+        if (airPunchSprite && !isDashing && Input.GetKeyDown(KeyCode.L) && Time.time >= nextAirPunchTime)
+        {
+            airPunchPending = true;
+            airPunchEndsAt = Time.time + 0.5f;
+            nextAirPunchTime = Time.time + airPunchCooldown;
+            rb.velocity = new Vector2(0f, rb.velocity.y);
+            anim.Play(AirPunchState, 0, 0f);
+            return;
+        }
 
         // J = Basic Punch
         if (Input.GetKeyDown(KeyCode.J) && Time.time >= nextPunchTime)
         {
             nextPunchTime = Time.time + punchCooldown;
             anim.SetTrigger("Punch");
+            PlaySound(punchSound);
             StartCoroutine(DoHit(punchDamage));
         }
 
@@ -73,6 +102,7 @@ public class PlayerAbilities : MonoBehaviour
         {
             nextSuperTime = Time.time + superPunchCooldown;
             anim.SetTrigger("SuperPunch");
+            PlaySound(superPunchSound);
             StartCoroutine(DoHit(superPunchDamage, SuperPunchStunDuration));
         }
 
@@ -81,6 +111,13 @@ public class PlayerAbilities : MonoBehaviour
         {
             StartCoroutine(Dash());
         }
+    }
+
+    private void LateUpdate()
+    {
+        if (!hud) return;
+        if (allowSuperPunch) hud.SetSuperPunchCooldown(nextSuperTime - Time.time);
+        if (airPunchSprite) hud.SetAirPunchCooldown(nextAirPunchTime - Time.time);
     }
 
     // Which way is he facing? 1 = right, -1 = left
@@ -102,14 +139,40 @@ public class PlayerAbilities : MonoBehaviour
 
         Collider2D[] hits = Physics2D.OverlapCircleAll(AttackPoint(), attackRadius);
 
+        bool landed = false;
         foreach (Collider2D hit in hits)
         {
             EnemyHealth enemy = hit.GetComponent<EnemyHealth>();
             if (enemy != null)
             {
+                int previousHealth = enemy.CurrentHealth;
                 enemy.TakeDamage(damage, stunDuration);
+                landed |= enemy.CurrentHealth < previousHealth;
             }
         }
+        if (landed) PlaySound(hitSound);
+    }
+
+    private static void PlaySound(AudioClip clip)
+    {
+        if (clip && AudioManager.Instance) AudioManager.Instance.PlaySFX(clip);
+    }
+
+    // Animation event on the frame where the fist extends.
+    public void ReleaseAirPunch()
+    {
+        if (!isActiveAndEnabled || !airPunchPending) return;
+        airPunchPending = false;
+        float direction = FacingDirection();
+        var shot = new GameObject("Air Punch");
+        shot.transform.position = transform.position + Vector3.up * 1.05f;
+        SpriteRenderer visual = shot.AddComponent<SpriteRenderer>();
+        visual.sprite = airPunchSprite;
+        visual.flipX = direction < 0f;
+        visual.sortingLayerID = sr.sortingLayerID;
+        visual.sortingOrder = sr.sortingOrder + 1;
+        shot.AddComponent<AirPunchProjectile>().Launch(rb, direction, hitSound);
+        PlaySound(superPunchSound);
     }
 
     IEnumerator Dash()
@@ -130,6 +193,8 @@ public class PlayerAbilities : MonoBehaviour
 
     public void CancelPendingActions()
     {
+        airPunchPending = false;
+        airPunchEndsAt = 0f;
         StopAllCoroutines();
         if (isDashing) FinishDash();
         if (!anim) return;
