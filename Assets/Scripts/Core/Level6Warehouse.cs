@@ -1,3 +1,4 @@
+using System.Collections;
 using EinabMan.Enemies;
 using EinabMan.Items;
 using EinabMan.Player;
@@ -11,27 +12,41 @@ namespace EinabMan.Core
     public sealed class Level6Warehouse : MonoBehaviour
     {
         [SerializeField] private Gate loadingGate;
+        [SerializeField] private EnemyHealth loadingGuard;
         [SerializeField] private CameraFollow cameraFollow;
+        [SerializeField] private SpriteRenderer drainBackground;
+        [SerializeField] private Transform drainCheckpoint;
+        [SerializeField] private Transform drainExit;
+        [SerializeField] private Transform drainDismount;
+        [SerializeField] private Transform sewerPulleyWheel;
+        [SerializeField] private AudioClip hatchSound;
+        [SerializeField] private AudioClip landingSound;
+        [SerializeField] private AudioClip noodleCatchSound;
         [SerializeField] private SpriteRenderer warehouseBackground;
-        [SerializeField] private Transform arrival;
+        [SerializeField] private Transform warehouseLanding;
         [SerializeField] private Transform arenaEntrance;
         [SerializeField] private FaresBoss fares;
         [SerializeField] private EnemyHealth bossHealth;
         [SerializeField] private GameObject deliverySlip;
+        [SerializeField] private Gate freightShutter;
+        [SerializeField] private SpriteRenderer freightExitLamp;
+        [SerializeField] private Sprite freightExitLampOn;
         [SerializeField] private AudioClip fightMusic;
         [SerializeField] private AudioClip loadingMusic;
         [SerializeField] private AudioClip addressSound;
         [SerializeField] private NoodleSwing[] noodles;
         [SerializeField] private Sprite hangingPose;
 
-        private enum Stage { LoadingDock, Warehouse, Fight, DeliverySlip, Complete }
+        private enum Stage { LoadingDock, Drain, Climbing, Warehouse, Fight, DeliverySlip, ShutterOpening, Exit, Complete }
 
         private Stage stage;
+        private Stage warehouseStage = Stage.Warehouse;
         private PlayerHealth player;
         private EinabHud hud;
         private bool showingPrompt;
         private NoodleSwing hangingFrom;
         private Rigidbody2D body;
+        private Collider2D playerCollider;
         private PlayerAbilities abilities;
         private PlayerController movement;
         private Animator animator;
@@ -39,24 +54,43 @@ namespace EinabMan.Core
         private Sprite standingSprite;
         private float gravity;
         private float canGrabAt;
+        private Camera levelCamera;
+        private float cameraSize;
+        private bool landedInDrain;
 
         private void Start()
         {
             hud = FindObjectOfType<EinabHud>();
+            if (cameraFollow.TryGetComponent(out levelCamera)) cameraSize = levelCamera.orthographicSize;
+            if (loadingGuard) loadingGuard.Died += OnLoadingGuardDefeated;
             bossHealth.Damaged += RefreshBossHealth;
             bossHealth.Died += RevealDeliverySlip;
         }
 
         private void OnDestroy()
         {
+            if (loadingGuard) loadingGuard.Died -= OnLoadingGuardDefeated;
             if (!bossHealth) return;
             bossHealth.Damaged -= RefreshBossHealth;
             bossHealth.Died -= RevealDeliverySlip;
         }
 
+        private void OnLoadingGuardDefeated(EnemyHealth enemy)
+        {
+            cameraFollow.SetMaxX(-6.2f);
+            if (AudioManager.Instance) AudioManager.Instance.PlaySFX(hatchSound);
+            if (hud) hud.SetObjective("Drop into the hatch");
+        }
+
         private void OnDisable()
         {
             if (hangingFrom && player) ReleaseNoodle(false);
+            if (stage == Stage.Climbing && player)
+            {
+                StopAllCoroutines();
+                RestoreClimbingControls();
+                stage = Stage.Drain;
+            }
         }
 
         private void OnTriggerStay2D(Collider2D other)
@@ -64,30 +98,41 @@ namespace EinabMan.Core
             if (stage != Stage.LoadingDock || !loadingGate.IsOpen ||
                 !other.TryGetComponent(out PlayerHealth target) || target.IsKnockedOut) return;
 
-            stage = Stage.Warehouse;
             player = target;
             abilities = player.GetComponent<PlayerAbilities>();
             movement = player.GetComponent<PlayerController>();
             animator = player.GetComponent<Animator>();
             playerSprite = player.GetComponent<SpriteRenderer>();
             body = player.GetComponent<Rigidbody2D>();
-            abilities.CancelPendingActions();
-            body.position = arrival.position;
-            body.velocity = Vector2.zero;
-            player.transform.position = arrival.position;
-            player.SetCheckpoint(arrival.position);
+            playerCollider = player.GetComponent<Collider2D>();
+
+            stage = Stage.Drain;
+            player.SetCheckpoint(drainCheckpoint.position);
+            if (hud) hud.SetObjective("Find the sewer outlet");
+        }
+
+        private void EnterWarehouse()
+        {
+            stage = warehouseStage;
+            player.SetCheckpoint(warehouseLanding.position);
             FitWarehouseCamera();
-            cameraFollow.SnapToTarget();
-            if (hud) hud.SetObjective("Jump and press E to grab a noodle");
+            if (hud) hud.SetObjective(stage switch
+            {
+                Stage.Fight => "Defeat Fares",
+                Stage.DeliverySlip => "Read the delivery slip",
+                Stage.ShutterOpening => "Shutter opening...",
+                Stage.Exit => "Use the freight exit",
+                _ => "Find Fares"
+            }, stage == Stage.Warehouse ? 42 : (int?)null);
         }
 
         private void FitWarehouseCamera()
         {
-            if (!warehouseBackground || !cameraFollow.TryGetComponent(out Camera camera)) return;
+            if (!warehouseBackground || !levelCamera) return;
 
             Bounds room = warehouseBackground.bounds;
-            camera.orthographicSize = Mathf.Min(camera.orthographicSize, room.extents.y);
-            float halfWidth = camera.orthographicSize * camera.aspect;
+            levelCamera.orthographicSize = Mathf.Min(cameraSize, room.extents.y, room.extents.x / levelCamera.aspect);
+            float halfWidth = levelCamera.orthographicSize * levelCamera.aspect;
             float left = Mathf.Min(room.min.x + halfWidth, room.center.x);
             float right = Mathf.Max(room.max.x - halfWidth, room.center.x);
             cameraFollow.SetBounds(new Vector2(left, room.center.y), new Vector2(right, room.center.y));
@@ -96,11 +141,31 @@ namespace EinabMan.Core
         private void Update()
         {
             if (!player) return;
+            if (stage >= Stage.Warehouse && stage != Stage.Complete &&
+                body.position.x < warehouseLanding.position.x - 1f &&
+                body.position.y < warehouseLanding.position.y - 1.4f)
+            {
+                if (hangingFrom) ReleaseNoodle(false);
+                warehouseStage = stage;
+                stage = Stage.Drain;
+                showingPrompt = false;
+                if (hud)
+                {
+                    hud.HideInteraction();
+                    hud.SetObjective("Climb back to the warehouse");
+                }
+            }
+            if (stage == Stage.Drain || stage == Stage.Climbing) FollowDrain();
             if (player.IsKnockedOut || player.IsRecoveringFromHit)
             {
                 if (hangingFrom) ReleaseNoodle(false);
                 if (hud) hud.HideInteraction();
                 showingPrompt = false;
+                return;
+            }
+            if (stage == Stage.Drain)
+            {
+                UpdateDrain();
                 return;
             }
             if (stage == Stage.Warehouse && player.transform.position.x >= arenaEntrance.position.x)
@@ -121,28 +186,151 @@ namespace EinabMan.Core
                 return;
             }
 
-            if (stage != Stage.DeliverySlip) return;
-            bool nearSlip = Vector2.Distance(player.transform.position, deliverySlip.transform.position) <= 1.4f;
-            if (nearSlip != showingPrompt)
+            if (stage == Stage.DeliverySlip && InteractNear(deliverySlip.transform, "Read delivery slip"))
             {
-                showingPrompt = nearSlip;
+                stage = Stage.ShutterOpening;
+                deliverySlip.SetActive(false);
+                freightShutter.Open();
+                showingPrompt = false;
                 if (hud)
                 {
-                    if (nearSlip) hud.ShowInteraction("Read delivery slip");
+                    hud.HideInteraction();
+                    hud.SetObjective("Shutter opening...");
+                }
+                if (AudioManager.Instance)
+                {
+                    AudioManager.Instance.PlaySFX(addressSound);
+                    AudioManager.Instance.PlaySFX(hatchSound);
+                }
+            }
+            else if (stage == Stage.ShutterOpening && freightShutter.IsOpen)
+            {
+                stage = Stage.Exit;
+                if (freightExitLamp && freightExitLampOn) freightExitLamp.sprite = freightExitLampOn;
+                if (hud) hud.SetObjective("Use the freight exit");
+            }
+            else if (stage == Stage.Exit && InteractNear(freightShutter.transform, "Leave warehouse"))
+            {
+                stage = Stage.Complete;
+                if (hud) hud.HideInteraction();
+                SceneManager.LoadScene("Level07");
+            }
+        }
+
+        private bool InteractNear(Transform target, string action)
+        {
+            bool nearby = Vector2.Distance(player.transform.position, target.position) <= 1.4f;
+            if (nearby != showingPrompt && hud)
+            {
+                if (nearby) hud.ShowInteraction(action);
+                else hud.HideInteraction();
+            }
+            showingPrompt = nearby;
+            return nearby && Input.GetKeyDown(KeyCode.E);
+        }
+
+        private void UpdateDrain()
+        {
+            if (!landedInDrain && movement.IsGrounded)
+            {
+                landedInDrain = true;
+                if (AudioManager.Instance) AudioManager.Instance.PlaySFX(landingSound);
+            }
+
+            bool atExit = movement.IsGrounded &&
+                Vector2.Distance(player.transform.position, drainExit.position) <= 1.15f;
+            if (atExit != showingPrompt)
+            {
+                showingPrompt = atExit;
+                if (hud)
+                {
+                    if (atExit) hud.ShowInteraction("Climb the noodle");
                     else hud.HideInteraction();
                 }
             }
-            if (!nearSlip || !Input.GetKeyDown(KeyCode.E)) return;
 
-            stage = Stage.Complete;
-            deliverySlip.SetActive(false);
-            if (hud)
+            if (!atExit || !Input.GetKeyDown(KeyCode.E)) return;
+            StartCoroutine(ClimbOut());
+        }
+
+        private void FollowDrain()
+        {
+            if (!drainBackground || !levelCamera) return;
+
+            Bounds room = drainBackground.bounds;
+            float halfWidth = levelCamera.orthographicSize * levelCamera.aspect;
+            float left = Mathf.Min(room.min.x + halfWidth, levelCamera.transform.position.x);
+            float right = Mathf.Max(room.max.x - halfWidth, room.center.x);
+            float centerY = room.center.y + 1.15f;
+            float upperY = Mathf.Max(centerY, levelCamera.transform.position.y);
+            if (stage == Stage.Climbing && warehouseBackground)
             {
-                hud.HideInteraction();
-                hud.SetObjective("Next stop: Tamer's rooftop tower");
+                float warehouseY = warehouseBackground.bounds.center.y;
+                float ascent = Mathf.InverseLerp(drainExit.position.y, drainDismount.position.y, body.position.y);
+                centerY = Mathf.Lerp(centerY, warehouseY, ascent);
+                upperY = Mathf.Max(upperY, warehouseY);
             }
-            if (AudioManager.Instance) AudioManager.Instance.PlaySFX(addressSound);
-            Invoke(nameof(LoadRooftops), 1.25f);
+            cameraFollow.SetBounds(new Vector2(left, centerY), new Vector2(right, upperY));
+        }
+
+        private IEnumerator ClimbOut()
+        {
+            stage = Stage.Climbing;
+            showingPrompt = false;
+            if (hud) hud.HideInteraction();
+            if (AudioManager.Instance) AudioManager.Instance.PlaySFX(noodleCatchSound);
+            SetClimbingPose();
+            playerSprite.flipX = false;
+
+            Vector2 handOffset = Vector2.right * 0.13f;
+            yield return ClimbTo((Vector2)drainExit.position - handOffset);
+            Vector2 dismount = (Vector2)drainDismount.position - handOffset;
+            yield return ClimbTo(dismount);
+            if ((body.position - dismount).sqrMagnitude > 0.04f)
+            {
+                RestoreClimbingControls();
+                stage = Stage.Drain;
+                yield break;
+            }
+
+            body.gravityScale = gravity;
+            body.velocity = new Vector2(3f, 4.5f);
+            playerSprite.sprite = standingSprite;
+            animator.enabled = true;
+            animator.SetBool("GroundAnimation", false);
+
+            float landingHeight = warehouseLanding.position.y - 0.4f;
+            do
+            {
+                animator.SetFloat("JumpVerticalSpeed", body.velocity.y);
+                yield return new WaitForFixedUpdate();
+            }
+            while (body.position.y >= landingHeight &&
+                (body.velocity.y > 0f || !playerCollider.IsTouchingLayers(movement.whatIsGround)));
+
+            RestoreClimbingControls();
+            if (body.position.y >= landingHeight) EnterWarehouse();
+            else stage = Stage.Drain;
+        }
+
+        private IEnumerator ClimbTo(Vector2 target)
+        {
+            const float climbSpeed = 3.8f;
+            const float pulleyRadius = 0.45f;
+            float timeout = Vector2.Distance(body.position, target) / climbSpeed + 0.2f;
+            var step = new WaitForFixedUpdate();
+            for (float elapsed = 0f; elapsed < timeout && (body.position - target).sqrMagnitude > 0.0004f;
+                 elapsed += Time.fixedDeltaTime)
+            {
+                float previousY = body.position.y;
+                body.MovePosition(Vector2.MoveTowards(body.position, target, climbSpeed * Time.fixedDeltaTime));
+                yield return step;
+                if (sewerPulleyWheel)
+                {
+                    float travel = body.position.y - previousY;
+                    sewerPulleyWheel.Rotate(0f, 0f, travel / pulleyRadius * Mathf.Rad2Deg);
+                }
+            }
         }
 
         private void UpdateNoodles()
@@ -177,6 +365,14 @@ namespace EinabMan.Core
 
         private void GrabNoodle(NoodleSwing noodle)
         {
+            SetClimbingPose();
+            hangingFrom = noodle;
+            PlaceOnNoodle();
+            if (hud) hud.ShowInteraction("Drop (Space to jump)");
+        }
+
+        private void SetClimbingPose()
+        {
             abilities.CancelPendingActions();
             abilities.enabled = false;
             movement.enabled = false;
@@ -186,9 +382,6 @@ namespace EinabMan.Core
             gravity = body.gravityScale;
             body.gravityScale = 0f;
             body.velocity = Vector2.zero;
-            hangingFrom = noodle;
-            PlaceOnNoodle();
-            if (hud) hud.ShowInteraction("Drop (Space to jump)");
         }
 
         private void FixedUpdate()
@@ -209,15 +402,20 @@ namespace EinabMan.Core
         {
             hangingFrom = null;
             body.rotation = 0f;
-            body.gravityScale = gravity;
+            RestoreClimbingControls();
             body.velocity = Vector2.up * (jump ? 2.6f : 0f);
+            canGrabAt = Time.time + 0.25f;
+            showingPrompt = false;
+            if (hud) hud.HideInteraction();
+        }
+
+        private void RestoreClimbingControls()
+        {
+            body.gravityScale = gravity;
             movement.enabled = true;
             abilities.enabled = true;
             playerSprite.sprite = standingSprite;
             animator.enabled = true;
-            canGrabAt = Time.time + 0.25f;
-            showingPrompt = false;
-            if (hud) hud.HideInteraction();
         }
 
         private void RefreshBossHealth(EnemyHealth enemy)
@@ -228,19 +426,17 @@ namespace EinabMan.Core
         private void RevealDeliverySlip(EnemyHealth enemy)
         {
             if (hangingFrom) ReleaseNoodle(false);
-            stage = Stage.DeliverySlip;
+            bool inDrain = stage == Stage.Drain || stage == Stage.Climbing;
+            warehouseStage = Stage.DeliverySlip;
+            if (!inDrain) stage = Stage.DeliverySlip;
             deliverySlip.SetActive(true);
             if (hud)
             {
                 hud.HideBoss();
-                hud.SetObjective("Read the delivery slip");
+                if (!inDrain) hud.SetObjective("Read the delivery slip");
             }
             if (AudioManager.Instance) AudioManager.Instance.PlayMusic(loadingMusic);
         }
 
-        private void LoadRooftops()
-        {
-            SceneManager.LoadScene("Level07");
-        }
     }
 }

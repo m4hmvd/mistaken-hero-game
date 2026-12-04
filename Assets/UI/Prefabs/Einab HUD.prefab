@@ -101,7 +101,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   startingStage: 6
-  maxPlayerHealth: 3
+  maxPlayerHealth: 5
   playerHealthFill: {fileID: 10043}
   playerHealthIcon: {fileID: 10023}
   playerHealthCount: {fileID: 10263}
@@ -2122,7 +2122,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 3 / 3
+  m_Text: 5 / 5
 --- !u!1 &10270
 GameObject:
   m_ObjectHideFlags: 0
