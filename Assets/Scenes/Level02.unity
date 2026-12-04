@@ -3247,28 +3247,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 8814874615121936170, guid: 9218f35c2761c5249a6ac1884180937a, type: 3}
   m_PrefabInstance: {fileID: 1730567652}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &1720775687
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1720775680}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 693c6cffdd762dc47b287fa938ac48f5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  moveSpeed: 5
-  jumpHeight: 10
-  Spacebar: 32
-  L: 97
-  R: 100
-  groundCheck: {fileID: 122053859}
-  groundCheckRadius: 0.2
-  whatIsGround:
-    serializedVersion: 2
-    m_Bits: 8
 --- !u!1001 &1730567652
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3332,6 +3310,26 @@ PrefabInstance:
       propertyPath: hud
       value: 
       objectReference: {fileID: 385047743}
+    - target: {fileID: 8814874615121936173, guid: 9218f35c2761c5249a6ac1884180937a, type: 3}
+      propertyPath: allowSuperPunch
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8814874615121936173, guid: 9218f35c2761c5249a6ac1884180937a, type: 3}
+      propertyPath: airPunchSprite
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 8814874615121936173, guid: 9218f35c2761c5249a6ac1884180937a, type: 3}
+      propertyPath: punchSound
+      value: 
+      objectReference: {fileID: 8300000, guid: a6552c12b4ca5019a106e8e54c132e44, type: 3}
+    - target: {fileID: 8814874615121936173, guid: 9218f35c2761c5249a6ac1884180937a, type: 3}
+      propertyPath: hitSound
+      value: 
+      objectReference: {fileID: 8300000, guid: 27b8b20995675d2f86e44af9ee4f1c80, type: 3}
+    - target: {fileID: 8814874615121936173, guid: 9218f35c2761c5249a6ac1884180937a, type: 3}
+      propertyPath: superPunchSound
+      value: 
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 9218f35c2761c5249a6ac1884180937a, type: 3}
 --- !u!1 &1786052305
