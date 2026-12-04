@@ -45,9 +45,11 @@ GameObject:
   - component: {fileID: 8814874615121936169}
   - component: {fileID: 8814874615121936168}
   - component: {fileID: 8814874615121936171}
+  - component: {fileID: 8814874615121936172}
+  - component: {fileID: 8814874615121936173}
   m_Layer: 0
   m_Name: EinabMan
-  m_TagString: Untagged
+  m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -60,7 +62,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8814874615121936167}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -8.84, y: -3.06, z: 0}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -107,7 +109,7 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 408866685
-  m_SortingLayer: 6
+  m_SortingLayer: 2
   m_SortingOrder: 0
   m_Sprite: {fileID: 21300002, guid: 4739530ddeb951a78db63423c0504834, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -186,7 +188,7 @@ Rigidbody2D:
   m_Interpolate: 0
   m_SleepingMode: 1
   m_CollisionDetection: 0
-  m_Constraints: 0
+  m_Constraints: 4
 --- !u!114 &8814874615121936171
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -201,3 +203,55 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   maxHealth: 5
   hud: {fileID: 0}
+--- !u!114 &8814874615121936172
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8814874615121936167}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 693c6cffdd762dc47b287fa938ac48f5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  moveSpeed: 5
+  jumpHeight: 10
+  Spacebar: 32
+  L: 97
+  R: 100
+  groundCheck: {fileID: 8814874613863371594}
+  groundCheckRadius: 0.2
+  whatIsGround:
+    serializedVersion: 2
+    m_Bits: 8
+--- !u!114 &8814874615121936173
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8814874615121936167}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fb26417416fabad4780deefbdb93c1bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  punchDamage: 1
+  punchCooldown: 0.7
+  superPunchDamage: 2
+  superPunchCooldown: 5
+  attackOffset: {x: 0.3, y: 0.8}
+  attackRadius: 0.6
+  hitDelay: 0.3
+  dashSpeed: 14
+  dashDuration: 0.18
+  dashCooldown: 0.8
+  allowSuperPunch: 1
+  allowAirDash: 1
+  playerMovementScript: PlayerController
+  punchSound: {fileID: 8300000, guid: db24b5a6adfe52a9ab60245ed04d4822, type: 3}
+  superPunchSound: {fileID: 8300000, guid: b2712f70eadb54a887b7ca73492c5805, type: 3}
+  hitSound: {fileID: 8300000, guid: 30a947daf0ea5ae8b44e77f0ed6c02d5, type: 3}
+  airPunchSprite: {fileID: 21300000, guid: c0ec2bc0db6e4c129d705a273f958545, type: 3}
+  airPunchCooldown: 3

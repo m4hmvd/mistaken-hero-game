@@ -7776,6 +7776,62 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8814874615121936172, guid: 9218f35c2761c5249a6ac1884180937a, type: 3}
+      propertyPath: moveSpeed
+      value: 3.7
+      objectReference: {fileID: 0}
+    - target: {fileID: 8814874615121936172, guid: 9218f35c2761c5249a6ac1884180937a, type: 3}
+      propertyPath: jumpHeight
+      value: 9.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8814874615121936172, guid: 9218f35c2761c5249a6ac1884180937a, type: 3}
+      propertyPath: groundCheckRadius
+      value: 0.1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8814874615121936173, guid: 9218f35c2761c5249a6ac1884180937a, type: 3}
+      propertyPath: punchCooldown
+      value: 0.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 8814874615121936173, guid: 9218f35c2761c5249a6ac1884180937a, type: 3}
+      propertyPath: superPunchDamage
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 8814874615121936173, guid: 9218f35c2761c5249a6ac1884180937a, type: 3}
+      propertyPath: superPunchCooldown
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 8814874615121936173, guid: 9218f35c2761c5249a6ac1884180937a, type: 3}
+      propertyPath: attackOffset
+      value: {x: 0.8, y: 0}
+      objectReference: {fileID: 0}
+    - target: {fileID: 8814874615121936173, guid: 9218f35c2761c5249a6ac1884180937a, type: 3}
+      propertyPath: hitDelay
+      value: 0.1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8814874615121936173, guid: 9218f35c2761c5249a6ac1884180937a, type: 3}
+      propertyPath: allowSuperPunch
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8814874615121936173, guid: 9218f35c2761c5249a6ac1884180937a, type: 3}
+      propertyPath: allowAirDash
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8814874615121936173, guid: 9218f35c2761c5249a6ac1884180937a, type: 3}
+      propertyPath: punchSound
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 8814874615121936173, guid: 9218f35c2761c5249a6ac1884180937a, type: 3}
+      propertyPath: superPunchSound
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 8814874615121936173, guid: 9218f35c2761c5249a6ac1884180937a, type: 3}
+      propertyPath: hitSound
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 8814874615121936173, guid: 9218f35c2761c5249a6ac1884180937a, type: 3}
+      propertyPath: airPunchSprite
+      value: 
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 9218f35c2761c5249a6ac1884180937a, type: 3}
 --- !u!95 &1675684334 stripped
@@ -7809,11 +7865,10 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 8814874615121936170, guid: 9218f35c2761c5249a6ac1884180937a, type: 3}
   m_PrefabInstance: {fileID: 1675684333}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &1675684339
+--- !u!114 &1675684339 stripped
 MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
+  m_CorrespondingSourceObject: {fileID: 8814874615121936173, guid: 9218f35c2761c5249a6ac1884180937a, type: 3}
+  m_PrefabInstance: {fileID: 1675684333}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1675684335}
   m_Enabled: 1
@@ -7821,24 +7876,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fb26417416fabad4780deefbdb93c1bd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  punchDamage: 1
-  punchCooldown: 0.4
-  superPunchDamage: 3
-  superPunchCooldown: 3
-  attackOffset: {x: 0.8, y: 0}
-  attackRadius: 0.6
-  hitDelay: 0.1
-  dashSpeed: 14
-  dashDuration: 0.18
-  dashCooldown: 0.8
-  allowSuperPunch: 0
-  allowAirDash: 0
-  playerMovementScript: PlayerController
---- !u!114 &1675684340
+--- !u!114 &1675684340 stripped
 MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
+  m_CorrespondingSourceObject: {fileID: 8814874615121936172, guid: 9218f35c2761c5249a6ac1884180937a, type: 3}
+  m_PrefabInstance: {fileID: 1675684333}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1675684335}
   m_Enabled: 1
@@ -7846,16 +7887,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 693c6cffdd762dc47b287fa938ac48f5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  moveSpeed: 3.7
-  jumpHeight: 9.2
-  Spacebar: 32
-  L: 97
-  R: 100
-  groundCheck: {fileID: 1675684337}
-  groundCheckRadius: 0.1
-  whatIsGround:
-    serializedVersion: 2
-    m_Bits: 8
 --- !u!1 &1688875170
 GameObject:
   m_ObjectHideFlags: 0

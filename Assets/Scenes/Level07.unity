@@ -6396,6 +6396,18 @@ PrefabInstance:
       propertyPath: knockoutSound
       value: 
       objectReference: {fileID: 8300000, guid: abd3572e95c45146b872ceed0a83e30d, type: 3}
+    - target: {fileID: 8814874615121936173, guid: 9218f35c2761c5249a6ac1884180937a, type: 3}
+      propertyPath: punchSound
+      value: 
+      objectReference: {fileID: 8300000, guid: 02714e92a1855a7ab7434beb3fa04630, type: 3}
+    - target: {fileID: 8814874615121936173, guid: 9218f35c2761c5249a6ac1884180937a, type: 3}
+      propertyPath: superPunchSound
+      value: 
+      objectReference: {fileID: 8300000, guid: cca010a848ff53748f1e7e1d8000fd4d, type: 3}
+    - target: {fileID: 8814874615121936173, guid: 9218f35c2761c5249a6ac1884180937a, type: 3}
+      propertyPath: hitSound
+      value: 
+      objectReference: {fileID: 8300000, guid: 11d405e220a25cbf93ebf72720b07d7f, type: 3}
     m_RemovedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 9218f35c2761c5249a6ac1884180937a, type: 3}
 --- !u!1 &2075991021 stripped
@@ -6413,58 +6425,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 8814874613863371594, guid: 9218f35c2761c5249a6ac1884180937a, type: 3}
   m_PrefabInstance: {fileID: 2075991020}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &2075991024
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2075991021}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 693c6cffdd762dc47b287fa938ac48f5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  moveSpeed: 5
-  jumpHeight: 10
-  Spacebar: 32
-  L: 97
-  R: 100
-  groundCheck: {fileID: 2075991023}
-  groundCheckRadius: 0.2
-  whatIsGround:
-    serializedVersion: 2
-    m_Bits: 8
---- !u!114 &2075991025
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2075991021}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fb26417416fabad4780deefbdb93c1bd, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  punchDamage: 1
-  punchCooldown: 0.7
-  superPunchDamage: 2
-  superPunchCooldown: 5
-  attackOffset: {x: 0.3, y: 0.8}
-  attackRadius: 0.6
-  hitDelay: 0.3
-  dashSpeed: 14
-  dashDuration: 0.18
-  dashCooldown: 0.8
-  allowSuperPunch: 1
-  allowAirDash: 1
-  playerMovementScript: PlayerController
-  punchSound: {fileID: 8300000, guid: 02714e92a1855a7ab7434beb3fa04630, type: 3}
-  superPunchSound: {fileID: 8300000, guid: cca010a848ff53748f1e7e1d8000fd4d, type: 3}
-  hitSound: {fileID: 8300000, guid: 11d405e220a25cbf93ebf72720b07d7f, type: 3}
-  airPunchSprite: {fileID: 21300000, guid: c0ec2bc0db6e4c129d705a273f958545, type: 3}
-  airPunchCooldown: 3
 --- !u!61 &2075991040
 BoxCollider2D:
   m_ObjectHideFlags: 0
