@@ -77,10 +77,27 @@ namespace EinabMan.Enemies
 
         private IEnumerator Attack(bool spin, float direction)
         {
+            bool doubleSmash = !spin && health.CurrentHealth * 2 <= health.maxHealth;
             Play(warningSound);
-            if (attackFrames.Length > 1) visual.sprite = attackFrames[1];
-            visual.color = new Color(1f, 0.72f, 0.6f);
-            yield return new WaitForSeconds(Windup);
+            if (attackFrames.Length > 2) visual.sprite = attackFrames[spin ? 2 : 1];
+            visual.color = spin ? new Color(0.83f, 0.65f, 1f) : new Color(1f, 0.72f, 0.6f);
+            SpriteRenderer spinWarning = null;
+            if (spin && spinArc)
+            {
+                spinWarning = CreateEffect(spinArc, transform.position, false);
+                spinWarning.color = new Color(0.84f, 0.62f, 1f, 0.28f);
+                Destroy(spinWarning.gameObject, Windup);
+            }
+
+            if (doubleSmash)
+            {
+                yield return new WaitForSeconds(0.45f);
+                Play(warningSound);
+                visual.color = new Color(1f, 0.49f, 0.46f);
+                yield return new WaitForSeconds(0.6f);
+            }
+            else yield return new WaitForSeconds(Windup);
+
             visual.color = Color.white;
 
             visual.sprite = spin ? spinPose : smashPose;
@@ -88,8 +105,20 @@ namespace EinabMan.Enemies
             if (spin) StartCoroutine(Spin());
             else StartCoroutine(Shockwave(direction));
 
+            if (doubleSmash)
+            {
+                yield return new WaitForSeconds(0.18f);
+                if (attackFrames.Length > 1) visual.sprite = attackFrames[1];
+                visual.color = new Color(1f, 0.49f, 0.46f);
+                yield return new WaitForSeconds(0.42f);
+                visual.color = Color.white;
+                visual.sprite = smashPose;
+                Play(smashSound);
+                StartCoroutine(Shockwave(direction));
+            }
+
             yield return new WaitForSeconds(0.22f);
-            if (attackFrames.Length > 4) visual.sprite = attackFrames[4];
+            if (attackFrames.Length > 3) visual.sprite = attackFrames[3];
             health.IsInvulnerable = false;
             yield return new WaitForSeconds(Recovery);
             health.IsInvulnerable = true;
@@ -119,7 +148,7 @@ namespace EinabMan.Enemies
             {
                 Vector3 position = wave.transform.position;
                 float step = direction * WaveSpeed * Time.deltaTime;
-                if (!hit && playerBody)
+                if (!hit && player && !player.IsKnockedOut && playerBody)
                 {
                     Bounds playerBounds = playerBody.bounds;
                     float left = Mathf.Min(position.x, position.x + step) - 0.55f;

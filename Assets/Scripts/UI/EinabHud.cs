@@ -9,7 +9,7 @@ namespace EinabMan.UI
         public enum Stage { AccidentalHero = 1, FoodFight = 6, FinalMistake = 7 }
 
         [SerializeField] private Stage startingStage = Stage.FoodFight;
-        [SerializeField, Min(1)] private int maxPlayerHealth = 3;
+        [SerializeField, Min(1)] private int maxPlayerHealth = 5;
         [SerializeField] private Image playerHealthFill;
         [SerializeField] private Image playerHealthIcon;
         [SerializeField] private Text playerHealthCount, playerLives;
@@ -25,6 +25,7 @@ namespace EinabMan.UI
         [SerializeField] private Sprite faresTrack, faresFill, tamerTrack, tamerFill;
 
         private int bossMax;
+        private int? defaultObjectiveMaxSize;
         private int lastCooldown = -1;
         private int lastAirPunchCooldown = -1;
         private static readonly Color spentTint = new Color(0.55f, 0.49f, 0.57f, 0.36f);
@@ -66,9 +67,14 @@ namespace EinabMan.UI
             HideInteraction();
         }
 
-        public void SetObjective(string value)
+        public void SetObjective(string value, int? maxFontSize = null)
         {
-            if (objectiveText) objectiveText.text = value;
+            if (objectiveText)
+            {
+                defaultObjectiveMaxSize ??= objectiveText.resizeTextMaxSize;
+                objectiveText.resizeTextMaxSize = maxFontSize ?? defaultObjectiveMaxSize.Value;
+                objectiveText.text = value;
+            }
             if (objectivePanel) objectivePanel.SetActive(!string.IsNullOrWhiteSpace(value));
         }
 

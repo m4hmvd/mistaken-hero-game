@@ -9,6 +9,9 @@ public class Gate : MonoBehaviour
 
     [SerializeField] private Sprite[] openingFrames = Array.Empty<Sprite>();
     [SerializeField, Min(0.01f)] private float openingDuration = 0.8f;
+    [SerializeField] private Transform openingHinge;
+    [SerializeField] private Sprite rollingMaskSprite;
+    [SerializeField] private Rect rollingWindow;
 
     private bool isSliding;
     private bool isAnimating;
@@ -17,6 +20,9 @@ public class Gate : MonoBehaviour
     private Vector3 openPosition;
     private Collider2D blocker;
     private SpriteRenderer spriteRenderer;
+    private Transform rollingPanel;
+    private Sprite rollingSlats;
+    private GameObject rollingMask;
 
     public bool IsOpen => isOpen;
 
@@ -24,12 +30,25 @@ public class Gate : MonoBehaviour
     {
         blocker = GetComponent<Collider2D>();
         spriteRenderer = GetComponent<SpriteRenderer>();
-        openPosition = transform.position + new Vector3(0f, openHeight, 0f);
+        openPosition = transform.position + Vector3.up * openHeight;
     }
 
     public void Open()
     {
-        if (isOpen || isAnimating) return;
+        if (isOpen || isAnimating || isSliding) return;
+
+        if (openingHinge)
+        {
+            isAnimating = true;
+            return;
+        }
+
+        if (spriteRenderer && spriteRenderer.sprite && openSprite && rollingMaskSprite &&
+            rollingWindow.width > 0f && rollingWindow.height > 0f)
+        {
+            BeginRolling();
+            return;
+        }
 
         if (spriteRenderer && openingFrames != null && openingFrames.Length > 0)
         {
@@ -52,6 +71,31 @@ public class Gate : MonoBehaviour
         {
             elapsed += Time.deltaTime;
             float progress = elapsed / Mathf.Max(openingDuration, 0.01f);
+            if (openingHinge)
+            {
+                AnimateHinge(progress);
+                return;
+            }
+
+            if (rollingPanel)
+            {
+                float lift = Mathf.SmoothStep(0f, rollingWindow.height, progress);
+                rollingPanel.localPosition = (Vector3)rollingWindow.min + Vector3.up * lift;
+                if (progress >= 1f)
+                {
+                    rollingPanel.gameObject.SetActive(false);
+                    rollingMask.SetActive(false);
+                    Destroy(rollingPanel.gameObject);
+                    Destroy(rollingMask);
+                    Destroy(rollingSlats);
+                    rollingPanel = null;
+                    rollingSlats = null;
+                    isAnimating = false;
+                    UnblockPassage();
+                }
+                return;
+            }
+
             if (progress >= 1f)
             {
                 spriteRenderer.sprite = openSprite ? openSprite : openingFrames[openingFrames.Length - 1];
@@ -66,7 +110,61 @@ public class Gate : MonoBehaviour
         else if (isSliding)
         {
             transform.position = Vector3.MoveTowards(transform.position, openPosition, openSpeed * Time.deltaTime);
+            if (transform.position == openPosition)
+                isSliding = false;
         }
+    }
+
+    private void BeginRolling()
+    {
+        rollingPanel = new GameObject("Rolling shutter slats").transform;
+        rollingPanel.SetParent(transform, false);
+        rollingPanel.localPosition = rollingWindow.min;
+        SpriteRenderer slats = rollingPanel.gameObject.AddComponent<SpriteRenderer>();
+        Sprite closed = spriteRenderer.sprite;
+        float pixelsPerUnit = closed.pixelsPerUnit;
+        Vector2 cropOrigin = closed.rect.position + closed.pivot + rollingWindow.min * pixelsPerUnit;
+        Rect crop = new Rect(cropOrigin, rollingWindow.size * pixelsPerUnit);
+        rollingSlats = Sprite.Create(closed.texture, crop, Vector2.zero, pixelsPerUnit, 0, SpriteMeshType.FullRect);
+        slats.sprite = rollingSlats;
+        slats.sharedMaterial = spriteRenderer.sharedMaterial;
+        slats.sortingLayerID = spriteRenderer.sortingLayerID;
+        slats.sortingOrder = spriteRenderer.sortingOrder + 1;
+        slats.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
+
+        rollingMask = new GameObject("Shutter opening");
+        rollingMask.transform.SetParent(transform, false);
+        SpriteMask mask = rollingMask.AddComponent<SpriteMask>();
+        mask.sprite = rollingMaskSprite;
+        mask.isCustomRangeActive = true;
+        mask.frontSortingLayerID = mask.backSortingLayerID = slats.sortingLayerID;
+        mask.frontSortingOrder = slats.sortingOrder + 1;
+        mask.backSortingOrder = slats.sortingOrder - 1;
+        Bounds bounds = rollingMaskSprite.bounds;
+        Vector3 scale = new Vector3(rollingWindow.width / bounds.size.x, rollingWindow.height / bounds.size.y, 1f);
+        rollingMask.transform.localScale = scale;
+        rollingMask.transform.localPosition = (Vector3)rollingWindow.center - Vector3.Scale(bounds.center, scale);
+
+        spriteRenderer.sprite = openSprite;
+        isAnimating = true;
+    }
+
+    private void OnDestroy()
+    {
+        if (rollingSlats) Destroy(rollingSlats);
+    }
+
+    private void AnimateHinge(float progress)
+    {
+        const float settleAt = 0.8f;
+        float angle = progress < settleAt
+            ? Mathf.SmoothStep(0f, -98f, progress / settleAt)
+            : Mathf.SmoothStep(-98f, -90f, (progress - settleAt) / (1f - settleAt));
+        openingHinge.localRotation = Quaternion.Euler(0f, 0f, angle);
+
+        if (progress < 1f) return;
+        isAnimating = false;
+        UnblockPassage();
     }
 
     private void UnblockPassage()

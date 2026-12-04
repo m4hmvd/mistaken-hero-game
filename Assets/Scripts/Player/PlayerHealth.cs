@@ -9,7 +9,7 @@ namespace EinabMan.Player
     [DisallowMultipleComponent]
     public sealed class PlayerHealth : MonoBehaviour
     {
-        [SerializeField, Min(1)] private int maxHealth = 3;
+        [SerializeField, Min(1)] private int maxHealth = 5;
         [SerializeField] private EinabHud hud;
         [SerializeField] private SpriteRenderer spriteRenderer;
         [SerializeField] private AudioClip hurtSound;
@@ -79,6 +79,15 @@ namespace EinabMan.Player
             }
 
             UpdateHud();
+        }
+
+        public bool TryHeal(int amount)
+        {
+            if (amount <= 0 || IsKnockedOut || CurrentHealth >= maxHealth) return false;
+
+            CurrentHealth += Mathf.Min(amount, maxHealth - CurrentHealth);
+            UpdateHud();
+            return true;
         }
 
         public void SetCheckpoint(Vector2 position)

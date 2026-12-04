@@ -199,5 +199,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d88efe6095a5484c8c3fa64be1a38cb0, type: 3}
   m_Name:
   m_EditorClassIdentifier:
-  maxHealth: 3
+  maxHealth: 5
   hud: {fileID: 0}
