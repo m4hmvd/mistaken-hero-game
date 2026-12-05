@@ -6,10 +6,10 @@ namespace EinabMan.UI
     [DisallowMultipleComponent]
     public sealed class EinabHud : MonoBehaviour
     {
-        public enum Stage { AccidentalHero = 1, FoodFight = 6, FinalMistake = 7 }
+        public enum Stage { AccidentalHero = 1, CityInChaos = 5, FoodFight = 6, FinalMistake = 7 }
 
         [SerializeField] private Stage startingStage = Stage.FoodFight;
-        [SerializeField, Min(1)] private int maxPlayerHealth = 3;
+        [SerializeField, Min(1)] private int maxPlayerHealth = 5;
         [SerializeField] private Image playerHealthFill;
         [SerializeField] private Image playerHealthIcon;
         [SerializeField] private Text playerHealthCount, playerLives;
@@ -19,10 +19,15 @@ namespace EinabMan.UI
         [SerializeField] private Text levelLabel, objectiveText, bossName, bossCount, interactionText;
         [SerializeField] private Image dashIcon, superIcon, bossTrack, bossFill;
         [SerializeField] private Text dashState, superState;
+        [SerializeField] private GameObject airPunchSlot;
+        [SerializeField] private Image airPunchIcon;
+        [SerializeField] private Text airPunchState;
         [SerializeField] private Sprite faresTrack, faresFill, tamerTrack, tamerFill;
 
         private int bossMax;
+        private int? defaultObjectiveMaxSize;
         private int lastCooldown = -1;
+        private int lastAirPunchCooldown = -1;
         private static readonly Color spentTint = new Color(0.55f, 0.49f, 0.57f, 0.36f);
 
         private void Awake()
@@ -40,6 +45,7 @@ namespace EinabMan.UI
             string objective = stage switch
             {
                 Stage.AccidentalHero => "Inspect the formula bench",
+                Stage.CityInChaos => "Talk to Taysir",
                 Stage.FinalMistake => "Reach the storage tower",
                 _ => "Reach the food warehouse"
             };
@@ -62,9 +68,14 @@ namespace EinabMan.UI
             HideInteraction();
         }
 
-        public void SetObjective(string value)
+        public void SetObjective(string value, int? maxFontSize = null)
         {
-            if (objectiveText) objectiveText.text = value;
+            if (objectiveText)
+            {
+                defaultObjectiveMaxSize ??= objectiveText.resizeTextMaxSize;
+                objectiveText.resizeTextMaxSize = maxFontSize ?? defaultObjectiveMaxSize.Value;
+                objectiveText.text = value;
+            }
             if (objectivePanel) objectivePanel.SetActive(!string.IsNullOrWhiteSpace(value));
         }
 
@@ -99,7 +110,7 @@ namespace EinabMan.UI
         // Pass remaining gameplay time so the HUD follows pause and checkpoint resets.
         public void SetSuperPunchCooldown(float remainingSeconds)
         {
-            int seconds = Mathf.CeilToInt(Mathf.Clamp(remainingSeconds, 0f, 3f));
+            int seconds = Mathf.CeilToInt(Mathf.Max(0f, remainingSeconds));
             if (seconds == lastCooldown) return;
             lastCooldown = seconds;
             if (superIcon) superIcon.color = seconds == 0 ? Color.white : spentTint;
@@ -108,6 +119,19 @@ namespace EinabMan.UI
                 superState.text = seconds == 0 ? string.Empty : seconds + "s";
                 superState.gameObject.SetActive(seconds > 0);
             }
+        }
+
+        public void SetAirPunchCooldown(float remainingSeconds)
+        {
+            if (!airPunchSlot) return;
+            if (!airPunchSlot.activeSelf) airPunchSlot.SetActive(true);
+            int seconds = Mathf.CeilToInt(Mathf.Max(0f, remainingSeconds));
+            if (seconds == lastAirPunchCooldown) return;
+            lastAirPunchCooldown = seconds;
+            if (airPunchIcon) airPunchIcon.color = seconds == 0 ? Color.white : spentTint;
+            if (!airPunchState) return;
+            airPunchState.text = seconds > 0 ? seconds + "s" : string.Empty;
+            airPunchState.gameObject.SetActive(seconds > 0);
         }
 
         public void SetBossHealth(int remaining)

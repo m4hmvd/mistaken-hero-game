@@ -8,6 +8,7 @@ public class EnemyHealth : MonoBehaviour
     public int maxHealth = 6;
     public Image healthBarFill;
     public GameObject healthBarCanvas;
+    [SerializeField] private bool requiresSuperPunch;
     int currentHealth;
     public Gate gateToOpen;
     [HideInInspector] public bool isDead = false;
@@ -16,10 +17,14 @@ public class EnemyHealth : MonoBehaviour
     Animator anim;
     EnemyHealthBar healthBar;
     GuardLogic guard;
+    SpriteRenderer[] spriteRenderers;
+    Color[] spriteColors;
+    Coroutine hitFlash;
     private float recoverFromHitAt;
 
     public int CurrentHealth => currentHealth;
     public bool IsRecoveringFromHit => Time.time < recoverFromHitAt;
+    public bool IsInvulnerable { get; set; }
     public event Action<EnemyHealth> Damaged;
     public event Action<EnemyHealth> Died;
 
@@ -28,30 +33,49 @@ public class EnemyHealth : MonoBehaviour
         currentHealth = maxHealth;
         anim = GetComponent<Animator>();
         guard = GetComponent<GuardLogic>();
+        spriteRenderers = GetComponentsInChildren<SpriteRenderer>();
+        spriteColors = new Color[spriteRenderers.Length];
+        for (int i = 0; i < spriteRenderers.Length; i++)
+            spriteColors[i] = spriteRenderers[i].color;
         if (healthBarCanvas) healthBar = healthBarCanvas.GetComponent<EnemyHealthBar>();
         UpdateHealthBar(false);
     }
 
-    public void TakeDamage(int damage, float? stunDuration = null)
+    public void TakeDamage(int damage, float? stunDuration = null, bool isSuperPunch = false)
     {
-        if (damage <= 0 || isDead || IsRecoveringFromHit) return;
+        if (requiresSuperPunch && !isSuperPunch) return;
+        if (damage <= 0 || isDead || IsInvulnerable || IsRecoveringFromHit) return;
 
         currentHealth -= damage;
         recoverFromHitAt = Time.time + (stunDuration ?? hurtRecoveryDuration);
         if (guard) guard.CancelPendingStrike();
-        Debug.Log(name + " HP: " + currentHealth);
         UpdateHealthBar(true);
 
         if (currentHealth <= 0)
         {
             Die();
         }
-        else if (anim)
+        else
         {
-            anim.SetTrigger("Hurt");
+            if (anim) anim.SetTrigger("Hurt");
+            if (hitFlash != null) StopCoroutine(hitFlash);
+            hitFlash = StartCoroutine(FlashHit());
         }
 
         Damaged?.Invoke(this);
+    }
+
+    private System.Collections.IEnumerator FlashHit()
+    {
+        for (int i = 0; i < spriteRenderers.Length; i++)
+            if (spriteRenderers[i]) spriteRenderers[i].color = Color.white;
+
+        yield return new WaitForSeconds(0.07f);
+
+        for (int i = 0; i < spriteRenderers.Length; i++)
+            if (spriteRenderers[i]) spriteRenderers[i].color = spriteColors[i];
+
+        hitFlash = null;
     }
 
     void UpdateHealthBar(bool showHit)

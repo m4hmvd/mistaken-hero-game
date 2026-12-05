@@ -11,6 +11,7 @@ public class DialogueLine
     public string speaker;
     public Sprite portrait;
     public Transform speakerTransform;
+    public Animator speakerAnimator;
     public float bubbleHeight = 0f;
     [TextArea(2, 4)] public string text;
 }
@@ -49,6 +50,11 @@ public class DialogueManager : MonoBehaviour
     public float bubbleMinHeight = 150f;
     public float bubbleMaxHeight = 210f;
 
+    [Header("Barks")]
+    public float barkWidth = 430f;
+    public float barkHeight = 92f;
+    public float barkDuration = 2.3f;
+
     public string playerMovementScript = "PlayerController";
     public string playerIdleState = "Idle";       // name of Einab Man's idle box
     public string playerRunParameter = "Speed";   // name of his running parameter
@@ -63,7 +69,15 @@ public class DialogueManager : MonoBehaviour
     Canvas canvas;
     RectTransform canvasRect;
     Transform activeSpeaker;
+    Animator talkingAnimator;
+    int dialogueStartFrame;
     float activeBubbleOffset;
+    GameObject barkObject;
+    RectTransform barkRect;
+    TMP_Text barkText;
+    CanvasGroup barkGroup;
+    Transform barkTarget;
+    Coroutine barkRoutine;
     int currentLine = 0;
     bool isPlaying = false;
     bool isTyping = false;
@@ -73,7 +87,7 @@ public class DialogueManager : MonoBehaviour
 
     IEnumerator Start()
     {
-        if (!hud) hud = FindObjectOfType<EinabHud>();
+        if (!hud && (dialogueRect || !advanceText)) hud = FindObjectOfType<EinabHud>();
 
         GameObject player = GameObject.FindGameObjectWithTag("Player");
         if (!player)
@@ -91,17 +105,14 @@ public class DialogueManager : MonoBehaviour
             Debug.LogWarning("Couldn't find a script called '" + playerMovementScript + "' on the Player!");
         }
 
-        if (!dialogueRect && dialogueBox)
-            dialogueRect = dialogueBox.GetComponent<RectTransform>();
-
+        // A Dialogue Rect assigned in the Inspector opts into speaker tracking.
         if (dialogueRect)
         {
             canvas = dialogueRect.GetComponentInParent<Canvas>();
             if (canvas) canvasRect = canvas.transform as RectTransform;
+            if (!worldCamera) worldCamera = Camera.main;
+            if (!speakerAnchor) speakerAnchor = player.transform;
         }
-
-        if (!worldCamera) worldCamera = Camera.main;
-        if (!speakerAnchor && player) speakerAnchor = player.transform;
 
         if (dialogueBox) dialogueBox.SetActive(false);
 
@@ -122,6 +133,7 @@ public class DialogueManager : MonoBehaviour
         }
 
         isPlaying = true;
+        dialogueStartFrame = Time.frameCount;
         currentLine = 0;
         if (dialogueBox) dialogueBox.SetActive(true);
         if (hud) hud.ShowInteraction("Continue dialogue");
@@ -151,7 +163,7 @@ public class DialogueManager : MonoBehaviour
 
     void Update()
     {
-        if (!isPlaying || Time.timeScale == 0f) return;
+        if (!isPlaying || Time.timeScale == 0f || dialogueStartFrame == Time.frameCount) return;
 
         if (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.Return) || Input.GetMouseButtonDown(0))
         {
@@ -176,8 +188,118 @@ public class DialogueManager : MonoBehaviour
 
     void LateUpdate()
     {
+        if (barkObject && barkObject.activeSelf) UpdateBarkPosition();
+
         if (!isPlaying || !dialogueBox || !dialogueBox.activeSelf) return;
         UpdateBubblePosition();
+    }
+
+    public void ShowBark(Transform speaker, string text, Color color, float duration = -1f)
+    {
+        if (!speaker || string.IsNullOrWhiteSpace(text)) return;
+        if (isPlaying) return;
+
+        EnsureBarkBubble();
+        if (!barkObject || !barkText) return;
+
+        barkTarget = speaker;
+        barkText.text = text;
+        barkText.color = color;
+        barkGroup.alpha = 1f;
+        barkObject.SetActive(true);
+        barkObject.transform.SetAsLastSibling();
+        UpdateBarkPosition();
+
+        if (barkRoutine != null) StopCoroutine(barkRoutine);
+        barkRoutine = StartCoroutine(HideBark(duration > 0f ? duration : barkDuration));
+    }
+
+    void EnsureBarkBubble()
+    {
+        if (barkObject) return;
+
+        Transform parent = dialogueBox ? dialogueBox.transform.parent : transform;
+        barkObject = new GameObject("Bark Bubble", typeof(RectTransform), typeof(Image), typeof(CanvasGroup));
+        barkObject.transform.SetParent(parent, false);
+        barkObject.SetActive(false);
+
+        barkRect = barkObject.GetComponent<RectTransform>();
+        barkRect.anchorMin = new Vector2(0.5f, 0.5f);
+        barkRect.anchorMax = new Vector2(0.5f, 0.5f);
+        barkRect.pivot = new Vector2(0.5f, 0f);
+        barkRect.sizeDelta = new Vector2(barkWidth, barkHeight);
+
+        Image image = barkObject.GetComponent<Image>();
+        Image source = dialogueBox ? dialogueBox.GetComponent<Image>() : null;
+        if (source) image.sprite = source.sprite;
+        image.type = Image.Type.Sliced;
+        image.color = Color.white;
+        image.raycastTarget = false;
+
+        barkGroup = barkObject.GetComponent<CanvasGroup>();
+        barkGroup.alpha = 1f;
+        barkGroup.blocksRaycasts = false;
+        barkGroup.interactable = false;
+
+        GameObject textObject = new GameObject("Bark Text", typeof(RectTransform), typeof(TextMeshProUGUI));
+        textObject.transform.SetParent(barkObject.transform, false);
+        RectTransform textRect = textObject.GetComponent<RectTransform>();
+        textRect.anchorMin = Vector2.zero;
+        textRect.anchorMax = Vector2.one;
+        textRect.offsetMin = new Vector2(18f, 10f);
+        textRect.offsetMax = new Vector2(-18f, -10f);
+
+        barkText = textObject.GetComponent<TMP_Text>();
+        barkText.font = lineText ? lineText.font : TMP_Settings.defaultFontAsset;
+        barkText.fontSize = 24f;
+        barkText.color = Color.white;
+        barkText.alignment = TextAlignmentOptions.Center;
+        barkText.enableWordWrapping = true;
+        barkText.overflowMode = TextOverflowModes.Overflow;
+        barkText.raycastTarget = false;
+    }
+
+    IEnumerator HideBark(float duration)
+    {
+        yield return new WaitForSeconds(duration);
+
+        float elapsed = 0f;
+        while (elapsed < 0.22f)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            if (barkGroup) barkGroup.alpha = 1f - Mathf.Clamp01(elapsed / 0.22f);
+            yield return null;
+        }
+
+        if (barkObject) barkObject.SetActive(false);
+        barkRoutine = null;
+    }
+
+    void UpdateBarkPosition()
+    {
+        if (!barkRect || !barkTarget) return;
+
+        if (!worldCamera) worldCamera = Camera.main;
+        if (!canvas) canvas = barkRect.GetComponentInParent<Canvas>();
+        if (!canvasRect && canvas) canvasRect = canvas.transform as RectTransform;
+        if (!worldCamera || !canvasRect) return;
+
+        SpriteRenderer renderer = barkTarget.GetComponentInChildren<SpriteRenderer>();
+        float top = renderer && renderer.enabled ? renderer.bounds.max.y : barkTarget.position.y + 2f;
+        Vector3 world = new Vector3(barkTarget.position.x, top + 0.22f, 0f);
+        Vector3 screen = worldCamera.WorldToScreenPoint(world);
+        if (screen.z < 0f) return;
+
+        Vector2 local;
+        if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, screen, null, out local))
+            return;
+
+        Rect bounds = canvasRect.rect;
+        Rect bark = barkRect.rect;
+        float halfWidth = bark.width * 0.5f;
+        float clampedX = Mathf.Clamp(local.x, bounds.xMin + halfWidth + bubbleScreenMargin, bounds.xMax - halfWidth - bubbleScreenMargin);
+        float clampedY = Mathf.Clamp(local.y + 6f, bounds.yMin + bubbleScreenMargin, bounds.yMax - bark.height - bubbleScreenMargin);
+        barkRect.anchoredPosition = new Vector2(clampedX, clampedY);
     }
 
     void ShowLine()
@@ -193,8 +315,11 @@ public class DialogueManager : MonoBehaviour
             portraitImage.enabled = portrait != null;
         }
 
-        activeSpeaker = ResolveSpeaker(line);
-        activeBubbleOffset = line.bubbleHeight;
+        if (dialogueRect)
+        {
+            activeSpeaker = ResolveSpeaker(line);
+            activeBubbleOffset = line.bubbleHeight;
+        }
 
         if (typingRoutine != null) StopCoroutine(typingRoutine);
         typingRoutine = StartCoroutine(TypeLine(line.text));
@@ -297,13 +422,16 @@ public class DialogueManager : MonoBehaviour
         }
 
         isTyping = true;
-        SetSalmaTalking(lines[currentLine].speaker == "Salma");
+        DialogueLine line = lines[currentLine];
+        Animator animator = line.speakerAnimator;
+        if (!animator && line.speaker == "Salma") animator = salmaAnimator;
+        SetTalkingAnimator(animator);
         if (advanceText) advanceText.text = "Skip typing";
 
         lineText.maxVisibleCharacters = 0;
         lineText.text = text;
         lineText.ForceMeshUpdate();
-        FitBubble(lineText.preferredHeight);
+        if (dialogueRect) FitBubble(lineText.preferredHeight);
 
         var delay = new WaitForSeconds(typingSpeed);
         int characterCount = lineText.textInfo.characterCount;
@@ -342,14 +470,16 @@ public class DialogueManager : MonoBehaviour
     {
         if (lineText) lineText.maxVisibleCharacters = int.MaxValue;
         isTyping = false;
-        SetSalmaTalking(false);
+        SetTalkingAnimator(null);
         if (advanceText)
             advanceText.text = currentLine == lines.Length - 1 ? "Close" : "Continue";
     }
 
-    void SetSalmaTalking(bool talking)
+    void SetTalkingAnimator(Animator animator)
     {
-        if (salmaAnimator != null) salmaAnimator.SetBool("isTalking", talking);
+        if (talkingAnimator) talkingAnimator.SetBool("isTalking", false);
+        talkingAnimator = animator;
+        if (talkingAnimator) talkingAnimator.SetBool("isTalking", true);
     }
 
     void EndDialogue()
@@ -358,7 +488,7 @@ public class DialogueManager : MonoBehaviour
         isPlaying = false;
         activeSpeaker = null;
         if (dialogueBox) dialogueBox.SetActive(false);
-        SetSalmaTalking(false);
+        SetTalkingAnimator(null);
         if (hud) hud.HideInteraction();
 
         if (playerMovement != null) playerMovement.enabled = true;

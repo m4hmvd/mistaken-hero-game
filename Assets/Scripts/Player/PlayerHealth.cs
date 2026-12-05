@@ -1,4 +1,5 @@
 using System.Collections;
+using EinabMan.Core;
 using EinabMan.UI;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -8,9 +9,11 @@ namespace EinabMan.Player
     [DisallowMultipleComponent]
     public sealed class PlayerHealth : MonoBehaviour
     {
-        [SerializeField, Min(1)] private int maxHealth = 3;
+        [SerializeField, Min(1)] private int maxHealth = 5;
         [SerializeField] private EinabHud hud;
         [SerializeField] private SpriteRenderer spriteRenderer;
+        [SerializeField] private AudioClip hurtSound;
+        [SerializeField] private AudioClip knockoutSound;
 
         private const int StartingLives = 3;
         private const float KnockoutDuration = 0.7f;
@@ -60,6 +63,8 @@ namespace EinabMan.Player
             if (damage <= 0 || IsKnockedOut || IsRecoveringFromHit || Time.time < canTakeDamageAt) return;
 
             CurrentHealth = Mathf.Max(0, CurrentHealth - damage);
+            AudioClip damageSound = IsKnockedOut && knockoutSound ? knockoutSound : hurtSound;
+            if (damageSound && AudioManager.Instance) AudioManager.Instance.PlaySFX(damageSound);
             recoverFromHitAt = Time.time + HurtRecoveryDuration;
             if (abilities) abilities.CancelPendingActions();
             if (IsKnockedOut)
@@ -74,6 +79,24 @@ namespace EinabMan.Player
             }
 
             UpdateHud();
+        }
+
+        public bool TryHeal(int amount)
+        {
+            if (amount <= 0 || IsKnockedOut || CurrentHealth >= maxHealth) return false;
+
+            CurrentHealth += Mathf.Min(amount, maxHealth - CurrentHealth);
+            UpdateHud();
+            return true;
+        }
+
+        public bool TryRestoreLife()
+        {
+            if (IsKnockedOut || livesRemaining >= StartingLives) return false;
+
+            livesRemaining++;
+            UpdateHud();
+            return true;
         }
 
         public void SetCheckpoint(Vector2 position)

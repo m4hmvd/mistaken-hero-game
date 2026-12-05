@@ -12,6 +12,10 @@ namespace EinabMan.Items
         public int sparkCount = 14;
         public Color sparkColor = new Color(1f, 0.82f, 0.24f, 1f);
 
+        [SerializeField] private Animator beaconAnimator;
+
+        private static readonly int LightUp = Animator.StringToHash("LightUp");
+
         private SpriteRenderer source;
         private SpriteRenderer glow;
         private bool playing;
@@ -20,7 +24,7 @@ namespace EinabMan.Items
         private void Awake()
         {
             source = GetComponent<SpriteRenderer>();
-            if (!source || !source.sprite) return;
+            if (!source || !source.sprite || beaconAnimator) return;
 
             GameObject glowObject = new GameObject("Checkpoint Glow");
             glowObject.transform.SetParent(transform, false);
@@ -49,6 +53,7 @@ namespace EinabMan.Items
             if (sound && AudioManager.Instance)
                 AudioManager.Instance.PlaySFX(sound);
 
+            if (beaconAnimator) beaconAnimator.SetTrigger(LightUp);
             if (glow) glow.gameObject.SetActive(true);
 
             for (int i = 0; i < sparkCount; i++)
