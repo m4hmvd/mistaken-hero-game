@@ -40,7 +40,7 @@
 ### Environment & Level Design
 - Level 1 scene
   - Details: Assembled the lab and street from the Level 1 backgrounds and props. Added ground colliders, training deck, suit case, lab shutter, checkpoint, crates, awning, balcony, pit, thugs, shopkeeper and exit arch.
-  - Files: `Assets/Scenes/Level01.unity`, `Assets/Editor/Level01Builder.cs`
+  - Files: `Assets/Scenes/Level01.unity`, `Assets/Scripts/Editor/Level01Builder.cs`
   - Commits: Pending commit
 - Level 1 ground tilemap
   - Details: Painted the lab and street floor with the Level 1 Curb and Paving tiles. Added TilemapCollider2D, CompositeCollider2D and a static Rigidbody2D on the Ground layer.
@@ -62,7 +62,7 @@
   - Commits: Pending commit
 - Level complete and pause overlays
   - Details: Added a themed plum and gold completion card with grape and thug stats, a Play Again button, and a simple Esc pause overlay. The completion card now uses the pixel VT323 font, a scaled gold title, dark button label and pixel frame art.
-  - Files: `Assets/Scenes/Level01.unity`, `Assets/Editor/Level01FinalPolish.cs`
+  - Files: `Assets/Scenes/Level01.unity`, `Assets/Scripts/Editor/Level01FinalPolish.cs`
   - Commits: Pending commit
 - Character grounding and shopkeeper facing
   - Details: Aligned the player, thugs and lab NPCs to the same floor line, moved the shopkeeper clear of the cart, and made him flip toward the player. Fixed Play Again to reload the level reliably.

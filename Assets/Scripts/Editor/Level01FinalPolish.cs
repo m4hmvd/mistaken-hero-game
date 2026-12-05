@@ -47,7 +47,7 @@ public static class Level01FinalPolish
             FixCompletion(scene, pixelFont);
             FixPause(scene, pixelFont);
             FixCheckpoints(scene);
-            AddGrapes(scene);
+            AddJujubeBunches(scene);
             FixShopkeeper(scene);
             FixTransition(scene);
             AddExitCorridor(scene);
@@ -602,22 +602,22 @@ public static class Level01FinalPolish
         }
     }
 
-    private static void AddGrapes(Scene scene)
+    private static void AddJujubeBunches(Scene scene)
     {
-        GameObject grape = GameObject.Find("Optional Grape");
-        if (!grape || grape.scene != scene) return;
+        GameObject jujube = GameObject.Find("Optional Jujube Bunch");
+        if (!jujube || jujube.scene != scene) return;
 
-        if (!GameObject.Find("Optional Grape Awning"))
+        if (!GameObject.Find("Optional Jujube Bunch Awning"))
         {
-            GameObject awning = Object.Instantiate(grape, grape.transform.parent);
-            awning.name = "Optional Grape Awning";
+            GameObject awning = Object.Instantiate(jujube, jujube.transform.parent);
+            awning.name = "Optional Jujube Bunch Awning";
             awning.transform.position = new Vector3(28.2f, 1f, 0f);
         }
 
-        if (!GameObject.Find("Optional Grape Balcony"))
+        if (!GameObject.Find("Optional Jujube Bunch Balcony"))
         {
-            GameObject balcony = Object.Instantiate(grape, grape.transform.parent);
-            balcony.name = "Optional Grape Balcony";
+            GameObject balcony = Object.Instantiate(jujube, jujube.transform.parent);
+            balcony.name = "Optional Jujube Bunch Balcony";
             balcony.transform.position = new Vector3(31.2f, 1.95f, 0f);
         }
     }

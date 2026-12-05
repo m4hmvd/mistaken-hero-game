@@ -18,7 +18,7 @@ Runtime sheets: `Assets/Characters/Asfour/Sprites/Asfour_{Idle,Run,Jump,Attack,H
 
 Prepared clips: `Assets/Characters/Asfour/Animations/{idle,run,jump,attack,hurt}.anim`. The existing controller now contains all five states with Idle as default. Gameplay transitions are not configured in this asset set.
 
-The editor utility at `Assets/Characters/Asfour/Editor/AsfourAnimationSetImporter.cs` can import and sample all 31 poses from **Tools > Einab Man > Import Asfour Animation Set**. It compiled successfully against the installed Unity 2021.3 assemblies. Unity import and playback could not run: the installed editor exited because it has no active license. Texture metadata and clip files are prepared, pending Unity import.
+The editor utility at `Assets/Scripts/Editor/Asfour/AsfourAnimationSetImporter.cs` can import and sample all 31 poses from **Tools > Einab Man > Import Asfour Animation Set**. It compiled successfully against the installed Unity 2021.3 assemblies. Unity import and playback could not run: the installed editor exited because it has no active license. Texture metadata and clip files are prepared, pending Unity import.
 
 ## Review and limitations
 
