@@ -96,3 +96,21 @@
   - Details: Added an editor builder that creates the stall guards, vendors, boss arena, gate, runner, checkpoint, vertical route and rank-card layout, so the scene can be rebuilt without manual placement.
   - Files: `Assets/Scripts/Editor/Level1MarketBuilder.cs`
   - Commits: Pending commit
+
+### Level 1 Mockup Rebuild (Lab + Market)
+- Two-scene level flow
+  - Details: Rebuilt Level 1 from the HTML mockup as a Dr. Bayram laboratory tutorial and a separate market street. The lab teaches the cable jump, dummy punch, suit-up at the display pod and exit door. The market covers Om Sabah's rescue, the Blue Thug, crate carrying, awning parkour, the crouch/basket passage, the locking pin and lever puzzle, a 4 HP Crate Crusher mini-boss, the recovered cart, the Scorpion parcel and the final gate to Level 2.
+  - Files: `Assets/Scenes/Level01.unity`, `Assets/Scenes/Level01_Market.unity`, `Assets/Scripts/Core/Level1LabManager.cs`, `Assets/Scripts/Core/Level1MarketManager.cs`, `Assets/Scripts/Editor/Level1MockupBuilder.cs`
+  - Commits: Pending commit
+- Provided backgrounds and generated ground
+  - Details: Integrated the supplied lab and market background strips with 2.5x uniform backdrop placement, generated a matching dark-metal lab floor tileset, added a second paving row and depth pits, and replaced the old code-drawn backgrounds.
+  - Files: `Assets/Environment/Backgrounds/Level 01/Lab Background Provided.png`, `Market Background Provided.png`, `Lab Ceiling Fill.png`, `Market Sky Fill.png`, `Assets/Environment/Tilesets/Level 1 Provided`, `Assets/Environment/Props/Level 01/Lab Pit.png`, `Market Pit.png`
+  - Commits: Pending commit
+- Character scale and grounding pass
+  - Details: Normalized the humanoids to a 1.59-1.77 unit visible height band, scaled the Crate Crusher to a 2.23 unit mini-boss, aligned every character and prop by its visible alpha bottom instead of its transparent frame bottom, and added a `Tools/Einab/Audit Level 1 Grounding` editor check. Ground audit: zero unintended floating objects in the lab; only the intentionally stacked arena crate and the two climbing awnings sit above the floor in the market.
+  - Files: `Assets/Scripts/Editor/Level1MockupBuilder.cs`, `Assets/Characters/Asfour/Civilian`, `Assets/Characters/EinabMan/Animation/Crouch/Einab Crouch Sheet.png`, `Assets/Characters/Level 01`
+  - Commits: Pending commit
+- Crate, dummy and combat fixes
+  - Details: Fixed the carried crate position, placed it on the marked step without overlapping the player, and corrected its ground height. The training dummy now breaks into debris and disappears instead of flying away. The first Blue Thug fight uses a readable 2 HP exchange with a longer hit recovery and a shorter player stun.
+  - Files: `Assets/Scripts/Items/CarryCrate.cs`, `Assets/Scripts/Items/TrainingDummy.cs`, `Assets/Scripts/Player/PlayerHealth.cs`, `Assets/Scripts/Editor/Level1MockupBuilder.cs`
+  - Commits: Pending commit

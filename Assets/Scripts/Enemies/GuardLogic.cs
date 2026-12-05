@@ -12,6 +12,7 @@ public class GuardLogic : MonoBehaviour
     public Transform rightLimit;
     public bool spriteFacesRight = true;
     public GameObject healthBarCanvas;
+    public SpriteRenderer warning;
     Transform player;
     Collider2D playerBody;
     CapsuleCollider2D guardCapsule;
@@ -67,8 +68,10 @@ public class GuardLogic : MonoBehaviour
         if (Time.time < strikeEndTime)
         {
             StopMoving();
+            UpdateWarning();
             return;
         }
+        UpdateWarning();
 
 
         float gap = player.position.x - transform.position.x;
@@ -124,14 +127,31 @@ public class GuardLogic : MonoBehaviour
         strikeDirection = direction;
         strikePending = true;
         if (anim) anim.SetTrigger("Strike");
+        if (warning) warning.enabled = true;
         nextAttackTime = Time.time + attackCooldown;
         strikeEndTime = Time.time + strikeDuration;
+    }
+
+    private void UpdateWarning()
+    {
+        if (!warning) return;
+        if (Time.time >= strikeEndTime)
+        {
+            warning.enabled = false;
+            return;
+        }
+
+        float pulse = 0.65f + Mathf.PingPong(Time.time * 4f, 0.35f);
+        Color color = warning.color;
+        color.a = pulse;
+        warning.color = color;
     }
 
     public void CancelPendingStrike()
     {
         strikePending = false;
         strikeEndTime = 0f;
+        if (warning) warning.enabled = false;
         if (anim) anim.ResetTrigger("Strike");
         StopMoving();
     }

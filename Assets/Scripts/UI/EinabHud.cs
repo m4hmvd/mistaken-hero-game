@@ -84,6 +84,34 @@ namespace EinabMan.UI
             if (objectivePanel) objectivePanel.SetActive(!string.IsNullOrWhiteSpace(value));
         }
 
+        public void SetHealthBarSprites(Sprite trackSprite, Sprite fillSprite)
+        {
+            foreach (Image image in GetComponentsInChildren<Image>(true))
+            {
+                if (image.name == "Health track" && trackSprite) image.sprite = trackSprite;
+                if (image.name == "Health fill" && fillSprite)
+                {
+                    image.sprite = fillSprite;
+                    image.type = Image.Type.Filled;
+                    image.fillMethod = Image.FillMethod.Horizontal;
+                }
+            }
+        }
+
+        public void SetMaxHealth(int maximum)
+        {
+            maxPlayerHealth = Mathf.Max(1, maximum);
+            if (hearts != null)
+            {
+                for (int i = 0; i < hearts.Length; i++)
+                {
+                    if (!hearts[i]) continue;
+                    hearts[i].gameObject.SetActive(i < maxPlayerHealth);
+                }
+            }
+            SetPlayerHealth(maxPlayerHealth, maxPlayerHealth);
+        }
+
         public void SetPlayerHealth(int remaining)
         {
             SetPlayerHealth(remaining, maxPlayerHealth);

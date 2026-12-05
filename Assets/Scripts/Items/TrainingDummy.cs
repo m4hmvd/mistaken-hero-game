@@ -1,4 +1,5 @@
 using System.Collections;
+using EinabMan.Core;
 using UnityEngine;
 
 namespace EinabMan.Items
@@ -9,6 +10,7 @@ namespace EinabMan.Items
         public EnemyHealth health;
         public SpriteRenderer spriteRenderer;
         public Collider2D body;
+        public Sprite brokenSprite;
 
         private bool broken;
 
@@ -35,27 +37,44 @@ namespace EinabMan.Items
             broken = true;
 
             if (body) body.enabled = false;
-            StartCoroutine(FlyAway());
+            StartCoroutine(BreakApart());
         }
 
-        private IEnumerator FlyAway()
+        private IEnumerator BreakApart()
         {
-            Vector3 start = transform.position;
-            Vector3 end = start + new Vector3(2.5f, 1.8f, 0f);
+            if (spriteRenderer)
+            {
+                if (brokenSprite) spriteRenderer.sprite = brokenSprite;
+                spriteRenderer.color = Color.white;
+            }
 
-            float duration = 0.9f;
+            CameraFollow camera = FindObjectOfType<CameraFollow>();
+            if (camera) camera.Shake(0.18f, 0.22f);
+
+            Vector3 origin = transform.position + Vector3.up * 0.55f;
+            CombatJuice.Debris(origin, new Color(0.82f, 0.70f, 0.48f));
+            CombatJuice.Debris(origin + Vector3.right * 0.25f, new Color(0.55f, 0.38f, 0.20f));
+            CombatJuice.Hit(origin, false, new Color(0.95f, 0.85f, 0.62f), 0.85f);
+
+            yield return new WaitForSeconds(0.22f);
+
             float elapsed = 0f;
-
+            const float duration = 0.25f;
+            Color startColor = spriteRenderer ? spriteRenderer.color : Color.white;
             while (elapsed < duration)
             {
                 elapsed += Time.deltaTime;
-                float t = Mathf.Clamp01(elapsed / duration);
-                transform.position = Vector3.Lerp(start, end, t);
-                transform.Rotate(0f, 0f, 420f * Time.deltaTime);
+                if (spriteRenderer)
+                {
+                    Color color = startColor;
+                    color.a = 1f - Mathf.Clamp01(elapsed / duration);
+                    spriteRenderer.color = color;
+                }
                 yield return null;
             }
 
             if (spriteRenderer) spriteRenderer.enabled = false;
+            gameObject.SetActive(false);
         }
     }
 }
