@@ -3,7 +3,11 @@ guid: fb26417416fabad4780deefbdb93c1bd
 MonoImporter:
   externalObjects: {}
   serializedVersion: 2
-  defaultReferences: []
+  defaultReferences:
+  - punchSound: {fileID: 8300000, guid: db24b5a6adfe52a9ab60245ed04d4822, type: 3}
+  - superPunchSound: {fileID: 8300000, guid: 01ee76fb92525ef0b8982b2b03426081, type: 3}
+  - hitSound: {fileID: 8300000, guid: b86b573de7475a729d5651f3c4528dab, type: 3}
+  - airPunchSprite: {fileID: 21300000, guid: 92ff4adc10c7d074fb940ebe864b7b90, type: 3}
   executionOrder: 0
   icon: {instanceID: 0}
   userData: 
