@@ -50,6 +50,11 @@ public class DialogueManager : MonoBehaviour
     public float bubbleMinHeight = 150f;
     public float bubbleMaxHeight = 210f;
 
+    [Header("Barks")]
+    public float barkWidth = 430f;
+    public float barkHeight = 92f;
+    public float barkDuration = 2.3f;
+
     public string playerMovementScript = "PlayerController";
     public string playerIdleState = "Idle";       // name of Einab Man's idle box
     public string playerRunParameter = "Speed";   // name of his running parameter
@@ -67,6 +72,12 @@ public class DialogueManager : MonoBehaviour
     Animator talkingAnimator;
     int dialogueStartFrame;
     float activeBubbleOffset;
+    GameObject barkObject;
+    RectTransform barkRect;
+    TMP_Text barkText;
+    CanvasGroup barkGroup;
+    Transform barkTarget;
+    Coroutine barkRoutine;
     int currentLine = 0;
     bool isPlaying = false;
     bool isTyping = false;
@@ -177,8 +188,118 @@ public class DialogueManager : MonoBehaviour
 
     void LateUpdate()
     {
+        if (barkObject && barkObject.activeSelf) UpdateBarkPosition();
+
         if (!isPlaying || !dialogueBox || !dialogueBox.activeSelf) return;
         UpdateBubblePosition();
+    }
+
+    public void ShowBark(Transform speaker, string text, Color color, float duration = -1f)
+    {
+        if (!speaker || string.IsNullOrWhiteSpace(text)) return;
+        if (isPlaying) return;
+
+        EnsureBarkBubble();
+        if (!barkObject || !barkText) return;
+
+        barkTarget = speaker;
+        barkText.text = text;
+        barkText.color = color;
+        barkGroup.alpha = 1f;
+        barkObject.SetActive(true);
+        barkObject.transform.SetAsLastSibling();
+        UpdateBarkPosition();
+
+        if (barkRoutine != null) StopCoroutine(barkRoutine);
+        barkRoutine = StartCoroutine(HideBark(duration > 0f ? duration : barkDuration));
+    }
+
+    void EnsureBarkBubble()
+    {
+        if (barkObject) return;
+
+        Transform parent = dialogueBox ? dialogueBox.transform.parent : transform;
+        barkObject = new GameObject("Bark Bubble", typeof(RectTransform), typeof(Image), typeof(CanvasGroup));
+        barkObject.transform.SetParent(parent, false);
+        barkObject.SetActive(false);
+
+        barkRect = barkObject.GetComponent<RectTransform>();
+        barkRect.anchorMin = new Vector2(0.5f, 0.5f);
+        barkRect.anchorMax = new Vector2(0.5f, 0.5f);
+        barkRect.pivot = new Vector2(0.5f, 0f);
+        barkRect.sizeDelta = new Vector2(barkWidth, barkHeight);
+
+        Image image = barkObject.GetComponent<Image>();
+        Image source = dialogueBox ? dialogueBox.GetComponent<Image>() : null;
+        if (source) image.sprite = source.sprite;
+        image.type = Image.Type.Sliced;
+        image.color = Color.white;
+        image.raycastTarget = false;
+
+        barkGroup = barkObject.GetComponent<CanvasGroup>();
+        barkGroup.alpha = 1f;
+        barkGroup.blocksRaycasts = false;
+        barkGroup.interactable = false;
+
+        GameObject textObject = new GameObject("Bark Text", typeof(RectTransform), typeof(TextMeshProUGUI));
+        textObject.transform.SetParent(barkObject.transform, false);
+        RectTransform textRect = textObject.GetComponent<RectTransform>();
+        textRect.anchorMin = Vector2.zero;
+        textRect.anchorMax = Vector2.one;
+        textRect.offsetMin = new Vector2(18f, 10f);
+        textRect.offsetMax = new Vector2(-18f, -10f);
+
+        barkText = textObject.GetComponent<TMP_Text>();
+        barkText.font = lineText ? lineText.font : TMP_Settings.defaultFontAsset;
+        barkText.fontSize = 24f;
+        barkText.color = Color.white;
+        barkText.alignment = TextAlignmentOptions.Center;
+        barkText.enableWordWrapping = true;
+        barkText.overflowMode = TextOverflowModes.Overflow;
+        barkText.raycastTarget = false;
+    }
+
+    IEnumerator HideBark(float duration)
+    {
+        yield return new WaitForSeconds(duration);
+
+        float elapsed = 0f;
+        while (elapsed < 0.22f)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            if (barkGroup) barkGroup.alpha = 1f - Mathf.Clamp01(elapsed / 0.22f);
+            yield return null;
+        }
+
+        if (barkObject) barkObject.SetActive(false);
+        barkRoutine = null;
+    }
+
+    void UpdateBarkPosition()
+    {
+        if (!barkRect || !barkTarget) return;
+
+        if (!worldCamera) worldCamera = Camera.main;
+        if (!canvas) canvas = barkRect.GetComponentInParent<Canvas>();
+        if (!canvasRect && canvas) canvasRect = canvas.transform as RectTransform;
+        if (!worldCamera || !canvasRect) return;
+
+        SpriteRenderer renderer = barkTarget.GetComponentInChildren<SpriteRenderer>();
+        float top = renderer && renderer.enabled ? renderer.bounds.max.y : barkTarget.position.y + 2f;
+        Vector3 world = new Vector3(barkTarget.position.x, top + 0.22f, 0f);
+        Vector3 screen = worldCamera.WorldToScreenPoint(world);
+        if (screen.z < 0f) return;
+
+        Vector2 local;
+        if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, screen, null, out local))
+            return;
+
+        Rect bounds = canvasRect.rect;
+        Rect bark = barkRect.rect;
+        float halfWidth = bark.width * 0.5f;
+        float clampedX = Mathf.Clamp(local.x, bounds.xMin + halfWidth + bubbleScreenMargin, bounds.xMax - halfWidth - bubbleScreenMargin);
+        float clampedY = Mathf.Clamp(local.y + 6f, bounds.yMin + bubbleScreenMargin, bounds.yMax - bark.height - bubbleScreenMargin);
+        barkRect.anchoredPosition = new Vector2(clampedX, clampedY);
     }
 
     void ShowLine()
