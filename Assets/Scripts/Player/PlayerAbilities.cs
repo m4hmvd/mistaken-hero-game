@@ -103,7 +103,7 @@ public class PlayerAbilities : MonoBehaviour
             nextSuperTime = Time.time + superPunchCooldown;
             anim.SetTrigger("SuperPunch");
             PlaySound(superPunchSound);
-            StartCoroutine(DoHit(superPunchDamage, SuperPunchStunDuration));
+            StartCoroutine(DoHit(superPunchDamage, isSuperPunch: true));
         }
 
         // Shift = Air Dash
@@ -133,11 +133,12 @@ public class PlayerAbilities : MonoBehaviour
         return (Vector2)transform.position + new Vector2(attackOffset.x * FacingDirection(), attackOffset.y);
     }
 
-    IEnumerator DoHit(int damage, float? stunDuration = null)
+    IEnumerator DoHit(int damage, bool isSuperPunch = false)
     {
         yield return new WaitForSeconds(hitDelay);
 
         Collider2D[] hits = Physics2D.OverlapCircleAll(AttackPoint(), attackRadius);
+        float? stunDuration = isSuperPunch ? SuperPunchStunDuration : (float?)null;
 
         bool landed = false;
         foreach (Collider2D hit in hits)
@@ -146,7 +147,7 @@ public class PlayerAbilities : MonoBehaviour
             if (enemy != null)
             {
                 int previousHealth = enemy.CurrentHealth;
-                enemy.TakeDamage(damage, stunDuration);
+                enemy.TakeDamage(damage, stunDuration, isSuperPunch);
                 landed |= enemy.CurrentHealth < previousHealth;
             }
         }
@@ -189,6 +190,14 @@ public class PlayerAbilities : MonoBehaviour
         yield return new WaitForSeconds(dashDuration);
 
         FinishDash();
+    }
+
+    public bool TryRechargeAirDash()
+    {
+        if (!allowAirDash || nextDashTime <= Time.time) return false;
+
+        nextDashTime = 0f;
+        return true;
     }
 
     public void CancelPendingActions()

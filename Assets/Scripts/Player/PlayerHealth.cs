@@ -90,6 +90,15 @@ namespace EinabMan.Player
             return true;
         }
 
+        public bool TryRestoreLife()
+        {
+            if (IsKnockedOut || livesRemaining >= StartingLives) return false;
+
+            livesRemaining++;
+            UpdateHud();
+            return true;
+        }
+
         public void SetCheckpoint(Vector2 position)
         {
             if (!IsKnockedOut) checkpoint = position;
