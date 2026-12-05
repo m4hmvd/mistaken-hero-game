@@ -78,3 +78,21 @@
   - Details: Wired the existing Level 1 SFX and the grape and victory clips into the level events.
   - Files: `Assets/Scripts/Core/Level1Manager.cs`
   - Commits: Pending commit
+
+### Level 1 Market Redesign
+- Market rescue route
+  - Details: Rebuilt the street section around three vendor rescues, a Brute Guard mini-boss behind a market gate, and a short chase after the shopkeeper's stolen savings. Added sequential stall activation so only one rescue fight runs at a time.
+  - Files: `Assets/Scripts/Core/Level1Market.cs`, `Assets/Scripts/Items/MarketStall.cs`, `Assets/Scripts/Items/RunnerThug.cs`, `Assets/Scenes/Level01.unity`
+  - Commits: Pending commit
+- Market combat and presentation
+  - Details: Added thrown-crate enemies that can be punched out of the air, a stationary balcony thrower, hit flash, hit stop, camera shake, pixel impact sparks, crowd NPCs, speaker barks, market music, and a rank card based on vendors, jujubes, damage and time.
+  - Files: `Assets/Scripts/Items/CrateThrower.cs`, `Assets/Scripts/Items/CrateProjectile.cs`, `Assets/Scripts/Core/CombatJuice.cs`, `Assets/Scripts/Items/MarketNpc.cs`, `Assets/Scripts/UI/DialogueManager.cs`
+  - Commits: Pending commit
+- Sprite Fusion lab and market assets
+  - Details: Created the lab suit display and open variant, the wall formula board, three market stalls, a market cat and a punch impact sprite with Sprite Fusion, then integrated the selected variants into the scene.
+  - Files: `Assets/Environment/Props/Level 01/Suit Display.png`, `Suit Display Open.png`, `Lab Formula Board.png`, `Market Stall A.png`, `Market Stall B.png`, `Market Stall C.png`, `Market Cat.png`, `Assets/UI/Sprites/Level 01/Punch Impact.png`
+  - Commits: Pending commit
+- Level 1 builder
+  - Details: Added an editor builder that creates the stall guards, vendors, boss arena, gate, runner, checkpoint, vertical route and rank-card layout, so the scene can be rebuilt without manual placement.
+  - Files: `Assets/Scripts/Editor/Level1MarketBuilder.cs`
+  - Commits: Pending commit

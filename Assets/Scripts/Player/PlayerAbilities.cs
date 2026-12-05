@@ -151,7 +151,11 @@ public class PlayerAbilities : MonoBehaviour
                 landed |= enemy.CurrentHealth < previousHealth;
             }
         }
-        if (landed) PlaySound(hitSound);
+        if (landed)
+        {
+            PlaySound(hitSound);
+            CombatJuice.Hit(AttackPoint(), isSuperPunch, null, isSuperPunch ? 1.35f : 1f);
+        }
     }
 
     private static void PlaySound(AudioClip clip)

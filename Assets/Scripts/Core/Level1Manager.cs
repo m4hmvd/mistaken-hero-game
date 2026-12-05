@@ -20,6 +20,7 @@ namespace EinabMan.Core
             Punch,
             Suit,
             ExitLab,
+            Market,
             Checkpoint,
             Thugs,
             Shopkeeper,
@@ -60,6 +61,8 @@ namespace EinabMan.Core
         public float deckRight;
         public EnemyHealth dummy;
         public Transform suitCase;
+        public SpriteRenderer suitCaseRenderer;
+        public Sprite openSuitCaseSprite;
         public GameObject suitPrompt;
         public Gate labGate;
 
@@ -71,6 +74,14 @@ namespace EinabMan.Core
         public Gate exitGate;
         public SpriteRenderer exitArchRenderer;
         public float exitX;
+        public Level1Market market;
+
+        [Header("Market")]
+        public bool marketMode;
+        public int marketVendorsRescued;
+        public int marketVendorTotal;
+        public float runStartTime;
+        public int damageTaken;
 
         [Header("Audio")]
         public AudioManager audioManager;
@@ -83,6 +94,7 @@ namespace EinabMan.Core
         public AudioClip hurtClip;
         public AudioClip knockoutClip;
         public AudioClip victoryClip;
+        public AudioClip marketMusic;
 
         [Header("Interaction")]
         public float interactRange = 1.6f;
@@ -123,11 +135,16 @@ namespace EinabMan.Core
                 if (!playerAnimator) playerAnimator = player.GetComponent<Animator>();
             }
 
-            if (!hud) hud = FindObjectOfType<EinabHud>();
+            EinabHud activeHud = FindObjectOfType<EinabHud>();
+            if (activeHud) hud = activeHud;
+            else if (!hud) hud = FindObjectOfType<EinabHud>(true);
             if (!dialogue) dialogue = FindObjectOfType<DialogueManager>();
             if (!audioManager) audioManager = AudioManager.Instance;
             if (!cameraFollow) cameraFollow = FindObjectOfType<CameraFollow>();
+            if (!market) market = FindObjectOfType<Level1Market>();
             if (cameraFollow) cameraFollow.SetMaxX(8.9f);
+            runStartTime = Time.time;
+            marketMode = false;
             if (!bayram)
             {
                 GameObject foundBayram = GameObject.Find("Dr. Bayram");
@@ -274,6 +291,9 @@ namespace EinabMan.Core
                     }
                     break;
 
+                case LevelStage.Market:
+                    break;
+
                 case LevelStage.Checkpoint:
                     if (checkpoint && player.position.x >= checkpoint.position.x - 0.2f)
                     {
@@ -305,10 +325,9 @@ namespace EinabMan.Core
             {
                 dialogue.lines = new[]
                 {
-                    new DialogueLine { speaker = "Dr. Bayram", portrait = bayramPortrait, speakerTransform = bayram, bubbleHeight = 1.7f, text = "Asfour! Are you alright? That car came out of nowhere." },
-                    new DialogueLine { speaker = "Asfour", portrait = asfourPortrait, speakerTransform = player, bubbleHeight = 1.5f, text = "I'm fine... but everything looks purple. What did you do to me?" },
-                    new DialogueLine { speaker = "Dr. Bayram", portrait = bayramPortrait, speakerTransform = bayram, bubbleHeight = 1.7f, text = "The grape formula gave you powers. Try that training deck. Hold Space to jump high." },
-                    new DialogueLine { speaker = "Asfour", portrait = asfourPortrait, speakerTransform = player, bubbleHeight = 1.5f, text = "If I can jump, I can punch. Let's test it." }
+                    new DialogueLine { speaker = "Dr. Bayram", portrait = bayramPortrait, speakerTransform = bayram, bubbleHeight = 1.7f, text = "Asfour! That car came out of nowhere. The grape formula saved you." },
+                    new DialogueLine { speaker = "Asfour", portrait = asfourPortrait, speakerTransform = player, bubbleHeight = 1.5f, text = "Everything looks purple... and I feel strong." },
+                    new DialogueLine { speaker = "Dr. Bayram", portrait = bayramPortrait, speakerTransform = bayram, bubbleHeight = 1.7f, text = "Good. Test the deck, then the dummy. Your suit is in the display case." }
                 };
                 dialogue.StartDialogue();
                 yield return new WaitUntil(() => !dialogue.IsPlaying);
@@ -348,6 +367,8 @@ namespace EinabMan.Core
             suitWorn = true;
 
             if (suitPrompt) suitPrompt.SetActive(false);
+            if (suitCaseRenderer && openSuitCaseSprite)
+                suitCaseRenderer.sprite = openSuitCaseSprite;
             if (labGate) labGate.Open();
             if (playerAnimator && heroController)
                 playerAnimator.runtimeAnimatorController = heroController;
@@ -433,8 +454,10 @@ namespace EinabMan.Core
 
             transitioning = false;
             SetPlayerControl(true);
-            stage = LevelStage.Checkpoint;
-            if (hud) hud.SetObjective("Reach checkpoint");
+            stage = LevelStage.Market;
+            if (audioManager && marketMusic) audioManager.PlayMusic(marketMusic);
+            if (market) market.Begin();
+            else if (hud) hud.SetObjective("Save the market");
         }
 
         private IEnumerator FallRespawn()
@@ -479,8 +502,7 @@ namespace EinabMan.Core
 
         private void CompleteLevel()
         {
-            if (complete) return;
-            complete = true;
+            if (complete) return;            complete = true;
             stage = LevelStage.Complete;
 
             if (controller) controller.enabled = false;
@@ -495,12 +517,75 @@ namespace EinabMan.Core
             if (hud) hud.SetObjective("LEVEL 1 COMPLETE");
             if (completeStats)
             {
-                completeStats.text = $"Jujube bunches  {jujubesCollected} / {totalJujubes}\nStreet Thugs  {thugsDefeated} / {ThugCount}";
+                if (marketMode)
+                {
+                    float elapsed = Mathf.Max(0f, Time.time - runStartTime);
+                    string rank = CalculateMarketRank(elapsed);
+                    completeStats.fontSize = 30f;
+                    completeStats.lineSpacing = 1.05f;
+                    completeStats.text =
+                        $"Vendors  {marketVendorsRescued} / {marketVendorTotal}\n" +
+                        $"Jujubes  {jujubesCollected} / {totalJujubes}\n" +
+                        $"Rank  {rank}\n" +
+                        $"Time  {FormatTime(elapsed)}";
+                }
+                else
+                {
+                    completeStats.text = $"Jujube bunches  {jujubesCollected} / {totalJujubes}\nStreet Thugs  {thugsDefeated} / {ThugCount}";
+                }
             }
 
             if (completePanel) completePanel.SetActive(true);
             PlaySfx(victoryClip);
             Time.timeScale = 0f;
+        }
+
+        public void OpenExitAfterMarket(DialogueLine[] lines)
+        {
+            StartCoroutine(OpenExitAfterMarketRoutine(lines));
+        }
+
+        private IEnumerator OpenExitAfterMarketRoutine(DialogueLine[] lines)
+        {
+            if (dialogue && lines != null && lines.Length > 0)
+            {
+                foreach (DialogueLine line in lines)
+                {
+                    if (line.speaker == "Shopkeeper") line.speakerTransform = shopkeeper;
+                    else if (line.speaker == "Einab Man") line.speakerTransform = player;
+                }
+
+                dialogue.lines = lines;
+                dialogue.StartDialogue();
+                yield return new WaitUntil(() => !dialogue.IsPlaying);
+            }
+
+            exitUnlocked = true;
+            if (exitGate) exitGate.Open();
+            if (exitArchRenderer) exitArchRenderer.color = new Color(0.78f, 1f, 0.78f, 1f);
+            if (hud) hud.SetObjective("Reach the exit");
+            stage = LevelStage.Exit;
+        }
+
+        private string CalculateMarketRank(float elapsed)
+        {
+            int points = 0;
+            if (marketVendorTotal <= 0 || marketVendorsRescued >= marketVendorTotal) points += 2;
+            if (totalJujubes <= 0 || jujubesCollected >= totalJujubes) points += 2;
+            if (damageTaken <= 0) points += 2;
+            if (elapsed <= 420f) points += 1;
+            if (elapsed <= 300f) points += 1;
+
+            if (points >= 7) return "S";
+            if (points >= 5) return "A";
+            if (points >= 3) return "B";
+            return "C";
+        }
+
+        private static string FormatTime(float seconds)
+        {
+            int total = Mathf.Max(0, Mathf.FloorToInt(seconds));
+            return $"{total / 60:00}:{total % 60:00}";
         }
 
         private void HandleDummyDied(EnemyHealth enemy)
@@ -594,7 +679,11 @@ namespace EinabMan.Core
         {
             if (health)
             {
-                if (health.CurrentHealth < lastHealth) PlaySfx(hurtClip);
+                if (health.CurrentHealth < lastHealth)
+                {
+                    damageTaken += lastHealth - health.CurrentHealth;
+                    PlaySfx(hurtClip);
+                }
 
                 bool knockedOut = health.IsKnockedOut;
                 if (knockedOut && !wasKnockedOut) PlaySfx(knockoutClip);

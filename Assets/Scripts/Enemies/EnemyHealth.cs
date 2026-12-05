@@ -17,6 +17,9 @@ public class EnemyHealth : MonoBehaviour
     Animator anim;
     EnemyHealthBar healthBar;
     GuardLogic guard;
+    SpriteRenderer[] spriteRenderers;
+    Color[] spriteColors;
+    Coroutine hitFlash;
     private float recoverFromHitAt;
 
     public int CurrentHealth => currentHealth;
@@ -30,6 +33,10 @@ public class EnemyHealth : MonoBehaviour
         currentHealth = maxHealth;
         anim = GetComponent<Animator>();
         guard = GetComponent<GuardLogic>();
+        spriteRenderers = GetComponentsInChildren<SpriteRenderer>();
+        spriteColors = new Color[spriteRenderers.Length];
+        for (int i = 0; i < spriteRenderers.Length; i++)
+            spriteColors[i] = spriteRenderers[i].color;
         if (healthBarCanvas) healthBar = healthBarCanvas.GetComponent<EnemyHealthBar>();
         UpdateHealthBar(false);
     }
@@ -42,19 +49,33 @@ public class EnemyHealth : MonoBehaviour
         currentHealth -= damage;
         recoverFromHitAt = Time.time + (stunDuration ?? hurtRecoveryDuration);
         if (guard) guard.CancelPendingStrike();
-        Debug.Log(name + " HP: " + currentHealth);
         UpdateHealthBar(true);
 
         if (currentHealth <= 0)
         {
             Die();
         }
-        else if (anim)
+        else
         {
-            anim.SetTrigger("Hurt");
+            if (anim) anim.SetTrigger("Hurt");
+            if (hitFlash != null) StopCoroutine(hitFlash);
+            hitFlash = StartCoroutine(FlashHit());
         }
 
         Damaged?.Invoke(this);
+    }
+
+    private System.Collections.IEnumerator FlashHit()
+    {
+        for (int i = 0; i < spriteRenderers.Length; i++)
+            if (spriteRenderers[i]) spriteRenderers[i].color = Color.white;
+
+        yield return new WaitForSeconds(0.07f);
+
+        for (int i = 0; i < spriteRenderers.Length; i++)
+            if (spriteRenderers[i]) spriteRenderers[i].color = spriteColors[i];
+
+        hitFlash = null;
     }
 
     void UpdateHealthBar(bool showHit)

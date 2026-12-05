@@ -19,6 +19,21 @@ namespace EinabMan.Core
             }
 
             Instance = this;
+
+            if (!musicSource)
+            {
+                musicSource = gameObject.AddComponent<AudioSource>();
+                musicSource.playOnAwake = false;
+                musicSource.loop = true;
+                musicSource.volume = 0.55f;
+            }
+
+            if (!sfxSource)
+            {
+                sfxSource = gameObject.AddComponent<AudioSource>();
+                sfxSource.playOnAwake = false;
+                sfxSource.volume = 0.85f;
+            }
         }
 
         public void PlayMusic(AudioClip clip)
