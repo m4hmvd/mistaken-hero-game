@@ -9,7 +9,7 @@ using UnityEngine.SceneManagement;
 namespace EinabMan.Core
 {
     [DisallowMultipleComponent]
-    public sealed class Level5Rescue : MonoBehaviour
+    public sealed class Level5Manager : MonoBehaviour
     {
         [Serializable]
         private sealed class Stall
@@ -115,7 +115,7 @@ namespace EinabMan.Core
                     if (Interact(counterweight, "Pick up weight", 0.98f, 0.9f)) PickUpWeight();
                     break;
                 case Stage.CarryWeight:
-                    if (Interact(traySocket, "Load counterweight", 1.15f, 1.15f)) LoadCounterweight();
+                    if (Interact(traySocket, "Load counterweight", 1.55f, 1.4f)) LoadCounterweight();
                     break;
                 case Stage.Report:
                     if (Interact(reportPoint, "Talk to Salma"))

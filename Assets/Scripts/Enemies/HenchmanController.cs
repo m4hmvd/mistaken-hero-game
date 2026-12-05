@@ -1,30 +1,39 @@
 using System.Collections;
-using System.Collections.Generic;
+using EinabMan.Enemies;
+using EinabMan.UI;
 using UnityEngine;
 
-public class StreetThugcontroller : MonoBehaviour
+public class HenchmanController : MonoBehaviour, IEnemyDamageable
 {
     public float moveSpeed = 1.5f;
     public float detectionRange = 7f;
-    public float attackRange = 1.5f;
+    public float attackRange = 4f;
 
-    public float punchDelay = 0.3f;
-    public float reloadTime = 0.8f;
+    public float aimTime = 0.4f;
+    public float reloadTime = 1.2f;
     public float hurtDuration = 0.4f;
     public float knockoutDuration = 1.5f;
 
     public int health = 2;
     public int damage = 1;
 
+    public Transform firePoint;
+    public GameObject pebblePrefab;
     public Transform player;
 
+    private const float PebbleSpeed = 9f;
+
     private static readonly int SpeedAnimation = Animator.StringToHash("Speed Animation");
-    private static readonly int PunchAnimation = Animator.StringToHash("Punch Animation");
+    private static readonly int AttackAnimation = Animator.StringToHash("Attack Animation");
     private static readonly int HurtAnimation = Animator.StringToHash("Hurt Animation");
     private static readonly int KnockoutAnimation = Animator.StringToHash("Knockout Animation");
 
+    [SerializeField] private EnemyHealthBar healthBar;
+
+    private int maxHealth;
     private Rigidbody2D rb;
     private Collider2D body;
+    private Collider2D playerBody;
     private SpriteRenderer sr;
     private Animator anim;
 
@@ -33,12 +42,16 @@ public class StreetThugcontroller : MonoBehaviour
     private bool isHurt;
     private bool isDead;
 
+    public bool IsDefeated => isDead;
+
     void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
         body = GetComponent<Collider2D>();
         sr = GetComponent<SpriteRenderer>();
         anim = GetComponent<Animator>();
+        maxHealth = Mathf.Max(1, health);
+        if (healthBar) healthBar.SetHealth(1f, false);
     }
 
     private void Start()
@@ -50,6 +63,9 @@ public class StreetThugcontroller : MonoBehaviour
             if (target)
                 player = target.transform;
         }
+
+        if (player) playerBody = player.GetComponent<Collider2D>();
+        if (body && playerBody) Physics2D.IgnoreCollision(body, playerBody);
     }
 
     private void Update()
@@ -67,17 +83,12 @@ public class StreetThugcontroller : MonoBehaviour
         {
             FacePlayer();
 
-            if (distance > attackRange)
-            {
-                move = Mathf.Sign(player.position.x - transform.position.x) * moveSpeed;
-            }
-            else
-            {
+            if (isAttacking)
                 move = 0f;
-
-                if (!isAttacking)
-                    StartCoroutine(Attack());
-            }
+            else if (distance <= attackRange)
+                StartCoroutine(Attack());
+            else
+                move = Mathf.Sign(player.position.x - transform.position.x) * moveSpeed;
         }
         else
         {
@@ -114,45 +125,54 @@ public class StreetThugcontroller : MonoBehaviour
     }
 
     private IEnumerator Attack()
-{
-    isAttacking = true;
-
-    anim.SetTrigger(PunchAnimation);
-
-    yield return new WaitForSeconds(punchDelay);
-
-    if (!isDead && !isHurt && player)
     {
-        float distance = Mathf.Abs(player.position.x - transform.position.x);
+        isAttacking = true;
+        move = 0f;
+        anim.SetTrigger(AttackAnimation);
+        yield return new WaitForSeconds(aimTime);
 
-        if (distance <= attackRange + 0.3f)
-        {
-            player.SendMessage("TakeDamage", damage, SendMessageOptions.DontRequireReceiver);
-        }
+        if (!isDead && !isHurt && player &&
+            Vector2.Distance(transform.position, player.position) <= attackRange + 0.3f)
+            FirePebble();
+
+        yield return new WaitForSeconds(reloadTime);
+        isAttacking = false;
     }
 
-    yield return new WaitForSeconds(reloadTime);
-
-    isAttacking = false;
-}
-
-    public void TakeDamage(int amount)
+    private void FirePebble()
     {
-        if (isDead)
+        if (!pebblePrefab || !firePoint || !pebblePrefab.TryGetComponent<Rock>(out var prefab))
             return;
 
-        StopAllCoroutines();
+        Vector2 aim = playerBody ? playerBody.bounds.center : player.position;
+        float facing = aim.x < transform.position.x ? -1f : 1f;
+        Vector2 origin = firePoint.position;
+        origin.x = transform.position.x + facing * Mathf.Abs(origin.x - transform.position.x);
 
-        isAttacking = false;
-        health -= amount;
-
-        if (health <= 0)
-            StartCoroutine(Die());
-        else
-            StartCoroutine(Hurt());
+        Rock pebble = Instantiate(prefab, origin, Quaternion.identity);
+        if (sr && pebble.TryGetComponent<SpriteRenderer>(out var renderer))
+            renderer.sortingLayerID = sr.sortingLayerID;
+        pebble.damage = damage;
+        pebble.LaunchTowards(aim, PebbleSpeed);
     }
 
-    private IEnumerator Hurt()
+    public void TakeDamage(int damage) => TryTakeDamage(damage);
+
+    public bool TryTakeDamage(int damage, float? stunDuration = null, bool isSuperPunch = false)
+    {
+        if (damage <= 0 || isDead || isHurt) return false;
+
+        StopAllCoroutines();
+        isAttacking = false;
+        health = Mathf.Max(0, health - damage);
+        if (healthBar) healthBar.SetHealth((float)health / maxHealth, true);
+
+        if (health == 0) StartCoroutine(Die());
+        else StartCoroutine(Hurt(stunDuration ?? hurtDuration));
+        return true;
+    }
+
+    private IEnumerator Hurt(float duration)
     {
         isHurt = true;
 
@@ -162,7 +182,7 @@ public class StreetThugcontroller : MonoBehaviour
         if (anim)
             anim.SetTrigger(HurtAnimation);
 
-        yield return new WaitForSeconds(hurtDuration);
+        yield return new WaitForSeconds(duration);
 
         isHurt = false;
     }
@@ -170,6 +190,7 @@ public class StreetThugcontroller : MonoBehaviour
     private IEnumerator Die()
     {
         isDead = true;
+        if (healthBar) healthBar.FadeOut();
 
         if (rb)
         {
@@ -188,5 +209,3 @@ public class StreetThugcontroller : MonoBehaviour
         Destroy(gameObject);
     }
 }
-
-

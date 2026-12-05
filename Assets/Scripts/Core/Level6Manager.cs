@@ -9,7 +9,7 @@ using UnityEngine.SceneManagement;
 namespace EinabMan.Core
 {
     [DisallowMultipleComponent]
-    public sealed class Level6Warehouse : MonoBehaviour
+    public sealed class Level6Manager : MonoBehaviour
     {
         [SerializeField] private Gate loadingGate;
         [SerializeField] private EnemyHealth loadingGuard;
@@ -19,6 +19,9 @@ namespace EinabMan.Core
         [SerializeField] private Transform drainExit;
         [SerializeField] private Transform drainDismount;
         [SerializeField] private Transform sewerPulleyWheel;
+        [SerializeField] private Transform sewerValve;
+        [SerializeField] private Transform sewerRope;
+        [SerializeField] private Transform sewerGrip;
         [SerializeField] private AudioClip hatchSound;
         [SerializeField] private AudioClip landingSound;
         [SerializeField] private AudioClip noodleCatchSound;
@@ -39,6 +42,9 @@ namespace EinabMan.Core
 
         private enum Stage { LoadingDock, Drain, Climbing, Warehouse, Fight, DeliverySlip, ShutterOpening, Exit, Complete }
 
+        private const float RopeTravel = 2.8f;
+        private const float RopeDeployTime = 1.15f;
+
         private Stage stage;
         private Stage warehouseStage = Stage.Warehouse;
         private PlayerHealth player;
@@ -57,10 +63,26 @@ namespace EinabMan.Core
         private Camera levelCamera;
         private float cameraSize;
         private bool landedInDrain;
+        private bool valveTurned;
+        private float ropeDeployment = 1f;
+        private Vector3 loweredRopePosition, loweredRopeScale, loweredGripPosition;
+        private Quaternion valveRotation, pulleyRotation;
+
+        private string DrainObjective => ropeDeployment >= 1f ? "Climb to the warehouse" : "Turn the sewer valve";
 
         private void Start()
         {
             hud = FindObjectOfType<EinabHud>();
+            if (sewerValve && sewerRope && sewerGrip)
+            {
+                loweredRopePosition = sewerRope.localPosition;
+                loweredRopeScale = sewerRope.localScale;
+                loweredGripPosition = sewerGrip.localPosition;
+                valveRotation = sewerValve.localRotation;
+                if (sewerPulleyWheel) pulleyRotation = sewerPulleyWheel.localRotation;
+                ropeDeployment = 0f;
+                UpdateRopePose();
+            }
             if (cameraFollow.TryGetComponent(out levelCamera)) cameraSize = levelCamera.orthographicSize;
             if (loadingGuard) loadingGuard.Died += OnLoadingGuardDefeated;
             bossHealth.Damaged += RefreshBossHealth;
@@ -108,7 +130,7 @@ namespace EinabMan.Core
 
             stage = Stage.Drain;
             player.SetCheckpoint(drainCheckpoint.position);
-            if (hud) hud.SetObjective("Find the sewer outlet");
+            if (hud) hud.SetObjective(DrainObjective);
         }
 
         private void EnterWarehouse()
@@ -141,6 +163,12 @@ namespace EinabMan.Core
         private void Update()
         {
             if (!player) return;
+            if (valveTurned && ropeDeployment < 1f)
+            {
+                ropeDeployment = Mathf.MoveTowards(ropeDeployment, 1f, Time.deltaTime / RopeDeployTime);
+                UpdateRopePose();
+                if (ropeDeployment >= 1f && stage == Stage.Drain && hud) hud.SetObjective(DrainObjective);
+            }
             if (stage >= Stage.Warehouse && stage != Stage.Complete &&
                 body.position.x < warehouseLanding.position.x - 1f &&
                 body.position.y < warehouseLanding.position.y - 1.4f)
@@ -152,9 +180,14 @@ namespace EinabMan.Core
                 if (hud)
                 {
                     hud.HideInteraction();
-                    hud.SetObjective("Climb back to the warehouse");
+                    hud.SetObjective(DrainObjective);
                 }
             }
+            // A sewer fall can send the player back to a warehouse checkpoint.
+            if (stage == Stage.Drain && body.position.x >= warehouseLanding.position.x - 0.5f &&
+                body.position.y >= warehouseLanding.position.y - 0.25f)
+                EnterWarehouse();
+
             if (stage == Stage.Drain || stage == Stage.Climbing) FollowDrain();
             if (player.IsKnockedOut || player.IsRecoveringFromHit)
             {
@@ -189,6 +222,7 @@ namespace EinabMan.Core
             if (stage == Stage.DeliverySlip && InteractNear(deliverySlip.transform, "Read delivery slip"))
             {
                 stage = Stage.ShutterOpening;
+                PlayerInventory.CollectStoryItem(PlayerInventory.RooftopSlip, deliverySlip.GetComponent<SpriteRenderer>()?.sprite);
                 deliverySlip.SetActive(false);
                 freightShutter.Open();
                 showingPrompt = false;
@@ -237,6 +271,13 @@ namespace EinabMan.Core
                 if (AudioManager.Instance) AudioManager.Instance.PlaySFX(landingSound);
             }
 
+            if (ropeDeployment < 1f)
+            {
+                if (!valveTurned && InteractNear(sewerValve, "Turn sewer valve"))
+                    TurnSewerValve();
+                return;
+            }
+
             bool atExit = movement.IsGrounded &&
                 Vector2.Distance(player.transform.position, drainExit.position) <= 1.15f;
             if (atExit != showingPrompt)
@@ -251,6 +292,31 @@ namespace EinabMan.Core
 
             if (!atExit || !Input.GetKeyDown(KeyCode.E)) return;
             StartCoroutine(ClimbOut());
+        }
+
+        private void TurnSewerValve()
+        {
+            if (valveTurned || ropeDeployment >= 1f) return;
+            valveTurned = true;
+            showingPrompt = false;
+            if (hud)
+            {
+                hud.HideInteraction();
+                hud.SetObjective("Lowering the noodle");
+            }
+            if (AudioManager.Instance) AudioManager.Instance.PlaySFX(hatchSound);
+        }
+
+        private void UpdateRopePose()
+        {
+            float progress = Mathf.SmoothStep(0f, 1f, ropeDeployment);
+            float woundLength = RopeTravel * (1f - progress);
+            sewerRope.localPosition = loweredRopePosition + Vector3.up * (woundLength * 0.5f);
+            sewerRope.localScale = loweredRopeScale - Vector3.right * woundLength;
+            sewerGrip.localPosition = loweredGripPosition + Vector3.up * woundLength;
+            sewerValve.localRotation = valveRotation * Quaternion.Euler(0f, 0f, -450f * progress);
+            if (sewerPulleyWheel)
+                sewerPulleyWheel.localRotation = pulleyRotation * Quaternion.Euler(0f, 0f, -360f * progress);
         }
 
         private void FollowDrain()
