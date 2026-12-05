@@ -1,5 +1,6 @@
 using System.Collections;
 using EinabMan.Core;
+using EinabMan.Items;
 using EinabMan.UI;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -39,6 +40,7 @@ namespace EinabMan.Player
         public static void ResetLives()
         {
             livesRemaining = StartingLives;
+            PlayerInventory.Reset();
         }
 
         private void Awake()
@@ -56,6 +58,7 @@ namespace EinabMan.Player
         {
             if (!hud) hud = FindObjectOfType<EinabHud>();
             UpdateHud();
+            if (CompareTag("Player")) gameObject.AddComponent<InventoryHud>();
         }
 
         public void TakeDamage(int damage)

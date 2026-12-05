@@ -1,5 +1,6 @@
 using System.Collections;
 using EinabMan.Enemies;
+using EinabMan.Items;
 using EinabMan.Player;
 using EinabMan.UI;
 using UnityEngine;
@@ -9,7 +10,7 @@ using UnityEngine.UI;
 namespace EinabMan.Core
 {
     [DisallowMultipleComponent]
-    public sealed class Level7Finale : MonoBehaviour
+    public sealed class Level7Manager : MonoBehaviour
     {
         [SerializeField] private EinabHud hud;
         [SerializeField] private EnemyHealth guard;
@@ -226,6 +227,7 @@ namespace EinabMan.Core
         private void SecureResearch()
         {
             stage = Stage.SecuringResearch;
+            PlayerInventory.CollectStoryItem(PlayerInventory.ResearchCase, researchCase.GetComponent<SpriteRenderer>()?.sprite);
             if (player.TryGetComponent(out PlayerAbilities abilities))
             {
                 abilities.CancelPendingActions();

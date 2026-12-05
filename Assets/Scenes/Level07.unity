@@ -6052,7 +6052,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 2076020002}
-        m_TargetAssemblyTypeName: EinabMan.Core.Level7Finale, Assembly-CSharp
+        m_TargetAssemblyTypeName: EinabMan.Core.Level7Manager, Assembly-CSharp
         m_MethodName: OnRelaysSolved
         m_Mode: 1
         m_Arguments:
@@ -8052,6 +8052,42 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 10004, guid: 1fa9c8e321865469b615f1ae1230b503, type: 3}
+      propertyPath: faresTrack
+      value: 
+      objectReference: {fileID: 21300000, guid: 5484526b2fb2593b9cb794e3e3ce4f06, type: 3}
+    - target: {fileID: 10004, guid: 1fa9c8e321865469b615f1ae1230b503, type: 3}
+      propertyPath: faresFill
+      value: 
+      objectReference: {fileID: 21300000, guid: a859d9020b7859bead439308db129a08, type: 3}
+    - target: {fileID: 10004, guid: 1fa9c8e321865469b615f1ae1230b503, type: 3}
+      propertyPath: tamerTrack
+      value: 
+      objectReference: {fileID: 21300000, guid: 2e5bfbc47f985eea81fa0f5c355c969b, type: 3}
+    - target: {fileID: 10004, guid: 1fa9c8e321865469b615f1ae1230b503, type: 3}
+      propertyPath: tamerFill
+      value: 
+      objectReference: {fileID: 21300000, guid: 21cf02352746548ebb281cb110940e44, type: 3}
+    - target: {fileID: 10004, guid: 1fa9c8e321865469b615f1ae1230b503, type: 3}
+      propertyPath: bossPanel
+      value: 
+      objectReference: {fileID: 2060492001}
+    - target: {fileID: 10004, guid: 1fa9c8e321865469b615f1ae1230b503, type: 3}
+      propertyPath: bossName
+      value: 
+      objectReference: {fileID: 2060492002}
+    - target: {fileID: 10004, guid: 1fa9c8e321865469b615f1ae1230b503, type: 3}
+      propertyPath: bossCount
+      value: 
+      objectReference: {fileID: 2060492003}
+    - target: {fileID: 10004, guid: 1fa9c8e321865469b615f1ae1230b503, type: 3}
+      propertyPath: bossTrack
+      value: 
+      objectReference: {fileID: 2060492004}
+    - target: {fileID: 10004, guid: 1fa9c8e321865469b615f1ae1230b503, type: 3}
+      propertyPath: bossFill
+      value: 
+      objectReference: {fileID: 2060492005}
     m_RemovedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 1fa9c8e321865469b615f1ae1230b503, type: 3}
 --- !u!114 &2076001001 stripped
@@ -12349,3 +12385,65 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
+--- !u!1 &2060492001 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 10080, guid: 5051cf4ab180430388cdd9610dbe0f50, type: 3}
+  m_PrefabInstance: {fileID: 2060492000}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2060492002 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 10093, guid: 5051cf4ab180430388cdd9610dbe0f50, type: 3}
+  m_PrefabInstance: {fileID: 2060492000}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &2060492003 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 10103, guid: 5051cf4ab180430388cdd9610dbe0f50, type: 3}
+  m_PrefabInstance: {fileID: 2060492000}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &2060492004 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 10113, guid: 5051cf4ab180430388cdd9610dbe0f50, type: 3}
+  m_PrefabInstance: {fileID: 2060492000}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &2060492005 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 10123, guid: 5051cf4ab180430388cdd9610dbe0f50, type: 3}
+  m_PrefabInstance: {fileID: 2060492000}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!1001 &2060492000
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    m_TransformParent: {fileID: 2076001002}
+    m_Modifications:
+    - target: {fileID: 10081, guid: 5051cf4ab180430388cdd9610dbe0f50, type: 3}
+      propertyPath: m_RootOrder
+      value: 2
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 5051cf4ab180430388cdd9610dbe0f50, type: 3}
