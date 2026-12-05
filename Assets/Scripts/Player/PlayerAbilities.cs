@@ -29,6 +29,7 @@ public class PlayerAbilities : MonoBehaviour
     [Header("Level Unlocks")]
     public bool allowSuperPunch = true;
     public bool allowAirDash = true;
+    public bool blockPunch;
 
     public string playerMovementScript = "PlayerController";
 
@@ -89,7 +90,7 @@ public class PlayerAbilities : MonoBehaviour
         }
 
         // J = Basic Punch
-        if (Input.GetKeyDown(KeyCode.J) && Time.time >= nextPunchTime)
+        if (!blockPunch && Input.GetKeyDown(KeyCode.J) && Time.time >= nextPunchTime)
         {
             nextPunchTime = Time.time + punchCooldown;
             anim.SetTrigger("Punch");

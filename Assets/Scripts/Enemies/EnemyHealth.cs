@@ -25,6 +25,13 @@ public class EnemyHealth : MonoBehaviour
     public int CurrentHealth => currentHealth;
     public bool IsRecoveringFromHit => Time.time < recoverFromHitAt;
     public bool IsInvulnerable { get; set; }
+
+    public void ConfigureHealth(int value)
+    {
+        maxHealth = Mathf.Max(1, value);
+        currentHealth = maxHealth;
+        UpdateHealthBar(false);
+    }
     public event Action<EnemyHealth> Damaged;
     public event Action<EnemyHealth> Died;
 
