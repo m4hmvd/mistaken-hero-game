@@ -89,11 +89,11 @@ namespace EinabMan.Core
 
         private LevelStage stage = LevelStage.Intro;
         private readonly HashSet<EnemyHealth> countedThugs = new HashSet<EnemyHealth>();
-        private readonly List<GrapePickup> grapePickups = new List<GrapePickup>();
+        private readonly List<GrapePickup> jujubePickups = new List<GrapePickup>();
         private bool dummyBroken;
         private bool suitWorn;
-        private int grapesCollected;
-        private int totalGrapes;
+        private int jujubesCollected;
+        private int totalJujubes;
         private bool exitUnlocked;
         private bool complete;
         private bool paused;
@@ -183,12 +183,12 @@ namespace EinabMan.Core
 
             foreach (GrapePickup pickup in FindObjectsOfType<GrapePickup>(true))
             {
-                if (pickup.gameObject.scene != gameObject.scene) continue;
-                grapePickups.Add(pickup);
-                pickup.Collected += CollectGrape;
+                if (pickup.gameObject.scene != gameObject.scene || !pickup.IsOptionalCollectible) continue;
+                jujubePickups.Add(pickup);
+                pickup.Collected += CollectJujube;
             }
 
-            totalGrapes = grapePickups.Count;
+            totalJujubes = jujubePickups.Count;
 
             if (suitPrompt) suitPrompt.SetActive(false);
             if (shopkeeperPrompt) shopkeeperPrompt.SetActive(false);
@@ -202,8 +202,8 @@ namespace EinabMan.Core
         {
             if (playAgainButton) playAgainButton.onClick.RemoveListener(RestartLevel);
 
-            foreach (GrapePickup pickup in grapePickups)
-                if (pickup) pickup.Collected -= CollectGrape;
+            foreach (GrapePickup pickup in jujubePickups)
+                if (pickup) pickup.Collected -= CollectJujube;
 
             if (dummy)
             {
@@ -495,7 +495,7 @@ namespace EinabMan.Core
             if (hud) hud.SetObjective("LEVEL 1 COMPLETE");
             if (completeStats)
             {
-                completeStats.text = $"Grapes  {grapesCollected} / {totalGrapes}\nStreet Thugs  {thugsDefeated} / {ThugCount}";
+                completeStats.text = $"Jujube bunches  {jujubesCollected} / {totalJujubes}\nStreet Thugs  {thugsDefeated} / {ThugCount}";
             }
 
             if (completePanel) completePanel.SetActive(true);
@@ -543,20 +543,20 @@ namespace EinabMan.Core
             body.bodyType = RigidbodyType2D.Kinematic;
         }
 
-        public void CollectGrape()
+        public void CollectJujube()
         {
-            if (totalGrapes <= 0) totalGrapes = 1;
-            grapesCollected = Mathf.Min(grapesCollected + 1, totalGrapes);
+            if (totalJujubes <= 0) totalJujubes = 1;
+            jujubesCollected = Mathf.Min(jujubesCollected + 1, totalJujubes);
             PlaySfx(pickupClip);
 
             if (hud)
             {
-                hud.ShowInteraction($"Grapes {grapesCollected} / {totalGrapes}");
-                StartCoroutine(HideGrapeToast());
+                hud.ShowInteraction($"Jujube bunches {jujubesCollected} / {totalJujubes}");
+                StartCoroutine(HideJujubeToast());
             }
         }
 
-        private IEnumerator HideGrapeToast()
+        private IEnumerator HideJujubeToast()
         {
             yield return new WaitForSeconds(1.2f);
             if (hud && (!dialogue || !dialogue.IsPlaying))

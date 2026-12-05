@@ -11,6 +11,7 @@ public class DialogueLine
     public string speaker;
     public Sprite portrait;
     public Transform speakerTransform;
+    public Animator speakerAnimator;
     public float bubbleHeight = 0f;
     [TextArea(2, 4)] public string text;
 }
@@ -63,6 +64,8 @@ public class DialogueManager : MonoBehaviour
     Canvas canvas;
     RectTransform canvasRect;
     Transform activeSpeaker;
+    Animator talkingAnimator;
+    int dialogueStartFrame;
     float activeBubbleOffset;
     int currentLine = 0;
     bool isPlaying = false;
@@ -119,6 +122,7 @@ public class DialogueManager : MonoBehaviour
         }
 
         isPlaying = true;
+        dialogueStartFrame = Time.frameCount;
         currentLine = 0;
         if (dialogueBox) dialogueBox.SetActive(true);
         if (hud) hud.ShowInteraction("Continue dialogue");
@@ -148,7 +152,7 @@ public class DialogueManager : MonoBehaviour
 
     void Update()
     {
-        if (!isPlaying || Time.timeScale == 0f) return;
+        if (!isPlaying || Time.timeScale == 0f || dialogueStartFrame == Time.frameCount) return;
 
         if (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.Return) || Input.GetMouseButtonDown(0))
         {
@@ -297,7 +301,10 @@ public class DialogueManager : MonoBehaviour
         }
 
         isTyping = true;
-        SetSalmaTalking(lines[currentLine].speaker == "Salma");
+        DialogueLine line = lines[currentLine];
+        Animator animator = line.speakerAnimator;
+        if (!animator && line.speaker == "Salma") animator = salmaAnimator;
+        SetTalkingAnimator(animator);
         if (advanceText) advanceText.text = "Skip typing";
 
         lineText.maxVisibleCharacters = 0;
@@ -342,14 +349,16 @@ public class DialogueManager : MonoBehaviour
     {
         if (lineText) lineText.maxVisibleCharacters = int.MaxValue;
         isTyping = false;
-        SetSalmaTalking(false);
+        SetTalkingAnimator(null);
         if (advanceText)
             advanceText.text = currentLine == lines.Length - 1 ? "Close" : "Continue";
     }
 
-    void SetSalmaTalking(bool talking)
+    void SetTalkingAnimator(Animator animator)
     {
-        if (salmaAnimator != null) salmaAnimator.SetBool("isTalking", talking);
+        if (talkingAnimator) talkingAnimator.SetBool("isTalking", false);
+        talkingAnimator = animator;
+        if (talkingAnimator) talkingAnimator.SetBool("isTalking", true);
     }
 
     void EndDialogue()
@@ -358,7 +367,7 @@ public class DialogueManager : MonoBehaviour
         isPlaying = false;
         activeSpeaker = null;
         if (dialogueBox) dialogueBox.SetActive(false);
-        SetSalmaTalking(false);
+        SetTalkingAnimator(null);
         if (hud) hud.HideInteraction();
 
         if (playerMovement != null) playerMovement.enabled = true;

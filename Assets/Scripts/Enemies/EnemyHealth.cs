@@ -8,6 +8,7 @@ public class EnemyHealth : MonoBehaviour
     public int maxHealth = 6;
     public Image healthBarFill;
     public GameObject healthBarCanvas;
+    [SerializeField] private bool requiresSuperPunch;
     int currentHealth;
     public Gate gateToOpen;
     [HideInInspector] public bool isDead = false;
@@ -33,8 +34,9 @@ public class EnemyHealth : MonoBehaviour
         UpdateHealthBar(false);
     }
 
-    public void TakeDamage(int damage, float? stunDuration = null)
+    public void TakeDamage(int damage, float? stunDuration = null, bool isSuperPunch = false)
     {
+        if (requiresSuperPunch && !isSuperPunch) return;
         if (damage <= 0 || isDead || IsInvulnerable || IsRecoveringFromHit) return;
 
         currentHealth -= damage;

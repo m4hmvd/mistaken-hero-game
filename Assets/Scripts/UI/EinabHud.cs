@@ -6,7 +6,7 @@ namespace EinabMan.UI
     [DisallowMultipleComponent]
     public sealed class EinabHud : MonoBehaviour
     {
-        public enum Stage { AccidentalHero = 1, FoodFight = 6, FinalMistake = 7 }
+        public enum Stage { AccidentalHero = 1, CityInChaos = 5, FoodFight = 6, FinalMistake = 7 }
 
         [SerializeField] private Stage startingStage = Stage.FoodFight;
         [SerializeField, Min(1)] private int maxPlayerHealth = 5;
@@ -45,6 +45,7 @@ namespace EinabMan.UI
             string objective = stage switch
             {
                 Stage.AccidentalHero => "Inspect the formula bench",
+                Stage.CityInChaos => "Talk to Taysir",
                 Stage.FinalMistake => "Reach the storage tower",
                 _ => "Reach the food warehouse"
             };

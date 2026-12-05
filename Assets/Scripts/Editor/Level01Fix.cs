@@ -92,7 +92,7 @@ public static class Level01Fix
         return name == "Dr. Bayram" || name == "Shafiqa" || name == "Shopkeeper" ||
                name == "Street Thug 1" || name == "Street Thug 2" ||
                name == "Training Dummy" || name == "Prototype Suit Case" ||
-               name == "Checkpoint Beacon" || name == "Optional Grape";
+               name == "Checkpoint Beacon" || name == "Optional Jujube Bunch";
     }
 
     private static void SetSorting(SpriteRenderer renderer, string layer, int order)

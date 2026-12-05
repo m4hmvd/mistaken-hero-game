@@ -132,12 +132,10 @@ public static class Level01Builder
             Gate exitGate = exitGateObject.AddComponent<Gate>();
             exitGate.openHeight = 0f;
 
-            GameObject grape = CreateSprite("Optional Grape", "Assets/Items/Sprites/Level 02/Optional Grape.png",
-                gameplay, new Vector3(33.6f, 1.95f, 0f), 1f, 15);
-            CircleCollider2D grapeTrigger = grape.AddComponent<CircleCollider2D>();
-            grapeTrigger.isTrigger = true;
-            grapeTrigger.radius = 0.55f;
-            grape.AddComponent<GrapePickup>();
+            var jujubePrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Items/Jujube Bunch - Optional.prefab");
+            var jujube = (GameObject)PrefabUtility.InstantiatePrefab(jujubePrefab, gameplay);
+            jujube.name = "Optional Jujube Bunch";
+            jujube.transform.localPosition = new Vector3(33.6f, 1.95f, 0f);
 
             GameObject pit = CreateChild("Pit", gameplay);
             pit.transform.localPosition = new Vector3(33.75f, -2.05f, 0f);
@@ -526,7 +524,7 @@ public static class Level01Builder
         CreateText(panel.transform, "Subtitle", "Asfour has his powers and the shopkeeper is safe.", font, 32f,
             Color.white, new Vector2(0.5f, 0.57f), new Vector2(1400f, 80f), TextAlignmentOptions.Center);
 
-        stats = CreateText(panel.transform, "Stats", "Grape  0 / 1\nStreet Thugs  0 / 2", font, 28f,
+        stats = CreateText(panel.transform, "Stats", "Jujube bunches  0 / 1\nStreet Thugs  0 / 2", font, 28f,
             new Color(0.82f, 0.72f, 1f), new Vector2(0.5f, 0.42f), new Vector2(700f, 110f),
             TextAlignmentOptions.Center);
 
