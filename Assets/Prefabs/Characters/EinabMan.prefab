@@ -42,6 +42,7 @@ GameObject:
   - component: {fileID: 8814874615121936170}
   - component: {fileID: 8814874615121936165}
   - component: {fileID: 8814874615121936164}
+  - component: {fileID: 9004740628198321623}
   - component: {fileID: 8814874615121936169}
   - component: {fileID: 8814874615121936168}
   - component: {fileID: 8814874615121936171}
@@ -142,6 +143,24 @@ Animator:
   m_HasTransformHierarchy: 1
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorControllerStateOnDisable: 0
+--- !u!114 &9004740628198321623
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8814874615121936167}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dea50ec4c14e6dc4ab93e03a56716e97, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  target: {fileID: 0}
+  cameraSpeed: 5
+  minX: -100
+  maxX: 100
+  minY: -100
+  maxY: 100
 --- !u!61 &8814874615121936169
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -199,10 +218,13 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d88efe6095a5484c8c3fa64be1a38cb0, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   maxHealth: 5
   hud: {fileID: 0}
+  spriteRenderer: {fileID: 0}
+  hurtSound: {fileID: 0}
+  knockoutSound: {fileID: 0}
 --- !u!114 &8814874615121936172
 MonoBehaviour:
   m_ObjectHideFlags: 0
