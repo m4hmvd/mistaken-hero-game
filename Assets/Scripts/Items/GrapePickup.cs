@@ -16,6 +16,9 @@ namespace EinabMan.Items
         [SerializeField, Min(0)] private int healthRestore;
         [SerializeField] private AudioClip pickupSound;
         [SerializeField] private Reward reward;
+        [SerializeField] private string inventoryName;
+        [SerializeField, TextArea] private string inventoryDescription;
+        [SerializeField] private Sprite inventoryPreview;
         [SerializeField] private UnityEvent onCollected;
 
         public bool IsOptionalCollectible => healthRestore == 0 && reward == Reward.OptionalCollectible;
@@ -46,7 +49,7 @@ namespace EinabMan.Items
 
         private void OnTriggerStay2D(Collider2D other)
         {
-            if (healthRestore > 0 || reward == Reward.AirDashRecharge || reward == Reward.ExtraLife)
+            if (healthRestore == 0 && (reward == Reward.AirDashRecharge || reward == Reward.ExtraLife))
                 TryCollect(other);
         }
 
@@ -55,19 +58,40 @@ namespace EinabMan.Items
             if (!isActiveAndEnabled || collected || !other.CompareTag("Player")) return;
 
             PlayerHealth player = other.GetComponentInParent<PlayerHealth>();
-            if (player && player.IsKnockedOut) return;
+            if (!player || player.IsKnockedOut) return;
             if (!ApplyReward(other, player)) return;
 
             collected = true;
+            StoreInInventory(player);
             if (pickupSound && AudioManager.Instance) AudioManager.Instance.PlaySFX(pickupSound);
             Collected?.Invoke();
             onCollected?.Invoke();
             Destroy(gameObject);
         }
 
+        private void StoreInInventory(PlayerHealth player)
+        {
+            Sprite icon = TryGetComponent(out SpriteRenderer renderer) ? renderer.sprite : null;
+            if (healthRestore > 0)
+            {
+                if (!player.TryHeal(healthRestore))
+                    PlayerInventory.StoreHealingFruit(healthRestore, icon);
+            }
+            else if (reward == Reward.OptionalCollectible)
+                PlayerInventory.CollectBunch(icon);
+            else if (reward == Reward.StoryItem)
+                PlayerInventory.CollectStoryItem(string.IsNullOrWhiteSpace(inventoryName)
+                    ? gameObject.name.Replace(" Pickup", "").Replace("(Clone)", "")
+                    : inventoryName, icon, inventoryPreview, inventoryDescription);
+            else if (reward == Reward.AirDashRecharge)
+                PlayerInventory.RecordInstantPickup("Air dash refills", "Recharges Air Dash on pickup. The count shows how many you have used.", icon);
+            else if (reward == Reward.ExtraLife)
+                PlayerInventory.RecordInstantPickup("Spare hearts", "Restores a life on pickup. The count shows how many you have used.", icon);
+        }
+
         private bool ApplyReward(Collider2D collector, PlayerHealth player)
         {
-            if (healthRestore > 0) return player && player.TryHeal(healthRestore);
+            if (healthRestore > 0) return true;
 
             switch (reward)
             {

@@ -6,7 +6,7 @@ namespace EinabMan.UI
     [DisallowMultipleComponent]
     public sealed class EinabHud : MonoBehaviour
     {
-        public enum Stage { AccidentalHero = 1, CityInChaos = 5, FoodFight = 6, FinalMistake = 7 }
+        public enum Stage { AccidentalHero = 1, RooftopTrail = 2, WantedHero = 3, CityInChaos = 5, FoodFight = 6, FinalMistake = 7 }
 
         [SerializeField] private Stage startingStage = Stage.FoodFight;
         [SerializeField, Min(1)] private int maxPlayerHealth = 5;
@@ -30,6 +30,9 @@ namespace EinabMan.UI
         private int lastAirPunchCooldown = -1;
         private static readonly Color spentTint = new Color(0.55f, 0.49f, 0.57f, 0.36f);
 
+        internal Sprite InteractionPlate =>
+            interactionPanel && interactionPanel.TryGetComponent(out Image plate) ? plate.sprite : null;
+
         private void Awake()
         {
             if (bossMax == 0) InitializeFromScene();
@@ -45,6 +48,8 @@ namespace EinabMan.UI
             string objective = stage switch
             {
                 Stage.AccidentalHero => "Inspect the formula bench",
+                Stage.RooftopTrail => "Find the missing parcel",
+                Stage.WantedHero => "Reach the shop shutter",
                 Stage.CityInChaos => "Talk to Taysir",
                 Stage.FinalMistake => "Reach the storage tower",
                 _ => "Reach the food warehouse"

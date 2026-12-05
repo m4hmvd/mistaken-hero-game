@@ -1,5 +1,6 @@
 using System.Collections;
 using EinabMan.Core;
+using EinabMan.Items;
 using EinabMan.UI;
 using UnityEngine;
 
@@ -36,6 +37,7 @@ namespace EinabMan.Player
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         public static void ResetLives()
         {
+            PlayerInventory.Reset();
         }
 
         private void Awake()
@@ -54,6 +56,7 @@ namespace EinabMan.Player
             if (!hud) hud = FindObjectOfType<EinabHud>();
             if (hud) hud.SetMaxHealth(maxHealth);
             UpdateHud();
+            if (CompareTag("Player")) gameObject.AddComponent<InventoryHud>();
         }
 
         public void ConfigureMaxHealth(int value)

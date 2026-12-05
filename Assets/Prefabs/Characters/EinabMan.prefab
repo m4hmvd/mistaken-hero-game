@@ -199,10 +199,13 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d88efe6095a5484c8c3fa64be1a38cb0, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   maxHealth: 5
   hud: {fileID: 0}
+  spriteRenderer: {fileID: 8814874615121936165}
+  hurtSound: {fileID: 8300000, guid: b86b573de7475a729d5651f3c4528dab, type: 3}
+  knockoutSound: {fileID: 8300000, guid: 33bc6294de975bf0ae0f9da0db877456, type: 3}
 --- !u!114 &8814874615121936172
 MonoBehaviour:
   m_ObjectHideFlags: 0

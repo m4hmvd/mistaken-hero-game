@@ -1,4 +1,6 @@
 using System.Collections;
+using System.Collections.Generic;
+using EinabMan.Enemies;
 using EinabMan.Core;
 using EinabMan.Player;
 using EinabMan.UI;
@@ -142,15 +144,12 @@ public class PlayerAbilities : MonoBehaviour
         float? stunDuration = isSuperPunch ? SuperPunchStunDuration : (float?)null;
 
         bool landed = false;
+        var targets = new HashSet<IEnemyDamageable>();
         foreach (Collider2D hit in hits)
         {
-            EnemyHealth enemy = hit.GetComponent<EnemyHealth>();
-            if (enemy != null)
-            {
-                int previousHealth = enemy.CurrentHealth;
-                enemy.TakeDamage(damage, stunDuration, isSuperPunch);
-                landed |= enemy.CurrentHealth < previousHealth;
-            }
+            var enemy = hit.GetComponentInParent<IEnemyDamageable>();
+            if (enemy != null && targets.Add(enemy))
+                landed |= enemy.TryTakeDamage(damage, stunDuration, isSuperPunch);
         }
         if (landed)
         {

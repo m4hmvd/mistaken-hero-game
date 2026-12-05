@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using EinabMan.Core;
+using EinabMan.Enemies;
 using UnityEngine;
 
 namespace EinabMan.Player
@@ -34,14 +35,14 @@ namespace EinabMan.Player
         {
             Physics2D.CircleCast(transform.position, Radius, direction, filter, hits, step);
             Collider2D first = null;
-            EnemyHealth target = null;
+            IEnemyDamageable target = null;
             float nearest = float.PositiveInfinity;
 
             foreach (RaycastHit2D hit in hits)
             {
                 if (hit.collider.attachedRigidbody == owner || hit.distance >= nearest) continue;
-                EnemyHealth enemy = hit.collider.GetComponentInParent<EnemyHealth>();
-                if (enemy && enemy.isDead) continue;
+                var enemy = hit.collider.GetComponentInParent<IEnemyDamageable>();
+                if (enemy != null && enemy.IsDefeated) continue;
                 nearest = hit.distance;
                 first = hit.collider;
                 target = enemy;
@@ -49,13 +50,8 @@ namespace EinabMan.Player
 
             if (first)
             {
-                if (target)
-                {
-                    int health = target.CurrentHealth;
-                    target.TakeDamage(Damage);
-                    if (target.CurrentHealth < health && hitSound && AudioManager.Instance)
-                        AudioManager.Instance.PlaySFX(hitSound);
-                }
+                if (target != null && target.TryTakeDamage(Damage) && hitSound && AudioManager.Instance)
+                    AudioManager.Instance.PlaySFX(hitSound);
                 Destroy(gameObject);
                 return;
             }
