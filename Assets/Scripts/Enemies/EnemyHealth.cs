@@ -1,9 +1,10 @@
 using System;
+using EinabMan.Enemies;
 using EinabMan.UI;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class EnemyHealth : MonoBehaviour
+public class EnemyHealth : MonoBehaviour, IEnemyDamageable
 {
     public int maxHealth = 6;
     public Image healthBarFill;
@@ -23,8 +24,23 @@ public class EnemyHealth : MonoBehaviour
     private float recoverFromHitAt;
 
     public int CurrentHealth => currentHealth;
+    bool IEnemyDamageable.IsDefeated => isDead;
+
+    bool IEnemyDamageable.TryTakeDamage(int damage, float? stunDuration, bool isSuperPunch)
+    {
+        int before = currentHealth;
+        TakeDamage(damage, stunDuration, isSuperPunch);
+        return currentHealth < before;
+    }
     public bool IsRecoveringFromHit => Time.time < recoverFromHitAt;
     public bool IsInvulnerable { get; set; }
+
+    public void ConfigureHealth(int value)
+    {
+        maxHealth = Mathf.Max(1, value);
+        currentHealth = maxHealth;
+        UpdateHealthBar(false);
+    }
     public event Action<EnemyHealth> Damaged;
     public event Action<EnemyHealth> Died;
 

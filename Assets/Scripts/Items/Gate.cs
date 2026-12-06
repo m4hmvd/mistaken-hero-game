@@ -8,7 +8,7 @@ public class Gate : MonoBehaviour
     public float openSpeed = 2f;
 
     [SerializeField] private Sprite[] openingFrames = Array.Empty<Sprite>();
-    [SerializeField, Min(0.01f)] private float openingDuration = 0.8f;
+    [SerializeField, Min(0.01f)] public float openingDuration = 0.8f;
     [SerializeField] private Transform openingHinge;
     [SerializeField] private Sprite rollingMaskSprite;
     [SerializeField] private Rect rollingWindow;
@@ -25,6 +25,12 @@ public class Gate : MonoBehaviour
     private GameObject rollingMask;
 
     public bool IsOpen => isOpen;
+
+    public void ConfigureOpening(Sprite closed, Sprite open)
+    {
+        openSprite = open;
+        openingFrames = new[] { closed, open };
+    }
 
     private void Start()
     {

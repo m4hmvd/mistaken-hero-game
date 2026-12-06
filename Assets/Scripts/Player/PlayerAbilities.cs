@@ -1,4 +1,6 @@
 using System.Collections;
+using System.Collections.Generic;
+using EinabMan.Enemies;
 using EinabMan.Core;
 using EinabMan.Player;
 using EinabMan.UI;
@@ -24,11 +26,12 @@ public class PlayerAbilities : MonoBehaviour
     [Header("Air Dash (Shift)")]
     public float dashSpeed = 14f;
     public float dashDuration = 0.18f;
-    public float dashCooldown = 0.8f;
+    [Min(0f)] public float dashCooldown = 1.5f;
 
     [Header("Level Unlocks")]
     public bool allowSuperPunch = true;
     public bool allowAirDash = true;
+    public bool blockPunch;
 
     public string playerMovementScript = "PlayerController";
 
@@ -50,6 +53,7 @@ public class PlayerAbilities : MonoBehaviour
     public bool CanPunch => Time.time >= nextPunchTime;
     public bool IsAirPunching => Time.time < airPunchEndsAt;
     public float LastAirDashTime { get; private set; } = float.NegativeInfinity;
+    private bool CanAirDash => allowAirDash && !isDashing && Time.time >= nextDashTime;
 
     Animator anim;
     Rigidbody2D rb;
@@ -91,7 +95,7 @@ public class PlayerAbilities : MonoBehaviour
         }
 
         // J = Basic Punch
-        if (Input.GetKeyDown(KeyCode.J) && Time.time >= nextPunchTime)
+        if (!blockPunch && Input.GetKeyDown(KeyCode.J) && Time.time >= nextPunchTime)
         {
             nextPunchTime = Time.time + punchCooldown;
             anim.SetTrigger("Punch");
@@ -109,7 +113,7 @@ public class PlayerAbilities : MonoBehaviour
         }
 
         // Shift = Air Dash
-        if (allowAirDash && Input.GetKeyDown(KeyCode.LeftShift) && Time.time >= nextDashTime && !isDashing)
+        if (CanAirDash && Input.GetKeyDown(KeyCode.LeftShift))
         {
             StartCoroutine(Dash());
         }
@@ -118,6 +122,7 @@ public class PlayerAbilities : MonoBehaviour
     private void LateUpdate()
     {
         if (!hud) return;
+        if (allowAirDash) hud.SetDashCooldown(nextDashTime - Time.time);
         if (allowSuperPunch) hud.SetSuperPunchCooldown(nextSuperTime - Time.time);
         if (airPunchSprite) hud.SetAirPunchCooldown(nextAirPunchTime - Time.time);
     }
@@ -143,15 +148,12 @@ public class PlayerAbilities : MonoBehaviour
         float? stunDuration = isSuperPunch ? SuperPunchStunDuration : (float?)null;
 
         bool landed = false;
+        var targets = new HashSet<IEnemyDamageable>();
         foreach (Collider2D hit in hits)
         {
-            EnemyHealth enemy = hit.GetComponent<EnemyHealth>();
-            if (enemy != null)
-            {
-                int previousHealth = enemy.CurrentHealth;
-                enemy.TakeDamage(damage, stunDuration, isSuperPunch);
-                landed |= enemy.CurrentHealth < previousHealth;
-            }
+            var enemy = hit.GetComponentInParent<IEnemyDamageable>();
+            if (enemy != null && targets.Add(enemy))
+                landed |= enemy.TryTakeDamage(damage, stunDuration, isSuperPunch);
         }
         if (landed)
         {

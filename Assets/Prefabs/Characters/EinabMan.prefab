@@ -42,7 +42,6 @@ GameObject:
   - component: {fileID: 8814874615121936170}
   - component: {fileID: 8814874615121936165}
   - component: {fileID: 8814874615121936164}
-  - component: {fileID: 9004740628198321623}
   - component: {fileID: 8814874615121936169}
   - component: {fileID: 8814874615121936168}
   - component: {fileID: 8814874615121936171}
@@ -143,24 +142,6 @@ Animator:
   m_HasTransformHierarchy: 1
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorControllerStateOnDisable: 0
---- !u!114 &9004740628198321623
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8814874615121936167}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: dea50ec4c14e6dc4ab93e03a56716e97, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  target: {fileID: 0}
-  cameraSpeed: 5
-  minX: -100
-  maxX: 100
-  minY: -100
-  maxY: 100
 --- !u!61 &8814874615121936169
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -222,9 +203,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   maxHealth: 5
   hud: {fileID: 0}
-  spriteRenderer: {fileID: 0}
-  hurtSound: {fileID: 0}
-  knockoutSound: {fileID: 0}
+  spriteRenderer: {fileID: 8814874615121936165}
+  hurtSound: {fileID: 8300000, guid: b86b573de7475a729d5651f3c4528dab, type: 3}
+  knockoutSound: {fileID: 8300000, guid: 33bc6294de975bf0ae0f9da0db877456, type: 3}
 --- !u!114 &8814874615121936172
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -268,7 +249,7 @@ MonoBehaviour:
   hitDelay: 0.3
   dashSpeed: 14
   dashDuration: 0.18
-  dashCooldown: 0.8
+  dashCooldown: 1.5
   allowSuperPunch: 1
   allowAirDash: 1
   playerMovementScript: PlayerController

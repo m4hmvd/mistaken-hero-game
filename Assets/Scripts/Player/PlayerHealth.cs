@@ -1,29 +1,27 @@
 using System.Collections;
 using EinabMan.Core;
+using EinabMan.Items;
 using EinabMan.UI;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 namespace EinabMan.Player
 {
     [DisallowMultipleComponent]
     public sealed class PlayerHealth : MonoBehaviour
     {
-        [SerializeField, Min(1)] private int maxHealth = 5;
+        [SerializeField, Min(1)] private int maxHealth = 3;
         [SerializeField] private EinabHud hud;
         [SerializeField] private SpriteRenderer spriteRenderer;
         [SerializeField] private AudioClip hurtSound;
         [SerializeField] private AudioClip knockoutSound;
 
         [SerializeField] private AudioClip respawnSound;
-        private const int StartingLives = 3;
-        private const float KnockoutDuration = 0.7f;
-        private const float RespawnProtection = 0.75f;
-        private const float HurtRecoveryDuration = 0.4f;
+        private const float KnockoutDuration = 0.75f;
+        private const float RespawnProtection = 1f;
+        private const float HurtRecoveryDuration = 0.25f;
         private static readonly int Hurt = Animator.StringToHash("Hurt");
         private static readonly int Knockout = Animator.StringToHash("Base Layer.Knockout");
         private static readonly int Idle = Animator.StringToHash("Base Layer.Idle");
-        private static int livesRemaining = StartingLives;
 
         private Animator animator;
         private Rigidbody2D body;
@@ -33,13 +31,14 @@ namespace EinabMan.Player
         private float recoverFromHitAt;
 
         public int CurrentHealth { get; private set; }
+        public int MaxHealth => maxHealth;
         public bool IsKnockedOut => CurrentHealth == 0;
         public bool IsRecoveringFromHit => Time.time < recoverFromHitAt;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         public static void ResetLives()
         {
-            livesRemaining = StartingLives;
+            PlayerInventory.Reset();
         }
 
         private void Awake()
@@ -56,6 +55,17 @@ namespace EinabMan.Player
         private void Start()
         {
             if (!hud) hud = FindObjectOfType<EinabHud>();
+            if (hud) hud.SetMaxHealth(maxHealth);
+            UpdateHud();
+            if (CompareTag("Player")) gameObject.AddComponent<InventoryHud>();
+        }
+
+        public void ConfigureMaxHealth(int value)
+        {
+            maxHealth = Mathf.Max(1, value);
+            CurrentHealth = maxHealth;
+            if (!hud) hud = FindObjectOfType<EinabHud>();
+            if (hud) hud.SetMaxHealth(maxHealth);
             UpdateHud();
         }
 
@@ -68,10 +78,10 @@ namespace EinabMan.Player
             if (damageSound && AudioManager.Instance) AudioManager.Instance.PlaySFX(damageSound);
             recoverFromHitAt = Time.time + HurtRecoveryDuration;
             if (abilities) abilities.CancelPendingActions();
+
             if (IsKnockedOut)
             {
-                livesRemaining--;
-                StartCoroutine(KnockOutAndRetry());
+                StartCoroutine(KnockOutAndRespawn());
             }
             else
             {
@@ -85,7 +95,6 @@ namespace EinabMan.Player
         public bool TryHeal(int amount)
         {
             if (amount <= 0 || IsKnockedOut || CurrentHealth >= maxHealth) return false;
-
             CurrentHealth += Mathf.Min(amount, maxHealth - CurrentHealth);
             UpdateHud();
             return true;
@@ -93,11 +102,7 @@ namespace EinabMan.Player
 
         public bool TryRestoreLife()
         {
-            if (IsKnockedOut || livesRemaining >= StartingLives) return false;
-
-            livesRemaining++;
-            UpdateHud();
-            return true;
+            return TryHeal(1);
         }
 
         public void SetCheckpoint(Vector2 position)
@@ -105,7 +110,7 @@ namespace EinabMan.Player
             if (!IsKnockedOut) checkpoint = position;
         }
 
-        private IEnumerator KnockOutAndRetry()
+        private IEnumerator KnockOutAndRespawn()
         {
             if (body) body.velocity = new Vector2(0f, body.velocity.y);
             if (animator)
@@ -115,14 +120,6 @@ namespace EinabMan.Player
             }
 
             yield return new WaitForSeconds(KnockoutDuration);
-
-            if (livesRemaining == 0)
-            {
-                ResetLives();
-                SceneManager.LoadScene(0);
-                yield break;
-            }
-
             PlaceAtCheckpoint();
         }
 
@@ -169,7 +166,6 @@ namespace EinabMan.Player
         {
             if (!hud) return;
             hud.SetPlayerHealth(CurrentHealth, maxHealth);
-            hud.SetPlayerLives(livesRemaining);
         }
     }
 }

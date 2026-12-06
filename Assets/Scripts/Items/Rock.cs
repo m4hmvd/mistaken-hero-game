@@ -13,21 +13,26 @@ public class Rock : MonoBehaviour
         rb = GetComponent<Rigidbody2D>();
     }
 
-    public void Launch(Vector2 velocity)
+    public void LaunchTowards(Vector2 target, float speed)
     {
+        Vector2 offset = target - rb.position;
+        float flightTime = Mathf.Max(0.32f, Mathf.Abs(offset.x) / Mathf.Max(0.1f, speed));
+        Vector2 velocity = offset / flightTime;
+        velocity.y -= Physics2D.gravity.y * rb.gravityScale * flightTime * 0.5f;
         rb.velocity = velocity;
+        Destroy(gameObject, 4f);
     }
 
     void OnTriggerEnter2D(Collider2D other)
     {
         if (hasHit) return;
 
-        PlayerHealth player = other.GetComponent<PlayerHealth>();
+        PlayerHealth player = other.GetComponentInParent<PlayerHealth>();
 
         if (player != null)
         {
             hasHit = true;
-            player.TakeDamage(1);
+            player.TakeDamage(Mathf.RoundToInt(damage));
             Destroy(gameObject);
         }
     }

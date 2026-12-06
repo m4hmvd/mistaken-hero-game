@@ -162,7 +162,7 @@ AnimatorController:
     m_DefaultInt: 0
     m_DefaultBool: 0
     m_Controller: {fileID: 9100000}
-  - m_Name: Knock out Annimation
+  - m_Name: Knockout Animation
     m_Type: 9
     m_DefaultFloat: 0
     m_DefaultInt: 0
@@ -270,7 +270,7 @@ AnimatorStateTransition:
   m_Name: 
   m_Conditions:
   - m_ConditionMode: 1
-    m_ConditionEvent: Knock out Annimation
+    m_ConditionEvent: Knockout Animation
     m_EventTreshold: 0
   m_DstStateMachine: {fileID: 0}
   m_DstState: {fileID: -4788825497146569557}
