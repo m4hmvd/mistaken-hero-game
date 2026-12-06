@@ -2,66 +2,66 @@ fileFormatVersion: 2
 guid: d41bfed60e0d15e488e3a37f20b1e900
 TextureImporter:
   internalIDToNameTable:
-    - first:
-        213: 21300000
-      second: Idle 01
-    - first:
-        213: 21300002
-      second: Idle 02
-    - first:
-        213: 21300004
-      second: Idle 03
-    - first:
-        213: 21300006
-      second: Idle 04
-    - first:
-        213: 21300008
-      second: Run 01
-    - first:
-        213: 21300010
-      second: Run 02
-    - first:
-        213: 21300012
-      second: Run 03
-    - first:
-        213: 21300014
-      second: Run 04
-    - first:
-        213: 21300016
-      second: High Jump 01
-    - first:
-        213: 21300018
-      second: High Jump 02
-    - first:
-        213: 21300020
-      second: High Jump 03
-    - first:
-        213: 21300022
-      second: High Jump 04
-    - first:
-        213: 21300024
-      second: Basic Punch 01
-    - first:
-        213: 21300026
-      second: Basic Punch 02
-    - first:
-        213: 21300028
-      second: Basic Punch 03
-    - first:
-        213: 21300030
-      second: Basic Punch 04
-    - first:
-        213: 21300032
-      second: Air Dash 01
-    - first:
-        213: 21300034
-      second: Air Dash 02
-    - first:
-        213: 21300036
-      second: Air Dash 03
-    - first:
-        213: 21300038
-      second: Air Dash 04
+  - first:
+      213: 21300000
+    second: Idle 01
+  - first:
+      213: 21300002
+    second: Idle 02
+  - first:
+      213: 21300004
+    second: Idle 03
+  - first:
+      213: 21300006
+    second: Idle 04
+  - first:
+      213: 21300008
+    second: Run 01
+  - first:
+      213: 21300010
+    second: Run 02
+  - first:
+      213: 21300012
+    second: Run 03
+  - first:
+      213: 21300014
+    second: Run 04
+  - first:
+      213: 21300016
+    second: High Jump 01
+  - first:
+      213: 21300018
+    second: High Jump 02
+  - first:
+      213: 21300020
+    second: High Jump 03
+  - first:
+      213: 21300022
+    second: High Jump 04
+  - first:
+      213: 21300024
+    second: Basic Punch 01
+  - first:
+      213: 21300026
+    second: Basic Punch 02
+  - first:
+      213: 21300028
+    second: Basic Punch 03
+  - first:
+      213: 21300030
+    second: Basic Punch 04
+  - first:
+      213: 21300032
+    second: Air Dash 01
+  - first:
+      213: 21300034
+    second: Air Dash 02
+  - first:
+      213: 21300036
+    second: Air Dash 03
+  - first:
+      213: 21300038
+    second: Air Dash 04
   externalObjects: {}
   serializedVersion: 12
   mipmaps:
@@ -595,26 +595,26 @@ TextureImporter:
     weights: []
     secondaryTextures: []
     nameFileIdTable:
-      Idle 01: 21300000
-      Idle 02: 21300002
-      Idle 03: 21300004
-      Idle 04: 21300006
       Run 01: 21300008
-      Run 02: 21300010
-      Run 03: 21300012
-      Run 04: 21300014
-      High Jump 01: 21300016
-      High Jump 02: 21300018
-      High Jump 03: 21300020
-      High Jump 04: 21300022
-      Basic Punch 01: 21300024
-      Basic Punch 02: 21300026
-      Basic Punch 03: 21300028
-      Basic Punch 04: 21300030
-      Air Dash 01: 21300032
-      Air Dash 02: 21300034
+      Idle 03: 21300004
       Air Dash 03: 21300036
+      Idle 04: 21300006
+      Basic Punch 04: 21300030
       Air Dash 04: 21300038
+      Air Dash 01: 21300032
+      Run 02: 21300010
+      Basic Punch 03: 21300028
+      High Jump 01: 21300016
+      High Jump 04: 21300022
+      High Jump 02: 21300018
+      Run 04: 21300014
+      Basic Punch 02: 21300026
+      Run 03: 21300012
+      Idle 02: 21300002
+      High Jump 03: 21300020
+      Basic Punch 01: 21300024
+      Idle 01: 21300000
+      Air Dash 02: 21300034
   spritePackingTag: 
   pSDRemoveMatte: 0
   pSDShowRemoveMatteOption: 0

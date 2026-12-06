@@ -1,100 +1,100 @@
 fileFormatVersion: 2
-guid: 3a35834fb09797d478c4709d72e22f97
+guid: f4f95e1202461854382b50f5caf02559
 TextureImporter:
   internalIDToNameTable:
-    - first:
-        213: 21300000
-      second: Idle 01
-    - first:
-        213: 21300002
-      second: Idle 02
-    - first:
-        213: 21300004
-      second: Idle 03
-    - first:
-        213: 21300006
-      second: Idle 04
-    - first:
-        213: 21300008
-      second: Idle 05
-    - first:
-        213: 21300010
-      second: Idle 06
-    - first:
-        213: 21300012
-      second: Walk Run 01
-    - first:
-        213: 21300014
-      second: Walk Run 02
-    - first:
-        213: 21300016
-      second: Walk Run 03
-    - first:
-        213: 21300018
-      second: Walk Run 04
-    - first:
-        213: 21300020
-      second: Walk Run 05
-    - first:
-        213: 21300022
-      second: Walk Run 06
-    - first:
-        213: 21300024
-      second: Walk Run 07
-    - first:
-        213: 21300026
-      second: Walk Run 08
-    - first:
-        213: 21300028
-      second: Jump Fall 01
-    - first:
-        213: 21300030
-      second: Jump Fall 02
-    - first:
-        213: 21300032
-      second: Jump Fall 03
-    - first:
-        213: 21300034
-      second: Jump Fall 04
-    - first:
-        213: 21300036
-      second: Jump Fall 05
-    - first:
-        213: 21300038
-      second: Jump Fall 06
-    - first:
-        213: 21300040
-      second: Heavy Punch 01
-    - first:
-        213: 21300042
-      second: Heavy Punch 02
-    - first:
-        213: 21300044
-      second: Heavy Punch 03
-    - first:
-        213: 21300046
-      second: Heavy Punch 04
-    - first:
-        213: 21300048
-      second: Heavy Punch 05
-    - first:
-        213: 21300050
-      second: Heavy Punch 06
-    - first:
-        213: 21300052
-      second: Hurt Knockout 01
-    - first:
-        213: 21300054
-      second: Hurt Knockout 02
-    - first:
-        213: 21300056
-      second: Hurt Knockout 03
-    - first:
-        213: 21300058
-      second: Hurt Knockout 04
-    - first:
-        213: 21300060
-      second: Hurt Knockout 05
+  - first:
+      213: 21300000
+    second: Idle 01
+  - first:
+      213: 21300002
+    second: Idle 02
+  - first:
+      213: 21300004
+    second: Idle 03
+  - first:
+      213: 21300006
+    second: Idle 04
+  - first:
+      213: 21300008
+    second: Idle 05
+  - first:
+      213: 21300010
+    second: Idle 06
+  - first:
+      213: 21300012
+    second: Walk 01
+  - first:
+      213: 21300014
+    second: Walk 02
+  - first:
+      213: 21300016
+    second: Walk 03
+  - first:
+      213: 21300018
+    second: Walk 04
+  - first:
+      213: 21300020
+    second: Walk 05
+  - first:
+      213: 21300022
+    second: Walk 06
+  - first:
+      213: 21300024
+    second: Walk 07
+  - first:
+      213: 21300026
+    second: Walk 08
+  - first:
+      213: 21300028
+    second: Aim Fire 01
+  - first:
+      213: 21300030
+    second: Aim Fire 02
+  - first:
+      213: 21300032
+    second: Aim Fire 03
+  - first:
+      213: 21300034
+    second: Aim Fire 04
+  - first:
+      213: 21300036
+    second: Aim Fire 05
+  - first:
+      213: 21300038
+    second: Aim Fire 06
+  - first:
+      213: 21300040
+    second: Aim Fire 07
+  - first:
+      213: 21300042
+    second: Aim Fire 08
+  - first:
+      213: 21300044
+    second: Hurt 01
+  - first:
+      213: 21300046
+    second: Hurt 02
+  - first:
+      213: 21300048
+    second: Hurt 03
+  - first:
+      213: 21300050
+    second: Hurt 04
+  - first:
+      213: 21300052
+    second: Knockout 01
+  - first:
+      213: 21300054
+    second: Knockout 02
+  - first:
+      213: 21300056
+    second: Knockout 03
+  - first:
+      213: 21300058
+    second: Knockout 04
+  - first:
+      213: 21300060
+    second: Knockout 05
   externalObjects: {}
   serializedVersion: 12
   mipmaps:
@@ -212,7 +212,7 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: cd83b758c62b5380ae530be384de8f5d
+      spriteID: 155342448b165c4aa1331a1af79b9702
       internalID: 21300000
       vertices: []
       indices: 
@@ -233,7 +233,7 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: d1eaa4c013595886879688a82ada7f1b
+      spriteID: 4f73267a6bfd5e32a53509e484fefe28
       internalID: 21300002
       vertices: []
       indices: 
@@ -254,7 +254,7 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 8b3d7dc978d851d9a3cccdf6dea38b62
+      spriteID: 2b23550ebb4e5cdab8254b2172546ab8
       internalID: 21300004
       vertices: []
       indices: 
@@ -275,7 +275,7 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 09f6b4ceee4b582297dab9da13d1ec35
+      spriteID: 7e17045d9c315e109fca7b04c87e339b
       internalID: 21300006
       vertices: []
       indices: 
@@ -296,7 +296,7 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 8b55d6754bad56868542a27500ced270
+      spriteID: f0f1e8bfb4bb526489c9c8de44f96c05
       internalID: 21300008
       vertices: []
       indices: 
@@ -317,14 +317,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 3bc94a421d1e5bbd800595a72fed5614
+      spriteID: 4f379cac755353c68940c42d0503bb16
       internalID: 21300010
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Walk Run 01
+      name: Walk 01
       rect:
         serializedVersion: 2
         x: 0
@@ -338,14 +338,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: fa36e3d5b4e8562cb3ed3890376f65f8
+      spriteID: 5206d939deaa5354a1d5e5b2f0d4858a
       internalID: 21300012
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Walk Run 02
+      name: Walk 02
       rect:
         serializedVersion: 2
         x: 128
@@ -359,14 +359,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: c885f3c89dad5499872503a22bae1bfc
+      spriteID: 178efbaa364b54fa9bf3ffefcb1fad79
       internalID: 21300014
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Walk Run 03
+      name: Walk 03
       rect:
         serializedVersion: 2
         x: 256
@@ -380,14 +380,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: bb514e5ef92858279ced455e8770d041
+      spriteID: a5a3925ce21350808e34684d71b108b0
       internalID: 21300016
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Walk Run 04
+      name: Walk 04
       rect:
         serializedVersion: 2
         x: 384
@@ -401,14 +401,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: e95dea6d3d025eccaaf9a1aee8862301
+      spriteID: dcc4742eec395741b287641bdc68d5b1
       internalID: 21300018
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Walk Run 05
+      name: Walk 05
       rect:
         serializedVersion: 2
         x: 512
@@ -422,14 +422,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 4d3c2649b8e95e34af8f60c6c9592a37
+      spriteID: 273ba7c7290655c4b3604cb45e42208e
       internalID: 21300020
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Walk Run 06
+      name: Walk 06
       rect:
         serializedVersion: 2
         x: 640
@@ -443,14 +443,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: ad1f5de27b845eb5a55d01a9bda9f4b7
+      spriteID: 1ee26f31cc895675b1de3891350d7765
       internalID: 21300022
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Walk Run 07
+      name: Walk 07
       rect:
         serializedVersion: 2
         x: 768
@@ -464,14 +464,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: d6f93182c8de5673b53f8104b46d6b82
+      spriteID: f3b006db2f2259b8ad6c8621944d7dc4
       internalID: 21300024
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Walk Run 08
+      name: Walk 08
       rect:
         serializedVersion: 2
         x: 896
@@ -485,14 +485,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: ed8f62a3b60255aab576f059b8be3a47
+      spriteID: 493d4452d3ac54ba81e5a95e5507e4f1
       internalID: 21300026
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Jump Fall 01
+      name: Aim Fire 01
       rect:
         serializedVersion: 2
         x: 0
@@ -506,14 +506,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 58c9a5952110592e96cdae4a6a40b6ba
+      spriteID: 9bfc82b930825b3e8164d65cd7ba081b
       internalID: 21300028
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Jump Fall 02
+      name: Aim Fire 02
       rect:
         serializedVersion: 2
         x: 128
@@ -527,14 +527,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 335ab071415d5005a9be911ee197ade9
+      spriteID: 74d632885c4759869689913000b5a96c
       internalID: 21300030
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Jump Fall 03
+      name: Aim Fire 03
       rect:
         serializedVersion: 2
         x: 256
@@ -548,14 +548,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: ad83dc5a38955000b1b74ae6541903a1
+      spriteID: 6ec1eb2e0508528787bb2a2dacad5f35
       internalID: 21300032
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Jump Fall 04
+      name: Aim Fire 04
       rect:
         serializedVersion: 2
         x: 384
@@ -569,14 +569,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 2c79e843f3e1500bbaff5924c562c778
+      spriteID: a68bb46f3c185d8e85529d3865332b19
       internalID: 21300034
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Jump Fall 05
+      name: Aim Fire 05
       rect:
         serializedVersion: 2
         x: 512
@@ -590,14 +590,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: ea8260ff511656c589edcec0bd046daf
+      spriteID: 0f512c5eb24e582a8394a03f57909e51
       internalID: 21300036
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Jump Fall 06
+      name: Aim Fire 06
       rect:
         serializedVersion: 2
         x: 640
@@ -611,18 +611,18 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 51d9192693c05fddac6c519b536de938
+      spriteID: 89382ffb59635f4080a3a3fbf26dfc99
       internalID: 21300038
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Heavy Punch 01
+      name: Aim Fire 07
       rect:
         serializedVersion: 2
-        x: 0
-        y: 128
+        x: 768
+        y: 256
         width: 128
         height: 128
       alignment: 9
@@ -632,14 +632,56 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 4a1b1370677650d383c33bad0dacf156
+      spriteID: 79bcf044ff6350ae9f75fcdb4018f3ec
       internalID: 21300040
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Heavy Punch 02
+      name: Aim Fire 08
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 256
+        width: 128
+        height: 128
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8e5d002805d8582fbe404103d8db93a7
+      internalID: 21300042
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hurt 01
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 128
+        width: 128
+        height: 128
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1ed9c3e82207548bb60e98e138495264
+      internalID: 21300044
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hurt 02
       rect:
         serializedVersion: 2
         x: 128
@@ -653,14 +695,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 17d40c2c36835fb383f9f6257cce0f78
-      internalID: 21300042
+      spriteID: 8a6a99934da4524e956c5adaeece754b
+      internalID: 21300046
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Heavy Punch 03
+      name: Hurt 03
       rect:
         serializedVersion: 2
         x: 256
@@ -674,14 +716,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: c96c06bd148c5b23903b6628d51c3d92
-      internalID: 21300044
+      spriteID: 1814f470dea7510d8b61ebd71fb50bf6
+      internalID: 21300048
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Heavy Punch 04
+      name: Hurt 04
       rect:
         serializedVersion: 2
         x: 384
@@ -695,56 +737,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 6d5ddfa04f84539b8fd045442b7f34ce
-      internalID: 21300046
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Heavy Punch 05
-      rect:
-        serializedVersion: 2
-        x: 512
-        y: 128
-        width: 128
-        height: 128
-      alignment: 9
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 5e6e6cb603bb5ec7b93b67d59a1cbcc3
-      internalID: 21300048
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Heavy Punch 06
-      rect:
-        serializedVersion: 2
-        x: 640
-        y: 128
-        width: 128
-        height: 128
-      alignment: 9
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: c8ef343a1eaa5396b25d2ba42feeb097
+      spriteID: 84c96944081f548badbd14d95620a725
       internalID: 21300050
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Hurt Knockout 01
+      name: Knockout 01
       rect:
         serializedVersion: 2
         x: 0
@@ -758,14 +758,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 0c24e798a74c5fc585232e039093f68a
+      spriteID: 87376552a64850d58df838de28cee392
       internalID: 21300052
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Hurt Knockout 02
+      name: Knockout 02
       rect:
         serializedVersion: 2
         x: 128
@@ -779,14 +779,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 3cc3ff0f75275630a7672286ae2b41ae
+      spriteID: 717292cc0ddc50bc83d93ccdc7eb166f
       internalID: 21300054
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Hurt Knockout 03
+      name: Knockout 03
       rect:
         serializedVersion: 2
         x: 256
@@ -800,14 +800,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 26aea2ee5d215aa8bde9cbfed84dfb1c
+      spriteID: 0dc4e556c8105ca59dd57fd14467cd84
       internalID: 21300056
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Hurt Knockout 04
+      name: Knockout 04
       rect:
         serializedVersion: 2
         x: 384
@@ -821,14 +821,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 4b2ed2439bb85d20bf955925067a1d8a
+      spriteID: 27b2b23185285c438a874f65502c8e61
       internalID: 21300058
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Hurt Knockout 05
+      name: Knockout 05
       rect:
         serializedVersion: 2
         x: 512
@@ -842,7 +842,7 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 1c17eb404f78521eaaa5ca41a8ec4360
+      spriteID: 1d5d537fa86e55b88549c00b10697fa4
       internalID: 21300060
       vertices: []
       indices: 
@@ -859,37 +859,37 @@ TextureImporter:
     weights: []
     secondaryTextures: []
     nameFileIdTable:
-      Idle 01: 21300000
-      Idle 02: 21300002
+      Walk 03: 21300016
+      Aim Fire 08: 21300042
+      Knockout 05: 21300060
       Idle 03: 21300004
+      Walk 02: 21300014
       Idle 04: 21300006
+      Aim Fire 06: 21300038
+      Aim Fire 07: 21300040
+      Hurt 03: 21300048
+      Aim Fire 05: 21300036
+      Hurt 01: 21300044
       Idle 05: 21300008
+      Hurt 02: 21300046
+      Walk 06: 21300022
+      Knockout 01: 21300052
+      Walk 01: 21300012
+      Walk 07: 21300024
+      Knockout 03: 21300056
+      Knockout 04: 21300058
+      Aim Fire 02: 21300030
+      Walk 05: 21300020
+      Walk 08: 21300026
+      Aim Fire 04: 21300034
+      Knockout 02: 21300054
+      Walk 04: 21300018
+      Hurt 04: 21300050
+      Idle 02: 21300002
       Idle 06: 21300010
-      Walk Run 01: 21300012
-      Walk Run 02: 21300014
-      Walk Run 03: 21300016
-      Walk Run 04: 21300018
-      Walk Run 05: 21300020
-      Walk Run 06: 21300022
-      Walk Run 07: 21300024
-      Walk Run 08: 21300026
-      Jump Fall 01: 21300028
-      Jump Fall 02: 21300030
-      Jump Fall 03: 21300032
-      Jump Fall 04: 21300034
-      Jump Fall 05: 21300036
-      Jump Fall 06: 21300038
-      Heavy Punch 01: 21300040
-      Heavy Punch 02: 21300042
-      Heavy Punch 03: 21300044
-      Heavy Punch 04: 21300046
-      Heavy Punch 05: 21300048
-      Heavy Punch 06: 21300050
-      Hurt Knockout 01: 21300052
-      Hurt Knockout 02: 21300054
-      Hurt Knockout 03: 21300056
-      Hurt Knockout 04: 21300058
-      Hurt Knockout 05: 21300060
+      Aim Fire 01: 21300028
+      Idle 01: 21300000
+      Aim Fire 03: 21300032
   spritePackingTag: 
   pSDRemoveMatte: 0
   pSDShowRemoveMatteOption: 0

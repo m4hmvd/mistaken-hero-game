@@ -2,60 +2,60 @@ fileFormatVersion: 2
 guid: da09523ce8a095548887f876e488d829
 TextureImporter:
   internalIDToNameTable:
-    - first:
-        213: 21300000
-      second: Idle 01
-    - first:
-        213: 21300002
-      second: Idle 02
-    - first:
-        213: 21300004
-      second: Idle 03
-    - first:
-        213: 21300006
-      second: Idle 04
-    - first:
-        213: 21300008
-      second: Idle 05
-    - first:
-        213: 21300010
-      second: Idle 06
-    - first:
-        213: 21300012
-      second: Talk 01
-    - first:
-        213: 21300014
-      second: Talk 02
-    - first:
-        213: 21300016
-      second: Talk 03
-    - first:
-        213: 21300018
-      second: Talk 04
-    - first:
-        213: 21300020
-      second: Talk 05
-    - first:
-        213: 21300022
-      second: Talk 06
-    - first:
-        213: 21300024
-      second: Point 01
-    - first:
-        213: 21300026
-      second: Point 02
-    - first:
-        213: 21300028
-      second: Point 03
-    - first:
-        213: 21300030
-      second: Point 04
-    - first:
-        213: 21300032
-      second: Point 05
-    - first:
-        213: 21300034
-      second: Point 06
+  - first:
+      213: 21300000
+    second: Idle 01
+  - first:
+      213: 21300002
+    second: Idle 02
+  - first:
+      213: 21300004
+    second: Idle 03
+  - first:
+      213: 21300006
+    second: Idle 04
+  - first:
+      213: 21300008
+    second: Idle 05
+  - first:
+      213: 21300010
+    second: Idle 06
+  - first:
+      213: 21300012
+    second: Talk 01
+  - first:
+      213: 21300014
+    second: Talk 02
+  - first:
+      213: 21300016
+    second: Talk 03
+  - first:
+      213: 21300018
+    second: Talk 04
+  - first:
+      213: 21300020
+    second: Talk 05
+  - first:
+      213: 21300022
+    second: Talk 06
+  - first:
+      213: 21300024
+    second: Point 01
+  - first:
+      213: 21300026
+    second: Point 02
+  - first:
+      213: 21300028
+    second: Point 03
+  - first:
+      213: 21300030
+    second: Point 04
+  - first:
+      213: 21300032
+    second: Point 05
+  - first:
+      213: 21300034
+    second: Point 06
   externalObjects: {}
   serializedVersion: 12
   mipmaps:
@@ -547,24 +547,24 @@ TextureImporter:
     weights: []
     secondaryTextures: []
     nameFileIdTable:
-      Idle 01: 21300000
-      Idle 02: 21300002
+      Talk 05: 21300020
+      Talk 02: 21300014
       Idle 03: 21300004
       Idle 04: 21300006
-      Idle 05: 21300008
-      Idle 06: 21300010
-      Talk 01: 21300012
-      Talk 02: 21300014
-      Talk 03: 21300016
       Talk 04: 21300018
-      Talk 05: 21300020
+      Idle 05: 21300008
       Talk 06: 21300022
-      Point 01: 21300024
       Point 02: 21300026
-      Point 03: 21300028
-      Point 04: 21300030
-      Point 05: 21300032
+      Talk 03: 21300016
       Point 06: 21300034
+      Point 03: 21300028
+      Point 01: 21300024
+      Idle 02: 21300002
+      Idle 06: 21300010
+      Point 05: 21300032
+      Idle 01: 21300000
+      Talk 01: 21300012
+      Point 04: 21300030
   spritePackingTag: 
   pSDRemoveMatte: 0
   pSDShowRemoveMatteOption: 0
