@@ -65,7 +65,6 @@ public class HenchmanController : MonoBehaviour, IEnemyDamageable
         }
 
         if (player) playerBody = player.GetComponent<Collider2D>();
-        if (body && playerBody) Physics2D.IgnoreCollision(body, playerBody);
     }
 
     private void Update()

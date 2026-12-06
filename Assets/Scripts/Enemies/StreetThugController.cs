@@ -59,9 +59,6 @@ public class StreetThugController : MonoBehaviour, IEnemyDamageable
             if (target)
                 player = target.transform;
         }
-
-        if (body && player && player.TryGetComponent(out Collider2D playerBody))
-            Physics2D.IgnoreCollision(body, playerBody);
     }
 
     private void Update()

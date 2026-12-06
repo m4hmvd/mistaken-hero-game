@@ -2,7 +2,8 @@ using System;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.Events;
-using UnityEngine.UI;
+using TMPro;
+using EinabMan.Core;
 
 namespace EinabMan.Items
 {
@@ -21,12 +22,13 @@ namespace EinabMan.Items
             [NonSerialized] public Direction currentDirection;
             [NonSerialized] public LineRenderer cable;
             [NonSerialized] public LineRenderer indicator;
+            public TMP_Text label;
         }
 
         [SerializeField] private Relay[] relays = Array.Empty<Relay>();
-        [SerializeField] private Text clueText;
+        [SerializeField] private TMP_Text clueText;
+        [SerializeField] private Level7Manager level;
         [SerializeField] private SpriteRenderer interactPrompt;
-        [SerializeField] private Gate gate;
         [SerializeField] private Transform player;
         [SerializeField, Min(0.1f)] private float interactRange = 1.15f;
         [SerializeField] private UnityEvent onSolved;
@@ -43,6 +45,9 @@ namespace EinabMan.Items
         private float cableHeight;
 
         private bool solved;
+
+        public int AlignedCount { get; private set; }
+        public int RelayCount => relays.Length;
 
         private void Start()
         {
@@ -62,15 +67,20 @@ namespace EinabMan.Items
                 Relay relay = relays[i];
                 relay.currentDirection = relay.startDirection;
                 if (cableRoute != null && relay.station) BuildFeedback(relay);
+                if (relay.label) relay.label.text = RelayLetter(i);
                 ShowDirection(relay);
             }
 
             if (clueText)
             {
-                clueText.text = "SERVICE ROUTE";
+                string[] directions = new string[relays.Length];
                 for (int i = 0; i < relays.Length; i++)
-                    clueText.text += $"\n{i + 1}   {relays[i].targetDirection.ToString().ToUpperInvariant()}";
+                    directions[i] = $"{RelayLetter(i)} {relays[i].targetDirection.ToString().ToUpperInvariant()}";
+
+                clueText.text = "<b><color=#EAB16C><size=19>TOWER MAINTENANCE</size></color></b>\n" +
+                    "<color=#FFEBC5>" + string.Join("    ", directions) + "</color>";
             }
+            RefreshProgress();
         }
 
         private void OnDestroy()
@@ -90,17 +100,33 @@ namespace EinabMan.Items
                 interactPrompt.transform.position = nearest.station.position + new Vector3(0.65f, 0.65f, 0f);
             if (!Input.GetKeyDown(KeyCode.E)) return;
 
+            TurnRelay(nearest);
+        }
+
+        private static string RelayLetter(int index) => ((char)('A' + index)).ToString();
+
+        private void TurnRelay(Relay nearest)
+        {
             nearest.currentDirection = (Direction)(((int)nearest.currentDirection + 1) % 3);
             ShowDirection(nearest);
             if (nearest.currentDirection == nearest.targetDirection && effects && relayChime)
                 effects.PlayOneShot(relayChime, 0.7f);
 
-            foreach (Relay relay in relays)
-                if (relay.currentDirection != relay.targetDirection) return;
+            RefreshProgress();
+            if (AlignedCount != relays.Length) return;
 
             solved = true;
             if (interactPrompt) interactPrompt.enabled = false;
             StartCoroutine(SendPower());
+        }
+
+        private void RefreshProgress()
+        {
+            AlignedCount = 0;
+            foreach (Relay relay in relays)
+                if (relay.currentDirection == relay.targetDirection) AlignedCount++;
+
+            if (level) level.OnRelayProgress();
         }
 
         private IEnumerator SendPower()
@@ -108,7 +134,9 @@ namespace EinabMan.Items
             if (cableRoute != null)
             {
                 LineRenderer poweredCable = CreateLine("Shutter power", 0.10f, -4);
-                poweredCable.startColor = poweredCable.endColor = Powered;
+                poweredCable.startColor = Powered;
+                poweredCable.endColor = new Color(0.94f, 1f, 0.81f);
+                poweredCable.startWidth = poweredCable.endWidth = 0.155f;
                 float length = 0f;
                 for (int i = 1; i < cableRoute.Length; i++)
                     length += Vector3.Distance(cableRoute[i - 1], cableRoute[i]);
@@ -122,11 +150,12 @@ namespace EinabMan.Items
 
                 poweredCable.positionCount = cableRoute.Length;
                 poweredCable.SetPositions(cableRoute);
+                poweredCable.startColor = poweredCable.endColor = Powered;
+                poweredCable.startWidth = poweredCable.endWidth = 0.1f;
                 shutterLight.startColor = shutterLight.endColor = Powered;
             }
 
-            if (gate) gate.Open();
-            if (clueText) clueText.text = "SERVICE ROUTE\nGATE OPEN";
+            if (clueText) clueText.text = "<color=#FFEBC5>TOWER MAINTENANCE</color>\n<color=#83FFB0>SHUTTER POWERED</color>";
             onSolved?.Invoke();
         }
 
@@ -236,8 +265,9 @@ namespace EinabMan.Items
             if (relay.pointer)
                 relay.pointer.localRotation = Quaternion.Euler(0f, 0f, (int)relay.currentDirection * 90f);
 
-            if (!relay.indicator) return;
             bool correct = relay.currentDirection == relay.targetDirection;
+            if (relay.label) relay.label.color = correct ? Powered : new Color(1f, 0.9f, 0.7f);
+            if (!relay.indicator) return;
             relay.cable.startColor = relay.cable.endColor = correct ? Powered : Copper;
             relay.indicator.startColor = relay.indicator.endColor = correct ? Powered : new Color(1f, 0.72f, 0.29f);
             Vector3 marker = relay.station.position + new Vector3(0.44f, 1.86f);

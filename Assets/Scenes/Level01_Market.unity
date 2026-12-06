@@ -4202,6 +4202,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1055459695}
   - component: {fileID: 1055459696}
+  - component: {fileID: 2069000100}
   m_Layer: 3
   m_Name: Awning One Collider
   m_TagString: Untagged
@@ -4235,7 +4236,7 @@ BoxCollider2D:
   m_Density: 1
   m_Material: {fileID: 0}
   m_IsTrigger: 0
-  m_UsedByEffector: 0
+  m_UsedByEffector: 1
   m_UsedByComposite: 0
   m_Offset: {x: 0, y: 0}
   m_SpriteTilingProperty:
@@ -4250,6 +4251,25 @@ BoxCollider2D:
   serializedVersion: 2
   m_Size: {x: 3.4499998, y: 0.18}
   m_EdgeRadius: 0
+--- !u!251 &2069000100
+PlatformEffector2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1055459694}
+  m_Enabled: 1
+  m_UseColliderMask: 0
+  m_ColliderMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_RotationalOffset: 0
+  m_UseOneWay: 1
+  m_UseOneWayGrouping: 1
+  m_SurfaceArc: 155
+  m_UseSideFriction: 0
+  m_UseSideBounce: 0
+  m_SideArc: 1
 --- !u!1 &1068090887
 GameObject:
   m_ObjectHideFlags: 0
@@ -4344,6 +4364,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1087301530}
   - component: {fileID: 1087301531}
+  - component: {fileID: 2069000101}
   m_Layer: 3
   m_Name: Low Awning Collider
   m_TagString: Untagged
@@ -4377,7 +4398,7 @@ BoxCollider2D:
   m_Density: 1
   m_Material: {fileID: 0}
   m_IsTrigger: 0
-  m_UsedByEffector: 0
+  m_UsedByEffector: 1
   m_UsedByComposite: 0
   m_Offset: {x: 0, y: 0}
   m_SpriteTilingProperty:
@@ -4392,6 +4413,25 @@ BoxCollider2D:
   serializedVersion: 2
   m_Size: {x: 3.85, y: 1}
   m_EdgeRadius: 0
+--- !u!251 &2069000101
+PlatformEffector2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1087301529}
+  m_Enabled: 1
+  m_UseColliderMask: 0
+  m_ColliderMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_RotationalOffset: 0
+  m_UseOneWay: 1
+  m_UseOneWayGrouping: 1
+  m_SurfaceArc: 155
+  m_UseSideFriction: 0
+  m_UseSideBounce: 0
+  m_SideArc: 1
 --- !u!1 &1114655134
 GameObject:
   m_ObjectHideFlags: 0
@@ -5685,6 +5725,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1544487131}
   - component: {fileID: 1544487132}
+  - component: {fileID: 2069000102}
   m_Layer: 3
   m_Name: Awning Two Collider
   m_TagString: Untagged
@@ -5718,7 +5759,7 @@ BoxCollider2D:
   m_Density: 1
   m_Material: {fileID: 0}
   m_IsTrigger: 0
-  m_UsedByEffector: 0
+  m_UsedByEffector: 1
   m_UsedByComposite: 0
   m_Offset: {x: 0, y: 0}
   m_SpriteTilingProperty:
@@ -5733,6 +5774,25 @@ BoxCollider2D:
   serializedVersion: 2
   m_Size: {x: 1.41, y: 0.18}
   m_EdgeRadius: 0
+--- !u!251 &2069000102
+PlatformEffector2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1544487130}
+  m_Enabled: 1
+  m_UseColliderMask: 0
+  m_ColliderMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_RotationalOffset: 0
+  m_UseOneWay: 1
+  m_UseOneWayGrouping: 1
+  m_SurfaceArc: 155
+  m_UseSideFriction: 0
+  m_UseSideBounce: 0
+  m_SideArc: 1
 --- !u!1 &1548131521
 GameObject:
   m_ObjectHideFlags: 0

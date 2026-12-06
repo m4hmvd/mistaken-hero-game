@@ -18,6 +18,8 @@ namespace EinabMan.Core
         [SerializeField] private EnemyHealth boss;
         [SerializeField] private TamerBoss tamer;
         [SerializeField] private Gate shutter;
+        [SerializeField] private RooftopRelayPuzzle relayPuzzle;
+        [SerializeField] private SpriteRenderer towerEntrance;
         [SerializeField] private Sprite litLantern;
         [SerializeField] private SpriteRenderer relayLantern, shutterLantern, arenaLantern, researchLantern;
         [SerializeField] private CameraFollow cameraFollow;
@@ -37,11 +39,12 @@ namespace EinabMan.Core
         [SerializeField] private AudioSource music;
         [SerializeField] private VideoClip endingVideo;
 
-        private enum Stage { Relays, Guard, Shutter, Tamer, Research, SecuringResearch, Complete }
+        private enum Stage { Preview, Relays, Guard, Shutter, Tamer, Research, SecuringResearch, Complete }
 
         private Stage stage;
         private PlayerHealth player;
         private bool casePrompt;
+        private int rooftopProgress = -1;
 
         private IEnumerator Start()
         {
@@ -51,8 +54,45 @@ namespace EinabMan.Core
             boss.Damaged += UpdateBossHealth;
             boss.Died += OnBossDefeated;
 
-            yield return null;
+            yield return PreviewTowerGate();
+            stage = Stage.Relays;
             yield return PlayDialogue(rooftopIntro);
+        }
+
+        private IEnumerator PreviewTowerGate()
+        {
+            if (!player || !cameraFollow || !shutter) yield break;
+
+            player.TryGetComponent(out PlayerController movement);
+            player.TryGetComponent(out PlayerAbilities abilities);
+            bool restoreMovement = movement && movement.enabled;
+            bool restoreAbilities = abilities && abilities.enabled;
+            bool restoreCamera = cameraFollow.enabled;
+            if (restoreMovement) movement.enabled = false;
+            if (restoreAbilities)
+            {
+                abilities.CancelPendingActions();
+                abilities.enabled = false;
+            }
+
+            cameraFollow.enabled = false;
+            Vector3 startingView = cameraFollow.transform.position;
+            cameraFollow.transform.position = new Vector3(shutter.transform.position.x - 2.4f,
+                startingView.y, startingView.z);
+
+            hud.SetObjective("Reach the tower gate");
+            Image curtain = MakeCurtain("Tower Gate Preview");
+            yield return FadeCurtain(curtain, 1f, 0f);
+            yield return new WaitForSecondsRealtime(1.25f);
+            yield return FadeCurtain(curtain, 0f, 1f);
+
+            cameraFollow.transform.position = startingView;
+            cameraFollow.enabled = restoreCamera;
+            if (restoreCamera) cameraFollow.SnapToTarget();
+            yield return FadeCurtain(curtain, 1f, 0f);
+            Destroy(curtain.gameObject);
+            if (restoreMovement) movement.enabled = true;
+            if (restoreAbilities) abilities.enabled = true;
         }
 
         private void OnDestroy()
@@ -65,9 +105,18 @@ namespace EinabMan.Core
             }
         }
 
+        public void OnRelayProgress()
+        {
+            if (stage == Stage.Relays && rooftopProgress == 2 && relayPuzzle)
+                hud.SetObjective($"Relays aligned {relayPuzzle.AlignedCount}/{relayPuzzle.RelayCount}");
+        }
+
         public void OnRelaysSolved()
         {
             LightLantern(relayLantern);
+            LightLantern(shutterLantern);
+            if (effects && shutterSound && Mathf.Abs(player.transform.position.x - shutter.transform.position.x) < 14f)
+                effects.PlayOneShot(shutterSound, 0.28f);
             if (guard.isDead)
             {
                 OpenShutter();
@@ -76,7 +125,7 @@ namespace EinabMan.Core
             stage = Stage.Guard;
             guard.IsInvulnerable = false;
             guard.GetComponent<GuardLogic>().StartFight();
-            hud.SetObjective("Defeat the Brute Guard at the shutter");
+            hud.SetObjective("Defeat the Brute Guard");
         }
 
         private void OnGuardDefeated(EnemyHealth enemy)
@@ -90,14 +139,29 @@ namespace EinabMan.Core
             stage = Stage.Shutter;
             if (effects && shutterSound) effects.PlayOneShot(shutterSound);
             shutter.Open();
-            StartCoroutine(LightShutterLantern());
-            hud.SetObjective("Go through the tower shutter");
+            StartCoroutine(RevealTowerEntrance());
+            hud.SetObjective("Enter the tower gate");
         }
 
-        private IEnumerator LightShutterLantern()
+        private IEnumerator RevealTowerEntrance()
         {
+            cameraFollow.Shake(0.11f, 0.35f);
             yield return new WaitUntil(() => shutter.IsOpen);
-            LightLantern(shutterLantern);
+            if (!towerEntrance) yield break;
+
+            var light = new GameObject("Open tower stair light").AddComponent<LineRenderer>();
+            light.transform.SetParent(towerEntrance.transform, false);
+            light.useWorldSpace = false;
+            light.sharedMaterial = towerEntrance.sharedMaterial;
+            light.sortingLayerID = towerEntrance.sortingLayerID;
+            light.sortingOrder = towerEntrance.sortingOrder + 1;
+            light.positionCount = 2;
+            light.SetPosition(0, new Vector3(0f, 2.52f));
+            light.SetPosition(1, new Vector3(0f, 0.08f));
+            light.startWidth = 0.8f;
+            light.endWidth = 1.9f;
+            light.startColor = new Color(1f, 0.69f, 0.31f, 0.30f);
+            light.endColor = new Color(1f, 0.57f, 0.24f, 0.08f);
         }
 
         private void LightLantern(SpriteRenderer lantern)
@@ -117,6 +181,18 @@ namespace EinabMan.Core
                 return;
             }
             if (!player || player.IsKnockedOut) return;
+
+            if (stage == Stage.Relays)
+            {
+                float x = player.transform.position.x;
+                int next = x >= 35f || (relayPuzzle && relayPuzzle.AlignedCount > 0) ? 2 : x >= 7f ? 1 : 0;
+                if (next > rooftopProgress)
+                {
+                    rooftopProgress = next;
+                    if (next == 2) OnRelayProgress();
+                    else hud.SetObjective(next == 0 ? "Jump through the pad" : "Air Dash across the gap");
+                }
+            }
 
             if (stage == Stage.Shutter && shutter.IsOpen &&
                 player.transform.position.x >= shutter.transform.position.x - 0.3f &&
@@ -145,12 +221,7 @@ namespace EinabMan.Core
             player.TryGetComponent(out Rigidbody2D body);
             if (body) body.velocity = Vector2.zero;
 
-            var cover = new GameObject("Tower Shutter Transition", typeof(RectTransform), typeof(Canvas), typeof(Image));
-            Canvas canvas = cover.GetComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = 95;
-            Image curtain = cover.GetComponent<Image>();
-            curtain.raycastTarget = false;
+            Image curtain = MakeCurtain("Tower Shutter Transition");
             yield return FadeCurtain(curtain, 0f, 1f);
 
             player.transform.position = arenaEntrance.position;
@@ -164,7 +235,7 @@ namespace EinabMan.Core
             cameraFollow.SetBounds(new Vector2(arenaCameraX.x, 0.01f), new Vector2(arenaCameraX.y, 0.01f));
             cameraFollow.SnapToTarget();
             yield return FadeCurtain(curtain, 1f, 0f);
-            Destroy(cover);
+            Destroy(curtain.gameObject);
             if (movement) movement.enabled = true;
 
             yield return PlayDialogue(tamerConfrontation);
@@ -174,6 +245,17 @@ namespace EinabMan.Core
             hud.SetObjective("Defeat Tamer");
             music.clip = bossMusic;
             music.Play();
+        }
+
+        private static Image MakeCurtain(string name)
+        {
+            var cover = new GameObject(name, typeof(RectTransform), typeof(Canvas), typeof(Image));
+            Canvas canvas = cover.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 95;
+            Image curtain = cover.GetComponent<Image>();
+            curtain.raycastTarget = false;
+            return curtain;
         }
 
         private static IEnumerator FadeCurtain(Image curtain, float from, float to)
@@ -195,6 +277,7 @@ namespace EinabMan.Core
         private void OnBossDefeated(EnemyHealth enemy)
         {
             music.Stop();
+            LightLantern(researchLantern);
             hud.HideBoss();
             StartCoroutine(RevealResearch());
         }
@@ -203,7 +286,6 @@ namespace EinabMan.Core
         {
             yield return PlayDialogue(tamerDefeat);
             stage = Stage.Research;
-            LightLantern(researchLantern);
             hud.SetObjective("Secure the research case");
         }
 
