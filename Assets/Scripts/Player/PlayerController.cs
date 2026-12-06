@@ -1,3 +1,4 @@
+using EinabMan.Enemies;
 using EinabMan.Player;
 using EinabMan.Core;
 using UnityEngine;
@@ -23,6 +24,7 @@ public class PlayerController : MonoBehaviour
 
     private const float JumpBuffer = 0.1f;
     private const float CoyoteTime = 0.08f;
+    private const float EnemySlideTime = 0.3f;
     private static readonly int SpeedAnimation = Animator.StringToHash("SpeedAnimation");
     private static readonly int GroundAnimation = Animator.StringToHash("GroundAnimation");
     private static readonly int JumpVerticalSpeed = Animator.StringToHash("JumpVerticalSpeed");
@@ -31,6 +33,8 @@ public class PlayerController : MonoBehaviour
     private ContactFilter2D groundFilter;
     private bool grounded;
     private float move;
+    private float enemySlideDirection;
+    private float enemySlideUntil;
     private float jumpQueuedUntil = float.NegativeInfinity;
     private float canJumpUntil = float.NegativeInfinity;
 
@@ -78,6 +82,7 @@ public class PlayerController : MonoBehaviour
     {
         move = 0f;
         audioWasGrounded = false;
+        enemySlideUntil = 0f;
         grounded = false;
         jumpQueuedUntil = canJumpUntil = float.NegativeInfinity;
     }
@@ -109,6 +114,7 @@ public class PlayerController : MonoBehaviour
         if (!rb || (health && health.IsKnockedOut))
         {
             grounded = false;
+            enemySlideUntil = 0f;
             jumpQueuedUntil = canJumpUntil = float.NegativeInfinity;
             return;
         }
@@ -126,7 +132,11 @@ public class PlayerController : MonoBehaviour
         }
         audioWasGrounded = grounded;
         previousVerticalSpeed = rb.velocity.y;
-        if (grounded) canJumpUntil = Time.time + CoyoteTime;
+        if (grounded)
+        {
+            canJumpUntil = Time.time + CoyoteTime;
+            enemySlideUntil = 0f;
+        }
         if (abilities && abilities.IsAirPunching)
         {
             jumpQueuedUntil = float.NegativeInfinity;
@@ -134,7 +144,7 @@ public class PlayerController : MonoBehaviour
         }
 
         Vector2 velocity = rb.velocity;
-        velocity.x = move;
+        velocity.x = move == 0f && !grounded ? EnemySlideSpeed() : move;
         if (!blockJump && !IsCrouching && Time.time <= jumpQueuedUntil && Time.time <= canJumpUntil)
         {
             velocity.y = jumpHeight;
@@ -149,14 +159,39 @@ public class PlayerController : MonoBehaviour
     {
         if (!body || rb.velocity.y > 0.1f) return false;
 
-        float feet = groundCheck ? groundCheck.position.y : body.bounds.min.y;
+        float feet = body.bounds.min.y;
         int count = body.GetContacts(groundFilter, groundContacts);
         for (int i = 0; i < count; i++)
         {
             ContactPoint2D contact = groundContacts[i];
-            if (Mathf.Abs(contact.normal.y) >= 0.55f && contact.point.y <= feet + groundCheckRadius) return true;
+            if (contact.normal.y >= 0.65f && contact.point.y <= feet + groundCheckRadius) return true;
         }
         return false;
+    }
+
+    private float EnemySlideSpeed()
+    {
+        if (!body) return 0f;
+
+        Bounds playerBounds = body.bounds;
+        int count = body.GetContacts(groundContacts);
+        for (int i = 0; i < count; i++)
+        {
+            ContactPoint2D contact = groundContacts[i];
+            if (contact.normal.y <= 0f || contact.point.y > playerBounds.min.y + groundCheckRadius) continue;
+
+            Collider2D other = contact.collider == body ? contact.otherCollider : contact.collider;
+            if (!other || other.GetComponentInParent<IEnemyDamageable>() == null) continue;
+
+            // Keep moving outward while the guard moves and the contact rolls off its capsule.
+            if (Time.time >= enemySlideUntil)
+                enemySlideDirection = playerBounds.center.x < other.bounds.center.x ? -1f : 1f;
+
+            enemySlideUntil = Time.time + EnemySlideTime;
+            canJumpUntil = float.NegativeInfinity;
+            break;
+        }
+        return Time.time < enemySlideUntil ? enemySlideDirection * moveSpeed : 0f;
     }
 
     private void SetCrouch(bool crouch)
@@ -193,7 +228,12 @@ public class PlayerController : MonoBehaviour
         Vector2 size = Vector2.Scale(standSize, scale) * 0.88f;
         Collider2D[] hits = Physics2D.OverlapBoxAll(centre, size, 0f, whatIsGround);
         foreach (Collider2D hit in hits)
-            if (hit && hit != body && !hit.isTrigger) return false;
+        {
+            if (!hit || hit == body || hit.isTrigger) continue;
+            if (hit.usedByEffector && body.bounds.max.y <= hit.bounds.max.y &&
+                hit.TryGetComponent(out PlatformEffector2D platform) && platform.useOneWay) continue;
+            return false;
+        }
         return true;
     }
 

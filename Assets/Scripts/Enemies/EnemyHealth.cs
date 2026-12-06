@@ -41,6 +41,7 @@ public class EnemyHealth : MonoBehaviour, IEnemyDamageable
         currentHealth = maxHealth;
         UpdateHealthBar(false);
     }
+    public event Action DamageBlocked;
     public event Action<EnemyHealth> Damaged;
     public event Action<EnemyHealth> Died;
 
@@ -60,7 +61,13 @@ public class EnemyHealth : MonoBehaviour, IEnemyDamageable
     public void TakeDamage(int damage, float? stunDuration = null, bool isSuperPunch = false)
     {
         if (requiresSuperPunch && !isSuperPunch) return;
-        if (damage <= 0 || isDead || IsInvulnerable || IsRecoveringFromHit) return;
+        if (damage <= 0 || isDead) return;
+        if (IsInvulnerable)
+        {
+            DamageBlocked?.Invoke();
+            return;
+        }
+        if (IsRecoveringFromHit) return;
 
         currentHealth -= damage;
         recoverFromHitAt = Time.time + (stunDuration ?? hurtRecoveryDuration);
