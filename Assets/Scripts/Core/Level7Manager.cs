@@ -6,6 +6,7 @@ using EinabMan.UI;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using UnityEngine.Video;
 
 namespace EinabMan.Core
 {
@@ -34,6 +35,7 @@ namespace EinabMan.Core
         [SerializeField] private AudioClip victorySound;
         [SerializeField] private AudioSource effects;
         [SerializeField] private AudioSource music;
+        [SerializeField] private VideoClip endingVideo;
 
         private enum Stage { Relays, Guard, Shutter, Tamer, Research, SecuringResearch, Complete }
 
@@ -245,7 +247,7 @@ namespace EinabMan.Core
             if (effects && caseLatch) effects.PlayOneShot(caseLatch);
             yield return new WaitForSecondsRealtime(0.25f);
             researchCase.gameObject.SetActive(false);
-            effects.PlayOneShot(securedSound);
+            if (effects && securedSound) effects.PlayOneShot(securedSound);
             yield return new WaitForSecondsRealtime(0.55f);
 
             var overlay = new GameObject("Level 7 Complete", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(Image));
@@ -257,7 +259,8 @@ namespace EinabMan.Core
             scaler.referenceResolution = new Vector2(1920, 1080);
             overlay.GetComponent<Image>().color = new Color(0.06f, 0.04f, 0.08f);
 
-            effects.PlayOneShot(victorySound);
+            if (endingVideo) yield return PlayEndingVideo(overlay.transform);
+            if (effects && victorySound) effects.PlayOneShot(victorySound);
 
             var title = new GameObject("Completion", typeof(RectTransform), typeof(Text));
             var titleRect = title.GetComponent<RectTransform>();
@@ -272,10 +275,64 @@ namespace EinabMan.Core
             label.fontStyle = FontStyle.Bold;
             label.alignment = TextAnchor.MiddleCenter;
             label.color = new Color(1f, 0.9f, 0.68f);
-            label.text = "LEVEL 7 COMPLETE\nPress R to restart the game";
+            label.text = "THE END\nPress R to restart the game";
             Outline outline = title.AddComponent<Outline>();
             outline.effectDistance = new Vector2(3f, -3f);
             stage = Stage.Complete;
+        }
+
+        private IEnumerator PlayEndingVideo(Transform overlay)
+        {
+            var screen = new GameObject("Ending Video", typeof(RectTransform), typeof(RawImage), typeof(AspectRatioFitter));
+            screen.transform.SetParent(overlay, false);
+            var image = screen.GetComponent<RawImage>();
+            image.enabled = false;
+            image.raycastTarget = false;
+            var aspect = screen.GetComponent<AspectRatioFitter>();
+            aspect.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
+            aspect.aspectRatio = (float)endingVideo.width / Mathf.Max(1f, endingVideo.height);
+
+            var video = screen.AddComponent<VideoPlayer>();
+            video.playOnAwake = false;
+            video.isLooping = false;
+            video.source = VideoSource.VideoClip;
+            video.clip = endingVideo;
+            video.renderMode = VideoRenderMode.APIOnly;
+            video.audioOutputMode = VideoAudioOutputMode.Direct;
+            video.timeReference = VideoTimeReference.Freerun;
+            video.waitForFirstFrame = true;
+
+            bool finished = false;
+            video.loopPointReached += _ => finished = true;
+            video.errorReceived += (_, message) =>
+            {
+                Debug.LogWarning($"Level 7 ending video could not play: {message}", this);
+                finished = true;
+            };
+
+            video.Prepare();
+            float deadline = Time.realtimeSinceStartup + 10f;
+            while (!video.isPrepared && !finished && Time.realtimeSinceStartup < deadline)
+                yield return null;
+
+            if (video.isPrepared && !finished)
+            {
+                video.Play();
+                deadline = Time.realtimeSinceStartup + (float)endingVideo.length + 10f;
+                while (!finished && Time.realtimeSinceStartup < deadline)
+                {
+                    if (!image.enabled && video.texture)
+                    {
+                        image.texture = video.texture;
+                        image.enabled = true;
+                    }
+                    yield return null;
+                }
+            }
+
+            video.Stop();
+            screen.SetActive(false);
+            Destroy(screen);
         }
     }
 }

@@ -86,7 +86,7 @@ namespace EinabMan.Items
             else if (reward == Reward.AirDashRecharge)
                 PlayerInventory.RecordInstantPickup("Air dash refills", "Recharges Air Dash on pickup. The count shows how many you have used.", icon);
             else if (reward == Reward.ExtraLife)
-                PlayerInventory.RecordInstantPickup("Spare hearts", "Restores a life on pickup. The count shows how many you have used.", icon);
+                PlayerInventory.RecordInstantPickup("Spare hearts", "Restores 1 HP on pickup. The count shows how many you have used.", icon);
         }
 
         private bool ApplyReward(Collider2D collector, PlayerHealth player)

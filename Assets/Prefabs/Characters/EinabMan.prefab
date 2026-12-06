@@ -249,7 +249,7 @@ MonoBehaviour:
   hitDelay: 0.3
   dashSpeed: 14
   dashDuration: 0.18
-  dashCooldown: 0.8
+  dashCooldown: 1.5
   allowSuperPunch: 1
   allowAirDash: 1
   playerMovementScript: PlayerController
