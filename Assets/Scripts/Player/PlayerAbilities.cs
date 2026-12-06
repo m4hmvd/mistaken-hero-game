@@ -38,8 +38,6 @@ public class PlayerAbilities : MonoBehaviour
     [SerializeField] private AudioClip punchSound;
     [SerializeField] private AudioClip superPunchSound;
     [SerializeField] private AudioClip hitSound;
-    [SerializeField] private AudioClip airPunchSound;
-    [SerializeField] private AudioClip dashSound;
 
     [Header("Air Punch (L)")]
     [SerializeField] private Sprite airPunchSprite;
@@ -52,7 +50,6 @@ public class PlayerAbilities : MonoBehaviour
 
     public bool CanPunch => Time.time >= nextPunchTime;
     public bool IsAirPunching => Time.time < airPunchEndsAt;
-    public float LastAirDashTime { get; private set; } = float.NegativeInfinity;
     private bool CanAirDash => allowAirDash && !isDashing && Time.time >= nextDashTime;
 
     Animator anim;
@@ -90,6 +87,7 @@ public class PlayerAbilities : MonoBehaviour
             airPunchPending = true;
             airPunchEndsAt = Time.time + 0.5f;
             nextAirPunchTime = Time.time + airPunchCooldown;
+            rb.velocity = new Vector2(0f, rb.velocity.y);
             anim.Play(AirPunchState, 0, 0f);
             return;
         }
@@ -181,17 +179,14 @@ public class PlayerAbilities : MonoBehaviour
         visual.sortingLayerID = sr.sortingLayerID;
         visual.sortingOrder = sr.sortingOrder + 1;
         shot.AddComponent<AirPunchProjectile>().Launch(rb, direction, hitSound);
-        PlaySound(airPunchSound ? airPunchSound : superPunchSound);
+        PlaySound(superPunchSound);
     }
 
     IEnumerator Dash()
     {
-        var controller = movement as PlayerController;
-        if (controller && !controller.IsGrounded) LastAirDashTime = Time.time;
         isDashing = true;
         nextDashTime = Time.time + dashCooldown;
         anim.SetTrigger("Dash");
-        PlaySound(dashSound);
 
         if (movement != null) movement.enabled = false;   // stop PlayerController fighting the dash
         preDashGravity = rb.gravityScale;
@@ -215,7 +210,6 @@ public class PlayerAbilities : MonoBehaviour
     {
         airPunchPending = false;
         airPunchEndsAt = 0f;
-        LastAirDashTime = float.NegativeInfinity;
         StopAllCoroutines();
         if (isDashing) FinishDash();
         if (!anim) return;

@@ -45,11 +45,6 @@ namespace EinabMan.Core
             musicSource.Play();
         }
 
-        public void StopMusic()
-        {
-            if (musicSource) musicSource.Stop();
-        }
-
         public void PlaySFX(AudioClip clip)
         {
             if (sfxSource && clip) sfxSource.PlayOneShot(clip);
