@@ -1,4 +1,5 @@
 using EinabMan.Player;
+using EinabMan.Core;
 using UnityEngine;
 
 public class PlayerController : MonoBehaviour
@@ -46,6 +47,11 @@ public class PlayerController : MonoBehaviour
     private Vector2 standSize;
     private Vector2 standOffset;
 
+    [SerializeField] private AudioClip jumpSound;
+    [SerializeField] private AudioClip landingSound;
+    [SerializeField] private AudioClip footstepSound;
+    private bool audioWasGrounded;
+    private float nextFootstep, previousVerticalSpeed;
     public bool IsGrounded => grounded;
     public bool IsCrouching { get; private set; }
 
@@ -71,6 +77,7 @@ public class PlayerController : MonoBehaviour
     private void OnDisable()
     {
         move = 0f;
+        audioWasGrounded = false;
         grounded = false;
         jumpQueuedUntil = canJumpUntil = float.NegativeInfinity;
     }
@@ -94,7 +101,7 @@ public class PlayerController : MonoBehaviour
         if (!blockJump && !IsCrouching && Input.GetKeyDown(Spacebar))
             jumpQueuedUntil = Time.time + JumpBuffer;
 
-        UpdateAnimator();
+        if (!abilities || !abilities.IsAirPunching) UpdateAnimator();
     }
 
     private void FixedUpdate()
@@ -107,6 +114,18 @@ public class PlayerController : MonoBehaviour
         }
 
         grounded = HasGroundContact();
+        if (AudioManager.Instance)
+        {
+            if (grounded && !audioWasGrounded && previousVerticalSpeed < -1f)
+                AudioManager.Instance.PlaySFX(landingSound);
+            if (grounded && Mathf.Abs(move) > .1f && Mathf.Abs(rb.velocity.x) > .2f && Time.time >= nextFootstep)
+            {
+                AudioManager.Instance.PlaySFX(footstepSound);
+                nextFootstep = Time.time + .32f;
+            }
+        }
+        audioWasGrounded = grounded;
+        previousVerticalSpeed = rb.velocity.y;
         if (grounded) canJumpUntil = Time.time + CoyoteTime;
         if (abilities && abilities.IsAirPunching)
         {
@@ -119,6 +138,7 @@ public class PlayerController : MonoBehaviour
         if (!blockJump && !IsCrouching && Time.time <= jumpQueuedUntil && Time.time <= canJumpUntil)
         {
             velocity.y = jumpHeight;
+            if (AudioManager.Instance) AudioManager.Instance.PlaySFX(jumpSound);
             grounded = false;
             jumpQueuedUntil = canJumpUntil = float.NegativeInfinity;
         }
