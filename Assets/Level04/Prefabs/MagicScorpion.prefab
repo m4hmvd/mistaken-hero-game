@@ -96,4 +96,21 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5fa4a490646bbad4497e5646f6084c63, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: 
+  m_EditorClassIdentifier:
+  groundFrames:
+  - {fileID: 21300000, guid: b1b94aad73474ddca407c82555613b1b, type: 3}
+  - {fileID: 21300000, guid: 912a0d319d3c4e8492067c923c9061a9, type: 3}
+  - {fileID: 21300000, guid: 3f7d7f3700f14065b354988e16125fe6, type: 3}
+  - {fileID: 21300000, guid: 7c1f8e2b01f74900bbef1d0a93a7caca, type: 3}
+  airFrames:
+  - {fileID: 21300000, guid: fecb1041b19e4699a403b05ee46ed9c1, type: 3}
+  - {fileID: 21300000, guid: 23e620b96148480aade4c0c64958904c, type: 3}
+  - {fileID: 21300000, guid: 0e54cf29e4934dbd8feaef4285b16412, type: 3}
+  - {fileID: 21300000, guid: df2a77abcc3e41c0a68e7c1c4a60be35, type: 3}
+  dissolveFrames:
+  - {fileID: 21300000, guid: 07ead4c933c74c3c98009775287630f2, type: 3}
+  - {fileID: 21300000, guid: 352ebb629a894a019675066f9e4887d8, type: 3}
+  - {fileID: 21300000, guid: 465f70ce5ae84e97b423b664df753428, type: 3}
+  - {fileID: 21300000, guid: 4e53ffa78862489489f8e5054a107feb, type: 3}
+  - {fileID: 21300000, guid: 37360448b0d2453791f26a700ee32b86, type: 3}
+  dissolveSound: {fileID: 8300000, guid: 4a9866457f40428fa47ec015675e6a90, type: 3}

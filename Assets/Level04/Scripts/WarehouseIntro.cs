@@ -1,6 +1,7 @@
 using System.Collections;
 using EinabMan.Player;
 using EinabMan.UI;
+using EinabMan.Core;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -24,6 +25,8 @@ namespace EinabMan.Level04
         [SerializeField] private Vector2 warehouseCameraMin;
         [SerializeField] private Vector2 warehouseCameraMax;
 
+        [SerializeField] private AudioClip dialogueSound;
+        [SerializeField] private AudioClip entrySound;
         private enum State { Waiting, Dialogue, Entrance, Transition, Complete }
         private State state;
         private int line;
@@ -87,12 +90,14 @@ namespace EinabMan.Level04
         {
             dialoguePanel.SetActive(true);
             dialogueText.text = dialogue[line];
+            if (AudioManager.Instance) AudioManager.Instance.PlaySFX(dialogueSound);
             nextLineAt = Time.time + 3.3f;
         }
 
         private IEnumerator EnterWarehouse()
         {
             state = State.Transition;
+            if (AudioManager.Instance) AudioManager.Instance.PlaySFX(entrySound);
             SetControls(false);
             hud.HideInteraction();
             yield return FadeTo(1f);

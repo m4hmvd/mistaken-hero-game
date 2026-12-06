@@ -1,3 +1,4 @@
+using System.Collections;
 using EinabMan.Player;
 using EinabMan.Core;
 using EinabMan.UI;
@@ -22,22 +23,37 @@ namespace EinabMan.Level04
         [SerializeField] private Transform checkpoint;
         [SerializeField] private Transform document;
         [SerializeField] private Transform exit;
+        [SerializeField] private Gate bossGate;
+        [SerializeField] private Gate exitGate;
+        [SerializeField] private TextMesh bossGateLabel;
+        [SerializeField] private TextMesh exitGateLabel;
         [SerializeField] private WarehouseIntro intro;
 
+        [SerializeField] private Sprite checkpointLitSprite;
         [SerializeField] private AudioClip checkpointSound;
         [SerializeField] private AudioClip recordSound;
 
-        private enum Stage { Intro, Guards, Puzzle, Arena, Boss, Document, Exit, Complete }
+        [SerializeField] private AudioClip warehouseMusic;
+        [SerializeField] private AudioClip bossMusic;
+        [SerializeField] private AudioClip gateSound;
+        [SerializeField] private AudioClip bossClearSound;
+        [SerializeField] private AudioClip addressDropSound;
+        [SerializeField] private AudioClip completionSound;
+        private bool bossDoorStarted;
+        private enum Stage { Intro, Guards, Puzzle, Arena, BossIntro, Boss, Document, Exit, Complete }
         private Stage stage;
         private int lastBossHealth = -1;
+        private bool documentReady;
 
         private void Start()
         {
             stage = Stage.Intro;
+            document.gameObject.SetActive(false);
             if (levelLabel) levelLabel.text = "LEVEL 04";
             if (bossName) bossName.text = "AL-AQRAB";
             hud.HideBoss();
             hud.SetObjective("The Scorpion's Trap");
+            if (AudioManager.Instance) AudioManager.Instance.PlayMusic(warehouseMusic);
             intro.Begin();
         }
 
@@ -64,13 +80,25 @@ namespace EinabMan.Level04
                     {
                         cargoPuzzle.Unlock();
                         stage = Stage.Puzzle;
-                        hud.SetObjective("Hit the three machinery controls");
+                        hud.SetObjective("Activate both machinery controls");
                     }
                     break;
                 case Stage.Puzzle:
                     cargoPuzzle.Tick(interact);
-                    if (cargoPuzzle.IsSolved)
+                    if (cargoPuzzle.IsSolved && guardPower.HasAccessKey)
                     {
+                        if (!bossDoorStarted)
+                        {
+                            bossDoorStarted = true;
+                            if (AudioManager.Instance) AudioManager.Instance.PlaySFX(gateSound);
+                        }
+                        bossGate.Open();
+                        if (!bossGate.IsOpen)
+                        {
+                            bossGateLabel.text = "OPENING";
+                            break;
+                        }
+                        bossGateLabel.text = "BOSS ACCESS OPEN";
                         stage = Stage.Arena;
                         hud.HideInteraction();
                         hud.SetObjective("Crane online - reach the checkpoint");
@@ -80,10 +108,15 @@ namespace EinabMan.Level04
                     if (Near(checkpoint))
                     {
                         player.SetCheckpoint(checkpoint.position);
+                        var beacon = checkpoint.GetComponent<SpriteRenderer>();
+                        if (beacon && checkpointLitSprite)
+                        {
+                            beacon.sprite = checkpointLitSprite;
+                            StartCoroutine(WarehouseFeedback.Pulse(beacon));
+                        }
                         if (AudioManager.Instance) AudioManager.Instance.PlaySFX(checkpointSound);
-                        bossAttack.Activate();
-                        hud.SetObjective("Time the crane release to break the shield");
-                        stage = Stage.Boss;
+                        stage = Stage.BossIntro;
+                        StartCoroutine(PlayBossIntro());
                     }
                     break;
                 case Stage.Boss:
@@ -97,33 +130,85 @@ namespace EinabMan.Level04
                     {
                         hud.HideBoss();
                         hud.HideInteraction();
-                        hud.SetObjective("Inspect the delivery record");
+                        hud.SetObjective("Collect the dropped address");
                         stage = Stage.Document;
+                        if (AudioManager.Instance)
+                        {
+                            AudioManager.Instance.PlayMusic(warehouseMusic);
+                            AudioManager.Instance.PlaySFX(bossClearSound);
+                        }
+                        StartCoroutine(DropAddress());
                     }
                     break;
                 case Stage.Document:
-                    ShowPrompt(document, "E - Read delivery record");
-                    if (interact && Near(document))
+                    if (documentReady && Near(document))
                     {
+                        document.gameObject.SetActive(false);
+                        documentReady = false;
                         if (AudioManager.Instance) AudioManager.Instance.PlaySFX(recordSound);
                         hud.SetObjective("Market lead found - reach the exit");
                         hud.HideInteraction();
+                        if (AudioManager.Instance) AudioManager.Instance.PlaySFX(gateSound);
+                        exitGate.Open();
+                        exitGateLabel.text = "OPENING";
                         stage = Stage.Exit;
                     }
                     break;
                 case Stage.Exit:
-                    ShowPrompt(exit, "E - Continue to Level 05");
-                    if (interact && Near(exit))
+                    if (!exitGate.IsOpen) break;
+                    exitGateLabel.text = "EXIT OPEN";
+                    // Crossing the doorway completes the level; no interaction key.
+                    if (player.transform.position.x >= exit.position.x + .35f &&
+                        Mathf.Abs(player.transform.position.y - exit.position.y) < 3.5f)
                     {
                         stage = Stage.Complete;
                         hud.HideInteraction();
-                        if (Application.CanStreamedLevelBeLoaded("Level05"))
-                            SceneManager.LoadScene("Level05");
-                        else
-                            hud.SetObjective("Level complete - Level05 is not in Build Settings");
+                        StartCoroutine(CompleteLevel());
                     }
                     break;
             }
+        }
+
+        private IEnumerator PlayBossIntro()
+        {
+            if (AudioManager.Instance) AudioManager.Instance.StopMusic();
+            var cinematic = gameObject.AddComponent<WarehouseBossIntro>();
+            yield return cinematic.Play(player);
+            Destroy(cinematic);
+            if (AudioManager.Instance) AudioManager.Instance.PlayMusic(bossMusic);
+            bossAttack.Activate();
+            hud.SetObjective("Time the crane release to break the shield");
+            stage = Stage.Boss;
+        }
+
+        private IEnumerator CompleteLevel()
+        {
+            if (AudioManager.Instance) AudioManager.Instance.PlaySFX(completionSound);
+            hud.SetObjective("Level complete");
+            yield return new WaitForSecondsRealtime(.85f);
+            if (Application.CanStreamedLevelBeLoaded("Level05"))
+                SceneManager.LoadScene("Level05");
+            else
+                hud.SetObjective("Level complete - Level05 is not in Build Settings");
+        }
+
+        private IEnumerator DropAddress()
+        {
+            // Use the original document floor height; it is already on the arena floor.
+            Vector3 floor = document.position;
+            Vector3 from = boss.transform.position + Vector3.up * 1.15f;
+            Vector3 to = new Vector3(boss.transform.position.x + .85f, floor.y, floor.z);
+            document.position = from;
+            document.gameObject.SetActive(true);
+            for (float t = 0; t < .55f; t += Time.deltaTime)
+            {
+                float u = Mathf.Clamp01(t / .55f);
+                document.position = Vector3.Lerp(from, to, u) + Vector3.up * Mathf.Sin(u * Mathf.PI) * .65f;
+                yield return null;
+            }
+            document.position = to;
+            documentReady = true;
+            if (AudioManager.Instance) AudioManager.Instance.PlaySFX(addressDropSound);
         }
 
         private bool Near(Transform target)

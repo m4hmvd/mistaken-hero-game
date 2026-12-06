@@ -15,6 +15,7 @@ namespace EinabMan.Player
         [SerializeField] private AudioClip hurtSound;
         [SerializeField] private AudioClip knockoutSound;
 
+        [SerializeField] private AudioClip respawnSound;
         private const int StartingLives = 3;
         private const float KnockoutDuration = 0.7f;
         private const float RespawnProtection = 0.75f;
@@ -145,6 +146,7 @@ namespace EinabMan.Player
             if (spriteRenderer) spriteRenderer.enabled = true;
             if (animator) animator.Play(Idle, 0, 0f);
             CurrentHealth = maxHealth;
+            if (AudioManager.Instance) AudioManager.Instance.PlaySFX(respawnSound);
             recoverFromHitAt = 0f;
             canTakeDamageAt = Time.time + RespawnProtection;
             UpdateHud();

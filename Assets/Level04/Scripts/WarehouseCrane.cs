@@ -12,18 +12,41 @@ namespace EinabMan.Level04
         [SerializeField] private PlayerHealth player;
         [SerializeField] private EinabHud hud;
         [SerializeField] private Transform cargo;
+        [SerializeField] private Transform trolley;
+        [SerializeField] private Transform hook;
+        [SerializeField] private Transform sling;
+        private Vector3 trolleyOffset, hookOffset, slingOffset;
+        [SerializeField] private Sprite[] crateBreakFrames;
         [SerializeField] private Transform releaseConsole;
         [SerializeField] private TextMesh status;
+        [SerializeField] private Sprite buttonReady;
+        [SerializeField] private Sprite buttonPressed;
         [SerializeField] private LineRenderer cable;
         [SerializeField] private float travel = 4.5f;
         [SerializeField] private float period = 4.8f;
         [SerializeField] private AudioClip releaseSound;
         [SerializeField] private AudioClip impactSound;
+        [SerializeField] private AudioClip reloadSound;
         private Vector3 origin;
         private bool busy;
         private float phase;
 
-        private void Start() { origin = cargo.position; }
+        private void Start()
+        {
+            origin = cargo.position;
+            trolleyOffset = trolley.position - origin;
+            hookOffset = hook.position - origin;
+            slingOffset = sling.position - origin;
+            cable.enabled = false;
+            SyncHardware(origin);
+        }
+
+        private void SyncHardware(Vector3 anchor)
+        {
+            trolley.position = anchor + trolleyOffset;
+            hook.position = anchor + hookOffset;
+            sling.position = anchor + slingOffset;
+        }
 
         public void Tick(bool interact)
         {
@@ -32,9 +55,7 @@ namespace EinabMan.Level04
             {
                 phase += Time.deltaTime * Mathf.PI * 2f / period;
                 cargo.position = origin + Vector3.right * (Mathf.Sin(phase) * travel);
-                cable.enabled = true;
-                cable.SetPosition(0, cargo.position + Vector3.up * 1.9f);
-                cable.SetPosition(1, cargo.position + Vector3.up * 1.3f);
+                SyncHardware(cargo.position);
                 status.text = boss.IsShielded ? "RELEASE [E]" : "SHIELD DOWN";
             }
             bool near = Vector2.Distance(player.transform.position, releaseConsole.position) < 1.65f;
@@ -46,11 +67,27 @@ namespace EinabMan.Level04
             else hud.HideInteraction();
         }
 
+        // Both warehouse cargo encounters use the same original break sequence.
+        internal IEnumerator PlayCrateBreak(SpriteRenderer visual)
+        {
+            if (!visual || crateBreakFrames == null || crateBreakFrames.Length == 0)
+            {
+                yield return new WaitForSeconds(.2f);
+                yield break;
+            }
+            foreach (var frame in crateBreakFrames)
+            {
+                if (frame) visual.sprite = frame;
+                yield return new WaitForSeconds(.065f);
+            }
+        }
+
         private IEnumerator Release()
         {
             busy = true;
+            releaseConsole.GetComponent<SpriteRenderer>().sprite = buttonPressed;
             if (AudioManager.Instance) AudioManager.Instance.PlaySFX(releaseSound);
-            cable.enabled = false;
+            sling.gameObject.SetActive(false);
             status.text = "RELEASED";
             Vector3 start = cargo.position;
             Vector3 landing = new Vector3(start.x, boss.transform.position.y + 1.15f, start.z);
@@ -67,11 +104,19 @@ namespace EinabMan.Level04
                 status.text = "SHIELD DOWN";
             }
             else status.text = "MISSED - RELOADING";
+            var cargoVisual = cargo.GetComponent<SpriteRenderer>();
+            Sprite original = cargoVisual.sprite;
+            yield return PlayCrateBreak(cargoVisual);
             cargo.gameObject.SetActive(false);
-            yield return new WaitForSeconds(1.4f);
+            cargoVisual.sprite = original;
+            if (boss.IsActive && AudioManager.Instance) AudioManager.Instance.PlaySFX(reloadSound);
+            yield return new WaitForSeconds(1.0f);
             cargo.position = origin;
+            SyncHardware(origin);
+            sling.gameObject.SetActive(true);
             cargo.gameObject.SetActive(true);
             status.text = "RELEASE [E]";
+            releaseConsole.GetComponent<SpriteRenderer>().sprite = buttonReady;
             busy = false;
         }
     }

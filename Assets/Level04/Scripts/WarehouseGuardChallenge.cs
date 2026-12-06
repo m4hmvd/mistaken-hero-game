@@ -14,39 +14,40 @@ namespace EinabMan.Level04
         [SerializeField] private EinabHud hud;
         [SerializeField] private EnemyHealth runner;
         [SerializeField] private EnemyHealth lookout;
+        [SerializeField] private Transform firstButton;
+        [SerializeField] private Transform firstCargo;
+        [SerializeField] private GameObject firstSupport;
+        [SerializeField] private Sprite buttonPressed;
+        [SerializeField] private Sprite shotSprite;
+        [SerializeField] private AudioClip shotSound;
+        [SerializeField] private EnemyHealth secondButton;
+        [SerializeField] private Transform secondDeck;
         [SerializeField] private Tilemap floor;
-        [SerializeField] private Transform bridgeControl;
-        [SerializeField] private Transform cargoControl;
-        [SerializeField] private Transform cargo;
-        [SerializeField] private GameObject cargoSupport;
-        [SerializeField] private TextMesh bridgeLabel;
-        [SerializeField] private TextMesh cargoLabel;
-        [SerializeField] private Sprite onSprite;
+        [SerializeField] private PhysicsMaterial2D frictionlessMaterial;
+        [SerializeField] private TileBase leftBankEdge;
+        [SerializeField] private TileBase rightBankEdge;
+        [SerializeField] private TextMesh firstLabel;
+        [SerializeField] private TextMesh secondLabel;
         [SerializeField] private AudioClip warning;
         [SerializeField] private AudioClip machinery;
         [SerializeField] private AudioClip success;
 
-        private readonly Vector3Int[] bridgeCells = {
-            new Vector3Int(-6,-4,0), new Vector3Int(-5,-4,0), new Vector3Int(-4,-4,0)
-        };
-        private TileBase[] bridgeTiles;
-        private Vector3 runnerHome, cargoHome;
-        private bool bridgeOpen, busy, revealed, cargoBusy;
-        private float resetAt, nextRush;
+        [SerializeField] private AudioClip buttonSound;
+        [SerializeField] private AudioClip crateImpactSound;
+        [SerializeField] private AudioClip hingeSound;
+        [SerializeField] private AudioClip fallSound;
+        private bool busy, secondSolved, secondGuardActive, pitFallPending;
+        private WarehouseEnemy secondGuardAttack;
+        private BoxCollider2D deckCollider, buttonHitbox;
         private Rigidbody2D playerBody;
+        private float nextRush;
         private Collider2D playerCollider;
-        private Coroutine secondAttack;
         public bool IsComplete => runner.isDead && lookout.isDead;
 
         private void Start()
         {
-            runnerHome = runner.transform.position;
-            cargoHome = cargo.position;
-            playerBody = player.GetComponent<Rigidbody2D>();
             playerCollider = player.GetComponent<Collider2D>();
-            bridgeTiles = new TileBase[bridgeCells.Length];
-            for (int i = 0; i < bridgeCells.Length; i++)
-                bridgeTiles[i] = floor.GetTile(bridgeCells[i]);
+            playerBody = player.GetComponent<Rigidbody2D>();
 
             foreach (var guard in new[] { runner, lookout })
             {
@@ -54,188 +55,228 @@ namespace EinabMan.Level04
                 foreach (var col in player.GetComponentsInChildren<Collider2D>())
                     Physics2D.IgnoreCollision(guard.GetComponent<Collider2D>(), col);
             }
-            cargoControl.gameObject.SetActive(false);
-            cargoLabel.text = "CONTROL LOCKED";
+            secondGuardAttack = lookout.GetComponent<WarehouseEnemy>();
+            secondButton.IsInvulnerable = true;
+            // A child collider is visible to AirPunchProjectile.GetComponentInParent,
+            // but not to basic or super punches, which use GetComponent on the hitbox.
+            var hitbox = new GameObject("Air Punch Button Hitbox");
+            hitbox.transform.SetParent(secondButton.transform, false);
+            buttonHitbox = hitbox.AddComponent<BoxCollider2D>();
+            buttonHitbox.offset = new Vector2(0f, .5f);
+            buttonHitbox.size = new Vector2(.75f, .95f);
+            foreach (var col in player.GetComponentsInChildren<Collider2D>())
+                Physics2D.IgnoreCollision(buttonHitbox, col);
+
+            secondDeck.gameObject.layer = LayerMask.NameToLayer("Ground");
+            deckCollider = secondDeck.gameObject.AddComponent<BoxCollider2D>();
+            deckCollider.offset = new Vector2(2f, -.12f);
+            deckCollider.size = new Vector2(4f, .24f);
+            deckCollider.sharedMaterial = frictionlessMaterial;
+            deckCollider.usedByEffector = true;
+            var effector = secondDeck.gameObject.AddComponent<PlatformEffector2D>();
+            effector.useOneWay = true;
+            effector.useSideFriction = false;
+            effector.useSideBounce = false;
+
+            // Five-cell opening, capped using the original warehouse floor-edge tiles.
+            for (int x = 13; x <= 17; x++)
+                floor.SetTile(new Vector3Int(x, -4, 0), null);
+            floor.SetTile(new Vector3Int(12, -4, 0), leftBankEdge);
+            floor.SetTile(new Vector3Int(18, -4, 0), rightBankEdge);
+            floor.GetComponent<TilemapCollider2D>().ProcessTilemapChanges();
+            floor.GetComponent<CompositeCollider2D>().GenerateGeometry();
+            secondLabel.text = "L - AIR PUNCH";
+            Physics2D.SyncTransforms();
         }
 
         public void Tick(bool interact)
         {
             if (!runner.isDead)
             {
-                hud.SetObjective("Bait the charging guard - use the bridge");
-                bool near = Near(bridgeControl, 2f);
-                if (near)
-                {
-                    hud.ShowInteraction("E - Retract bridge");
-                    if (interact && !bridgeOpen)
-                    {
-                        SetBridge(true);
-                        resetAt = Time.time + 2.2f;
-                        Play(machinery);
-                    }
-                }
-                else hud.HideInteraction();
-
-                if (bridgeOpen && Time.time >= resetAt) SetBridge(false);
-                if (!busy && Time.time >= nextRush &&
-                    player.transform.position.x > 39f && player.transform.position.x < 45f)
-                    StartCoroutine(Rush());
+                hud.SetObjective("Dodge the shot near the red button");
+                hud.HideInteraction();
+                if (!busy && Time.time >= nextRush && InFirstEncounter())
+                    StartCoroutine(FirstShot());
                 return;
             }
 
             if (!lookout.isDead)
             {
-                if (player.transform.position.x < 48.1f)
+                hud.HideInteraction();
+                secondButton.IsInvulnerable = false;
+                if (!secondGuardActive && !secondSolved)
                 {
-                    hud.SetObjective("Collect the cell and jump across the gap");
-                    hud.HideInteraction();
-                    return;
+                    secondGuardActive = true;
+                    if (secondGuardAttack) secondGuardAttack.enabled = true;
                 }
-                if (!revealed)
-                {
-                    hud.SetObjective("Dodge the lookout's attack to reveal control");
-                    hud.HideInteraction();
-                    if (secondAttack == null && Time.time >= nextRush &&
-                        Mathf.Abs(player.transform.position.x - lookout.transform.position.x) < 3.5f)
-                        secondAttack = StartCoroutine(LookoutAttack());
-                }
-                else
-                {
-                    hud.SetObjective("Use the cargo control to stun the lookout");
-                    if (Near(cargoControl, 2f) && !cargoBusy)
-                    {
-                        hud.ShowInteraction("E - Release cargo");
-                        if (interact) StartCoroutine(CargoDrop());
-                    }
-                    else hud.HideInteraction();
-                }
+                hud.SetObjective(secondSolved ? "Catwalk opening" : "Jump and Air Punch the button [L]");
+                if (secondButton.isDead && !secondSolved)
+                    StartCoroutine(OpenSecondCatwalk());
             }
         }
 
         private void Update()
         {
-            // The pit is a cartoon platforming obstacle, not a life-consuming dead end.
-            if (!player.IsKnockedOut && player.transform.position.y < -43.4f &&
-                player.transform.position.x > 39f && player.transform.position.x < 55f)
+            if (!playerBody) return;
+            if (player.IsKnockedOut)
             {
-                Vector2 safe = new Vector2(43.6f, -41.61f);
-                playerBody.position = safe;
-                player.transform.position = safe;
-                playerBody.velocity = Vector2.zero;
-                Physics2D.SyncTransforms();
+                pitFallPending = false;
+                return;
+            }
+            int cellX = floor.WorldToCell(player.transform.position).x;
+            if (cellX >= 13 && cellX <= 17 && player.transform.position.y < -43.4f)
+                pitFallPending = true;
+
+            // TakeDamage owns the life counter and checkpoint respawn. Keep the
+            // request pending through temporary hurt protection, then stop on KO.
+            if (pitFallPending)
+            {
+                player.TakeDamage(player.CurrentHealth);
+                if (player.IsKnockedOut)
+                {
+                    pitFallPending = false;
+                    Play(fallSound);
+                }
             }
         }
 
-        private IEnumerator Rush()
+        // An arcade projectile follows the visible lane; no physical weapon simulation.
+        private bool InFirstEncounter()
+        {
+            float x = player.transform.position.x;
+            return !player.IsKnockedOut && x > firstButton.position.x + .5f &&
+                x < runner.transform.position.x - .65f;
+        }
+
+        private IEnumerator FirstShot()
         {
             busy = true;
             var visual = runner.GetComponent<SpriteRenderer>();
+            var anim = runner.GetComponent<Animator>();
             visual.flipX = true;
             visual.color = new Color(1f, .65f, .35f);
-            bridgeLabel.text = "GET READY";
+            firstLabel.text = "GET READY";
+            anim.Play("Attack", 0, 0f);
             Play(warning);
-            yield return new WaitForSeconds(.65f);
+            yield return new WaitForSeconds(.8f);
             visual.color = Color.white;
-            bridgeLabel.text = "RETRACT [E]";
-            runner.GetComponent<Animator>().Play("Attack", 0, 0f);
-            bool tagged = false;
-            while (runner.transform.position.x > 42.2f)
+            if (player.IsKnockedOut)
             {
-                runner.transform.position += Vector3.left * (5.5f * Time.deltaTime);
-                float x = runner.transform.position.x;
-                if (bridgeOpen && x > 45.3f && x < 47.9f)
+                anim.Play("Idle", 0, 0f);
+                busy = false;
+                yield break;
+            }
+            firstLabel.text = "DODGE!";
+            Play(shotSound);
+            var shot = new GameObject("FirstGuard Arcade Shot");
+            var sprite = shot.AddComponent<SpriteRenderer>();
+            sprite.sprite = shotSprite;
+            sprite.sortingLayerName = "Player";
+            sprite.sortingOrder = 2;
+            Vector3 target = firstButton.GetComponent<SpriteRenderer>().bounds.center;
+            Vector3 origin = new Vector3(runner.transform.position.x - .6f, target.y, target.z);
+            shot.transform.position = origin;
+            bool blocked = false;
+            for (float t = 0; t < 1.15f; t += Time.deltaTime)
+            {
+                Vector3 prev = shot.transform.position;
+                shot.transform.position = Vector3.Lerp(origin, target, Mathf.Clamp01(t / 1.15f));
+                Bounds body = playerCollider.bounds;
+                if (!player.IsKnockedOut && target.y >= body.min.y && target.y <= body.max.y &&
+                    body.min.x <= prev.x && body.max.x >= shot.transform.position.x)
                 {
-                    runner.IsInvulnerable = false;
-                    runner.TakeDamage(runner.maxHealth);
-                    runner.GetComponent<Collider2D>().enabled = false;
-                    bridgeLabel.text = "JUMP ACROSS";
-                    resetAt = float.PositiveInfinity;
-                    Play(success);
-                    Vector3 start = runner.transform.position;
-                    for (float t = 0; t < .3f; t += Time.deltaTime)
-                    {
-                        runner.transform.position = start + Vector3.down * (t * 7f);
-                        yield return null;
-                    }
-                    runner.gameObject.SetActive(false);
-                    busy = false;
-                    yield break;
-                }
-                if (!tagged && playerCollider.bounds.SqrDistance(runner.transform.position + Vector3.up) < .35f)
-                {
-                    tagged = true;
                     player.TakeDamage(1);
+                    blocked = true;
+                    break;
                 }
                 yield return null;
             }
-            yield return new WaitForSeconds(.55f);
-            runner.transform.position = runnerHome;
-            runner.GetComponent<Animator>().Play("Idle", 0, 0f);
-            bridgeLabel.text = "BRIDGE [E]";
-            nextRush = Time.time + 1.25f;
+            Destroy(shot);
+            anim.Play("Idle", 0, 0f);
+            if (!blocked && !player.IsKnockedOut)
+            {
+                yield return FirstCargoDrop();
+            }
+            else
+            {
+                firstLabel.text = "TRY AGAIN";
+                nextRush = Time.time + 1.25f;
+            }
             busy = false;
         }
 
-        private IEnumerator LookoutAttack()
+        private IEnumerator FirstCargoDrop()
         {
-            var visual = lookout.GetComponent<SpriteRenderer>();
-            var anim = lookout.GetComponent<Animator>();
-            visual.color = new Color(1f,.65f,.35f);
-            visual.flipX = player.transform.position.x < lookout.transform.position.x;
-            Play(warning);
-            anim.Play("Attack", 0, 0f);
-            yield return new WaitForSeconds(.9f);
-            visual.color = Color.white;
-            bool dodged = player.transform.position.y > lookout.transform.position.y + .75f ||
-                          Mathf.Abs(player.transform.position.x - lookout.transform.position.x) > 2.2f;
-            if (dodged)
-            {
-                revealed = true;
-                cargoControl.gameObject.SetActive(true);
-                cargoLabel.text = "CARGO [E]";
-                Play(success);
-            }
-            else player.TakeDamage(1);
-            anim.Play("Idle", 0, 0f);
-            nextRush = Time.time + 1.2f;
-            secondAttack = null;
-        }
-
-        private IEnumerator CargoDrop()
-        {
-            cargoBusy = true;
-            if (cargoSupport) cargoSupport.SetActive(false);
-            cargoLabel.text = "RELEASED";
+            firstButton.GetComponent<SpriteRenderer>().sprite = buttonPressed;
+            firstLabel.text = "PRESSED";
+            Play(buttonSound);
+            if (firstSupport) firstSupport.SetActive(false);
             Play(machinery);
-            Vector3 end = cargoHome + Vector3.down * 2.5f;
+            Vector3 start = firstCargo.position;
+            Vector3 end = start + Vector3.down * 2.5f;
             for (float t = 0; t < .45f; t += Time.deltaTime)
             {
-                cargo.position = Vector3.Lerp(cargoHome, end, t / .45f);
+                firstCargo.position = Vector3.Lerp(start, end, t / .45f);
                 yield return null;
             }
-            // Arcade-style stun and defeat, using the existing knockout animation.
+            firstCargo.position = end;
+            Play(crateImpactSound);
+            // Existing non-graphic arcade knockout state.
+            runner.IsInvulnerable = false;
+            runner.TakeDamage(runner.maxHealth);
+            runner.GetComponent<Collider2D>().enabled = false;
+            firstLabel.text = "ONLINE";
+            Play(success);
+            // Reuse the exact six-frame boss cargo effect, keeping the puzzle unchanged.
+            var cargoVisual = firstCargo.GetComponent<SpriteRenderer>();
+            var crane = FindObjectOfType<WarehouseCrane>();
+            if (crane && cargoVisual)
+            {
+                int originalOrder = cargoVisual.sortingOrder;
+                Sprite original = cargoVisual.sprite;
+                cargoVisual.sortingOrder = 2;
+                yield return crane.PlayCrateBreak(cargoVisual);
+                firstCargo.gameObject.SetActive(false);
+                cargoVisual.sprite = original;
+                cargoVisual.sortingOrder = originalOrder;
+            }
+            else
+            {
+                yield return new WaitForSeconds(.2f);
+                firstCargo.gameObject.SetActive(false);
+            }
+        }
+
+        private IEnumerator OpenSecondCatwalk()
+        {
+            secondSolved = true;
+            buttonHitbox.enabled = false;
+            secondLabel.text = "OPENING";
+            Play(buttonSound);
+            Play(hingeSound);
+            secondButton.GetComponent<SpriteRenderer>().sprite = buttonPressed;
+            if (secondGuardAttack) secondGuardAttack.enabled = false;
+            // Keep the rotating deck solid when open; no walking through the visible hinge.
+            deckCollider.usedByEffector = false;
+            yield return new WaitForSeconds(.1f);
+            var guardCollider = lookout.GetComponent<Collider2D>();
+            guardCollider.enabled = false;
+            Vector3 start = lookout.transform.position;
+            // Stylized platformer animation: rotate the sprite and slide the NPC out of view.
+            for (float t = 0; t < .45f; t += Time.deltaTime)
+            {
+                float progress = Mathf.Clamp01(t / .45f);
+                secondDeck.localRotation = Quaternion.Euler(0f, 0f, -90f * progress);
+                lookout.transform.position = start + Vector3.down * (progress * progress * 4.5f);
+                yield return null;
+            }
+            secondDeck.localRotation = Quaternion.Euler(0f, 0f, -90f);
             lookout.IsInvulnerable = false;
             lookout.TakeDamage(lookout.maxHealth);
-            lookout.GetComponent<Collider2D>().enabled = false;
-            cargo.position = cargoHome;
-            cargo.gameObject.SetActive(false);
-            cargoControl.GetComponent<SpriteRenderer>().sprite = onSprite;
-            cargoLabel.text = "ONLINE";
+            lookout.gameObject.SetActive(false);
+            secondLabel.text = "ONLINE";
             Play(success);
         }
-
-        private void SetBridge(bool open)
-        {
-            bridgeOpen = open;
-            for (int i = 0; i < bridgeCells.Length; i++)
-                floor.SetTile(bridgeCells[i], open ? null : bridgeTiles[i]);
-            var tileCollider = floor.GetComponent<TilemapCollider2D>();
-            if (tileCollider) tileCollider.ProcessTilemapChanges();
-            Physics2D.SyncTransforms();
-        }
-
-        private bool Near(Transform target, float distance) =>
-            Vector2.Distance(playerCollider.bounds.center, target.position) < distance;
 
         private static void Play(AudioClip clip)
         {
