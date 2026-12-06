@@ -26,6 +26,7 @@ namespace EinabMan.UI
 
         private int bossMax;
         private int? defaultObjectiveMaxSize;
+        private int lastDashCooldown = -1;
         private int lastCooldown = -1;
         private int lastAirPunchCooldown = -1;
         private static readonly Color spentTint = new Color(0.55f, 0.49f, 0.57f, 0.36f);
@@ -67,7 +68,7 @@ namespace EinabMan.UI
             if (bossFill) bossFill.sprite = final ? tamerFill : faresFill;
             SetObjective(openingObjective);
             SetPlayerHealth(maxPlayerHealth);
-            SetDashReady(true);
+            SetDashCooldown(0f);
             SetSuperPunchCooldown(0f);
             HideBoss();
             HideInteraction();
@@ -134,10 +135,17 @@ namespace EinabMan.UI
                 if (hearts[i]) hearts[i].sprite = i < current ? heartFull : heartEmpty;
         }
 
-        public void SetDashReady(bool ready)
+        public void SetDashCooldown(float remainingSeconds)
         {
-            if (dashIcon) dashIcon.color = ready ? Color.white : spentTint;
-            if (dashState) dashState.gameObject.SetActive(!ready);
+            int seconds = Mathf.CeilToInt(Mathf.Max(0f, remainingSeconds));
+            if (seconds == lastDashCooldown) return;
+            lastDashCooldown = seconds;
+            if (dashIcon) dashIcon.color = seconds == 0 ? Color.white : spentTint;
+            if (dashState)
+            {
+                dashState.text = seconds > 0 ? seconds + "s" : string.Empty;
+                dashState.gameObject.SetActive(seconds > 0);
+            }
         }
 
         // Pass remaining gameplay time so the HUD follows pause and checkpoint resets.

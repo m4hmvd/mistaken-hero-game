@@ -26,7 +26,7 @@ public class PlayerAbilities : MonoBehaviour
     [Header("Air Dash (Shift)")]
     public float dashSpeed = 14f;
     public float dashDuration = 0.18f;
-    public float dashCooldown = 0.8f;
+    [Min(0f)] public float dashCooldown = 1.5f;
 
     [Header("Level Unlocks")]
     public bool allowSuperPunch = true;
@@ -50,6 +50,7 @@ public class PlayerAbilities : MonoBehaviour
 
     public bool CanPunch => Time.time >= nextPunchTime;
     public bool IsAirPunching => Time.time < airPunchEndsAt;
+    private bool CanAirDash => allowAirDash && !isDashing && Time.time >= nextDashTime;
 
     Animator anim;
     Rigidbody2D rb;
@@ -110,7 +111,7 @@ public class PlayerAbilities : MonoBehaviour
         }
 
         // Shift = Air Dash
-        if (allowAirDash && Input.GetKeyDown(KeyCode.LeftShift) && Time.time >= nextDashTime && !isDashing)
+        if (CanAirDash && Input.GetKeyDown(KeyCode.LeftShift))
         {
             StartCoroutine(Dash());
         }
@@ -119,6 +120,7 @@ public class PlayerAbilities : MonoBehaviour
     private void LateUpdate()
     {
         if (!hud) return;
+        if (allowAirDash) hud.SetDashCooldown(nextDashTime - Time.time);
         if (allowSuperPunch) hud.SetSuperPunchCooldown(nextSuperTime - Time.time);
         if (airPunchSprite) hud.SetAirPunchCooldown(nextAirPunchTime - Time.time);
     }
