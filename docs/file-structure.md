@@ -58,7 +58,7 @@ Assets/
 
 ### 5. Characters (`Assets/Characters/`)
 - All assets for a specific character live inside `Assets/Characters/[CharacterName]/`:
-  - `Assets/Characters/[CharacterName]/Sprites/`: 64-bit sprite sheets (`.png`) generated from [AI Art Prompt System](art-prompt.md).
+  - `Assets/Characters/[CharacterName]/Sprites/`: 64-bit sprite sheets (`.png`).
   - `Assets/Characters/[CharacterName]/Animations/`: Animation clips (`.anim`) and Animator controllers (`.controller`).
   - `Assets/Characters/[CharacterName]/`: Assembled character Prefabs (`.prefab`).
 - Ensure texture import settings in Unity adhere to project-wide best practices:
@@ -71,7 +71,6 @@ Assets/
   - Sprite Editor Slicing: `Grid By Cell Count` with Pivot set to `Bottom`
 
 ### 6. Environments (`Assets/Environment/`)
-- When generating modular tilesets, parallax backgrounds, or level props using AI, follow the unified XML prompt template in [Environment Art Prompt System](environment-prompt.md).
 - Save tileset palettes inside `Assets/Environment/Tilesets/`, parallax layers inside `Assets/Environment/Backgrounds/`, and props inside `Assets/Environment/Props/`.
 - Maintain identical `PPU = 64` across all environment tiles so platforms align 1:1 with the 64x64 Unity Tilemap Grid and character colliders.
 
