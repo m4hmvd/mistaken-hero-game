@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using UnityEngine;
 
 public class Gate : MonoBehaviour
@@ -6,6 +7,8 @@ public class Gate : MonoBehaviour
     public Sprite openSprite;
     public float openHeight = 3f;
     public float openSpeed = 2f;
+    public Animator animator;
+    [SerializeField] private string openTrigger = "Open";
 
     [SerializeField] private Sprite[] openingFrames = Array.Empty<Sprite>();
     [SerializeField, Min(0.01f)] public float openingDuration = 0.8f;
@@ -32,16 +35,33 @@ public class Gate : MonoBehaviour
         openingFrames = new[] { closed, open };
     }
 
+    public void ConfigureOpening(Sprite[] frames, float duration)
+    {
+        if (frames == null || frames.Length == 0) return;
+        openingFrames = frames;
+        openSprite = frames[frames.Length - 1];
+        openingDuration = Mathf.Max(0.01f, duration);
+    }
+
     private void Start()
     {
         blocker = GetComponent<Collider2D>();
         spriteRenderer = GetComponent<SpriteRenderer>();
+        if (!animator) animator = GetComponent<Animator>();
         openPosition = transform.position + Vector3.up * openHeight;
     }
 
     public void Open()
     {
         if (isOpen || isAnimating || isSliding) return;
+
+        if (animator)
+        {
+            isAnimating = true;
+            animator.SetTrigger(openTrigger);
+            StartCoroutine(FinishAnimatorOpen());
+            return;
+        }
 
         if (openingHinge)
         {
@@ -73,6 +93,8 @@ public class Gate : MonoBehaviour
 
     private void Update()
     {
+        if (animator) return;
+
         if (isAnimating)
         {
             elapsed += Time.deltaTime;
@@ -119,6 +141,13 @@ public class Gate : MonoBehaviour
             if (transform.position == openPosition)
                 isSliding = false;
         }
+    }
+
+    private IEnumerator FinishAnimatorOpen()
+    {
+        yield return new WaitForSeconds(openingDuration);
+        isAnimating = false;
+        UnblockPassage();
     }
 
     private void BeginRolling()

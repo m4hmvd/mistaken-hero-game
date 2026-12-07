@@ -3,13 +3,15 @@ using UnityEngine;
 public class CameraFollow : MonoBehaviour
 {
     [SerializeField] private Transform target;
-    [SerializeField] private float cameraSpeed = 5f;
+    [SerializeField] private float smoothTime = 0.16f;
+    [SerializeField] private float horizontalOffset = 0f;
 
     [SerializeField] private float minX = -100f;
     [SerializeField] private float maxX = 100f;
     [SerializeField] private float minY = -100f;
     [SerializeField] private float maxY = 100f;
 
+    private Vector2 followVelocity;
     private float shakeTime;
     private float shakeDuration;
     private float shakeStrength;
@@ -18,12 +20,15 @@ public class CameraFollow : MonoBehaviour
     {
         if (target == null) return;
 
-        Vector2 newPosition = Vector2.Lerp(transform.position, target.position, cameraSpeed * Time.deltaTime);
+        Vector2 goal = new Vector2(
+            Mathf.Clamp(target.position.x + horizontalOffset, minX, maxX),
+            Mathf.Clamp(target.position.y, minY, maxY));
 
-        float clampX = Mathf.Clamp(newPosition.x, minX, maxX);
-        float clampY = Mathf.Clamp(newPosition.y, minY, maxY);
+        Vector2 newPosition = Vector2.SmoothDamp(
+            transform.position, goal, ref followVelocity, smoothTime,
+            Mathf.Infinity, Time.deltaTime);
 
-        Vector3 finalPosition = new Vector3(clampX, clampY, -10f);
+        Vector3 finalPosition = new Vector3(newPosition.x, newPosition.y, -10f);
 
         if (shakeTime > 0f)
         {
@@ -51,12 +56,18 @@ public class CameraFollow : MonoBehaviour
         maxX = value;
     }
 
+    public void SetHorizontalOffset(float value)
+    {
+        horizontalOffset = value;
+    }
+
     public void SnapToTarget()
     {
         if (target == null) return;
 
+        followVelocity = Vector2.zero;
         transform.position = new Vector3(
-            Mathf.Clamp(target.position.x, minX, maxX),
+            Mathf.Clamp(target.position.x + horizontalOffset, minX, maxX),
             Mathf.Clamp(target.position.y, minY, maxY),
             -10f);
     }

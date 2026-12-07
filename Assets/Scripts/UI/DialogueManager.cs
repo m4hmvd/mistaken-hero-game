@@ -35,6 +35,12 @@ public class DialogueManager : MonoBehaviour
     public RectTransform bubbleTail;
     public Transform speakerAnchor;
     public Image portraitImage;
+    [Tooltip("Portrait used by far-away barks, such as Dr. Bayram on the communicator.")]
+    public Sprite farSpeakerPortrait;
+    [Tooltip("Show the line portrait only when the speaker is at least this far from the player. 0 = always.")]
+    public float portraitFarDistance = 0f;
+    [Tooltip("Pixels to move the name and line text right when the portrait is visible.")]
+    public float portraitTextInset = 0f;
     public TMP_Text nameText;
     public TMP_Text lineText;
     [SerializeField] private TMP_Text advanceText;
@@ -74,7 +80,9 @@ public class DialogueManager : MonoBehaviour
     float activeBubbleOffset;
     GameObject barkObject;
     RectTransform barkRect;
+    RectTransform barkTail;
     TMP_Text barkText;
+    Image barkPortrait;
     CanvasGroup barkGroup;
     Transform barkTarget;
     Coroutine barkRoutine;
@@ -82,6 +90,8 @@ public class DialogueManager : MonoBehaviour
     bool isPlaying = false;
     bool isTyping = false;
     Coroutine typingRoutine;
+    Vector2 nameTextBasePos, lineTextBasePos, nameTextBaseSize, lineTextBaseSize;
+    bool textBaseCaptured;
 
     public bool IsPlaying => isPlaying;
 
@@ -131,6 +141,13 @@ public class DialogueManager : MonoBehaviour
             Debug.LogWarning("No dialogue lines! Fill them in on " + name);
             return;
         }
+
+        if (barkRoutine != null)
+        {
+            StopCoroutine(barkRoutine);
+            barkRoutine = null;
+        }
+        if (barkObject) barkObject.SetActive(false);
 
         isPlaying = true;
         dialogueStartFrame = Time.frameCount;
@@ -194,13 +211,38 @@ public class DialogueManager : MonoBehaviour
         UpdateBubblePosition();
     }
 
-    public void ShowBark(Transform speaker, string text, Color color, float duration = -1f)
+    public void ShowBark(Transform speaker, string text, Color color, float duration = -1f, bool compact = false)
     {
         if (!speaker || string.IsNullOrWhiteSpace(text)) return;
         if (isPlaying) return;
 
         EnsureBarkBubble();
         if (!barkObject || !barkText) return;
+
+        bool farBayram = !compact && farSpeakerPortrait && speaker.name.ToLowerInvariant().Contains("bayram") &&
+            (!speakerAnchor || Vector2.Distance(speaker.position, speakerAnchor.position) >= portraitFarDistance);
+
+        if (barkPortrait)
+        {
+            barkPortrait.sprite = farSpeakerPortrait;
+            barkPortrait.enabled = farBayram;
+        }
+
+        if (compact && !barkTail && bubbleTail)
+        {
+            barkTail = Instantiate(bubbleTail, barkRect, false);
+            barkTail.name = "Bark Tail";
+            barkTail.sizeDelta = new Vector2(20f, 14f);
+        }
+        if (barkTail) barkTail.gameObject.SetActive(compact);
+
+        RectTransform barkTextRect = barkText.rectTransform;
+        barkTextRect.offsetMin = compact ? new Vector2(8f, 4f) : new Vector2(farBayram ? 88f : 18f, 10f);
+        barkTextRect.offsetMax = compact ? new Vector2(-8f, -4f) : new Vector2(-18f, -10f);
+        barkText.fontSize = compact ? 22f : 24f;
+        barkRect.sizeDelta = compact
+            ? new Vector2(Mathf.Max(92f, Mathf.Ceil(barkText.GetPreferredValues(text).x) + 24f), 42f)
+            : new Vector2(barkWidth, barkHeight);
 
         barkTarget = speaker;
         barkText.text = text;
@@ -257,6 +299,20 @@ public class DialogueManager : MonoBehaviour
         barkText.enableWordWrapping = true;
         barkText.overflowMode = TextOverflowModes.Overflow;
         barkText.raycastTarget = false;
+
+        GameObject portraitObject = new GameObject("Bark Portrait", typeof(RectTransform), typeof(Image));
+        portraitObject.transform.SetParent(barkObject.transform, false);
+        RectTransform portraitRect = portraitObject.GetComponent<RectTransform>();
+        portraitRect.anchorMin = new Vector2(0f, 0.5f);
+        portraitRect.anchorMax = new Vector2(0f, 0.5f);
+        portraitRect.pivot = new Vector2(0f, 0.5f);
+        portraitRect.anchoredPosition = new Vector2(14f, 0f);
+        portraitRect.sizeDelta = new Vector2(64f, 64f);
+
+        barkPortrait = portraitObject.GetComponent<Image>();
+        barkPortrait.preserveAspect = true;
+        barkPortrait.raycastTarget = false;
+        barkPortrait.enabled = false;
     }
 
     IEnumerator HideBark(float duration)
@@ -286,7 +342,8 @@ public class DialogueManager : MonoBehaviour
 
         SpriteRenderer renderer = barkTarget.GetComponentInChildren<SpriteRenderer>();
         float top = renderer && renderer.enabled ? renderer.bounds.max.y : barkTarget.position.y + 2f;
-        Vector3 world = new Vector3(barkTarget.position.x, top + 0.22f, 0f);
+        bool showTail = barkTail && barkTail.gameObject.activeSelf;
+        Vector3 world = new Vector3(barkTarget.position.x, top + (showTail ? 0.10f : 0.22f), 0f);
         Vector3 screen = worldCamera.WorldToScreenPoint(world);
         if (screen.z < 0f) return;
 
@@ -300,6 +357,11 @@ public class DialogueManager : MonoBehaviour
         float clampedX = Mathf.Clamp(local.x, bounds.xMin + halfWidth + bubbleScreenMargin, bounds.xMax - halfWidth - bubbleScreenMargin);
         float clampedY = Mathf.Clamp(local.y + 6f, bounds.yMin + bubbleScreenMargin, bounds.yMax - bark.height - bubbleScreenMargin);
         barkRect.anchoredPosition = new Vector2(clampedX, clampedY);
+        if (showTail)
+        {
+            float tailLimit = halfWidth - 10f;
+            barkTail.anchoredPosition = new Vector2(Mathf.Clamp(local.x - clampedX, -tailLimit, tailLimit), 1f);
+        }
     }
 
     void ShowLine()
@@ -308,12 +370,20 @@ public class DialogueManager : MonoBehaviour
         if (nameText) nameText.text = line.speaker;
         if (lineProgress) lineProgress.text = $"{currentLine + 1} / {lines.Length}";
 
+        bool showPortrait = line.portrait != null;
+        if (showPortrait && portraitFarDistance > 0f && line.speakerTransform && speakerAnchor)
+        {
+            showPortrait = Vector2.Distance(line.speakerTransform.position, speakerAnchor.position)
+                >= portraitFarDistance;
+        }
+
         if (portraitImage)
         {
-            Sprite portrait = line.portrait;
-            portraitImage.sprite = portrait;
-            portraitImage.enabled = portrait != null;
+            portraitImage.sprite = line.portrait;
+            portraitImage.enabled = showPortrait;
         }
+
+        ApplyPortraitLayout(showPortrait);
 
         if (dialogueRect)
         {
@@ -324,6 +394,46 @@ public class DialogueManager : MonoBehaviour
         if (typingRoutine != null) StopCoroutine(typingRoutine);
         typingRoutine = StartCoroutine(TypeLine(line.text));
         UpdateBubblePosition();
+    }
+
+    void ApplyPortraitLayout(bool showPortrait)
+    {
+        if (portraitTextInset <= 0f) return;
+
+        if (!textBaseCaptured)
+        {
+            if (nameText)
+            {
+                nameTextBasePos = nameText.rectTransform.anchoredPosition;
+                nameTextBaseSize = nameText.rectTransform.sizeDelta;
+            }
+            if (lineText)
+            {
+                lineTextBasePos = lineText.rectTransform.anchoredPosition;
+                lineTextBaseSize = lineText.rectTransform.sizeDelta;
+            }
+            textBaseCaptured = true;
+        }
+
+        ApplyInset(nameText, nameTextBasePos, nameTextBaseSize, showPortrait);
+        ApplyInset(lineText, lineTextBasePos, lineTextBaseSize, showPortrait);
+    }
+
+    void ApplyInset(TMP_Text text, Vector2 basePos, Vector2 baseSize, bool show)
+    {
+        if (!text) return;
+
+        RectTransform rect = text.rectTransform;
+        if (show)
+        {
+            rect.sizeDelta = new Vector2(baseSize.x - portraitTextInset, baseSize.y);
+            rect.anchoredPosition = basePos + new Vector2(portraitTextInset * 0.5f, 0f);
+        }
+        else
+        {
+            rect.sizeDelta = baseSize;
+            rect.anchoredPosition = basePos;
+        }
     }
 
     Transform ResolveSpeaker(DialogueLine line)

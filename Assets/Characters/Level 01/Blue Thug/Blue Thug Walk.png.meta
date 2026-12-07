@@ -120,7 +120,7 @@ TextureImporter:
       tessellationDetail: -1
       bones: []
       spriteID: 00000000000000000800000000000000
-      internalID: 0
+      internalID: 6274777953891263241
       vertices: []
       indices: 
       edges: []
@@ -141,7 +141,7 @@ TextureImporter:
       tessellationDetail: -1
       bones: []
       spriteID: 00000000000000000800000000000000
-      internalID: 0
+      internalID: 1563660592485383471
       vertices: []
       indices: 
       edges: []
@@ -162,7 +162,7 @@ TextureImporter:
       tessellationDetail: -1
       bones: []
       spriteID: 00000000000000000800000000000000
-      internalID: 0
+      internalID: -8407213705394774155
       vertices: []
       indices: 
       edges: []
@@ -183,7 +183,7 @@ TextureImporter:
       tessellationDetail: -1
       bones: []
       spriteID: 00000000000000000800000000000000
-      internalID: 0
+      internalID: -1842285386467611334
       vertices: []
       indices: 
       edges: []
@@ -200,14 +200,14 @@ TextureImporter:
     secondaryTextures: []
     nameFileIdTable:
       e1-street-thug-idle_03: 21300008
-      Blue Thug Walk_02: 0
-      Blue Thug Walk_01: 0
-      Blue Thug Walk_03: 0
+      Blue Thug Walk_02: -8407213705394774155
+      Blue Thug Walk_01: 1563660592485383471
+      Blue Thug Walk_03: -1842285386467611334
       e1-street-thug-idle_04: 21300010
       e1-street-thug-idle_05: 21300012
       e1-street-thug-idle_01: 21300004
       e1-street-thug-idle_00: 21300002
-      Blue Thug Walk_00: 0
+      Blue Thug Walk_00: 6274777953891263241
       e1-street-thug-idle_02: 21300006
   spritePackingTag: 
   pSDRemoveMatte: 0

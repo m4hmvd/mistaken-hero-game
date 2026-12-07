@@ -109,9 +109,9 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 408866685
-  m_SortingLayer: 2
+  m_SortingLayer: 7
   m_SortingOrder: 0
-  m_Sprite: {fileID: 21300002, guid: 4739530ddeb951a78db63423c0504834, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 6ca42b76e9e95463a6c63827ffcfb73d, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -132,7 +132,7 @@ Animator:
   m_GameObject: {fileID: 8814874615121936167}
   m_Enabled: 1
   m_Avatar: {fileID: 0}
-  m_Controller: {fileID: 9100000, guid: be84a61a1e585994fae16031e41e1191, type: 2}
+  m_Controller: {fileID: 9100000, guid: e8859bf0526f8d842b26e5950e6439a5, type: 2}
   m_CullingMode: 0
   m_UpdateMode: 0
   m_ApplyRootMotion: 0
@@ -199,10 +199,14 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d88efe6095a5484c8c3fa64be1a38cb0, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   maxHealth: 5
+  maxLives: 3
   hud: {fileID: 0}
+  spriteRenderer: {fileID: 0}
+  hurtSound: {fileID: 8300000, guid: 343345cc3f1b55b49c583ea15a3e0b60, type: 3}
+  knockoutSound: {fileID: 8300000, guid: 46be8505f2465aa6a10b364eb9bf5b29, type: 3}
 --- !u!114 &8814874615121936172
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -220,11 +224,15 @@ MonoBehaviour:
   Spacebar: 32
   L: 97
   R: 100
+  CrouchKey: 115
   groundCheck: {fileID: 8814874613863371594}
   groundCheckRadius: 0.2
   whatIsGround:
     serializedVersion: 2
     m_Bits: 8
+  crouchHeightFactor: 0.58
+  crouchSpeedFactor: 0.45
+  blockJump: 0
 --- !u!114 &8814874615121936173
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -242,6 +250,7 @@ MonoBehaviour:
   superPunchDamage: 2
   superPunchCooldown: 5
   attackOffset: {x: 0.3, y: 0.8}
+  handOffset: {x: 0.55, y: 0.85}
   attackRadius: 0.6
   hitDelay: 0.3
   dashSpeed: 14
@@ -249,6 +258,8 @@ MonoBehaviour:
   dashCooldown: 0.8
   allowSuperPunch: 1
   allowAirDash: 1
+  allowAirPunch: 1
+  blockPunch: 0
   playerMovementScript: PlayerController
   punchSound: {fileID: 8300000, guid: db24b5a6adfe52a9ab60245ed04d4822, type: 3}
   superPunchSound: {fileID: 8300000, guid: b2712f70eadb54a887b7ca73492c5805, type: 3}

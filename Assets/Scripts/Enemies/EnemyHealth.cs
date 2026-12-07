@@ -13,8 +13,11 @@ public class EnemyHealth : MonoBehaviour
     public Gate gateToOpen;
     [HideInInspector] public bool isDead = false;
     [Min(0f)] public float hurtRecoveryDuration = 0.8f;
+    public bool hideOnDeath;
+    [SerializeField, Min(0f)] private float deathPoseDelay = 0.45f;
 
     Animator anim;
+    Rigidbody2D body;
     EnemyHealthBar healthBar;
     GuardLogic guard;
     SpriteRenderer[] spriteRenderers;
@@ -39,6 +42,7 @@ public class EnemyHealth : MonoBehaviour
     {
         currentHealth = maxHealth;
         anim = GetComponent<Animator>();
+        body = GetComponent<Rigidbody2D>();
         guard = GetComponent<GuardLogic>();
         spriteRenderers = GetComponentsInChildren<SpriteRenderer>();
         spriteColors = new Color[spriteRenderers.Length];
@@ -96,10 +100,60 @@ public class EnemyHealth : MonoBehaviour
     {
         isDead = true;
         if (anim) anim.SetTrigger("Die");
+        if (body)
+        {
+            body.velocity = Vector2.zero;
+            body.bodyType = RigidbodyType2D.Kinematic;
+        }
+        StartCoroutine(FreezeDeathPose());
         if (healthBar) healthBar.FadeOut();
         else if (healthBarCanvas) healthBarCanvas.SetActive(false);
         if (gateToOpen != null) gateToOpen.Open();
         Died?.Invoke(this);
+    }
+
+    private System.Collections.IEnumerator FreezeDeathPose()
+    {
+        yield return new WaitForSeconds(deathPoseDelay);
+
+        if (anim)
+        {
+            int dieState = Animator.StringToHash("Die");
+            if (anim.HasState(0, dieState))
+            {
+                anim.Play(dieState, 0, 1f);
+                anim.Update(0f);
+            }
+            anim.enabled = false;
+        }
+
+        foreach (Collider2D collider in GetComponents<Collider2D>())
+            collider.enabled = false;
+
+        if (!hideOnDeath) yield break;
+
+        SpriteRenderer[] renderers = GetComponentsInChildren<SpriteRenderer>(true);
+        Color[] colors = new Color[renderers.Length];
+        for (int i = 0; i < renderers.Length; i++)
+            colors[i] = renderers[i].color;
+
+        const float fadeDuration = 0.35f;
+        for (float time = 0f; time < fadeDuration; time += Time.deltaTime)
+        {
+            float alpha = 1f - Mathf.Clamp01(time / fadeDuration);
+            for (int i = 0; i < renderers.Length; i++)
+            {
+                if (!renderers[i]) continue;
+                Color color = colors[i];
+                color.a = colors[i].a * alpha;
+                renderers[i].color = color;
+            }
+            yield return null;
+        }
+
+        foreach (SpriteRenderer renderer in renderers)
+            if (renderer) renderer.enabled = false;
+        gameObject.SetActive(false);
     }
 }
 
