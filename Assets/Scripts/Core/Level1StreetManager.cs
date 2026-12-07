@@ -1,0 +1,478 @@
+using System.Collections;
+using EinabMan.Items;
+using EinabMan.Player;
+using EinabMan.UI;
+using TMPro;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace EinabMan.Core
+{
+    [DisallowMultipleComponent]
+    public sealed class Level1StreetManager : MonoBehaviour
+    {
+        private enum Stage
+        {
+            Approach,
+            Parkour,
+            Fight,
+            Rescue
+        }
+
+        [Header("Player")]
+        public Transform player;
+        public PlayerController controller;
+        public PlayerHealth health;
+        public PlayerAbilities abilities;
+        public Animator animator;
+        public SpriteRenderer playerRenderer;
+
+        [Header("UI")]
+        public EinabHud hud;
+        public DialogueManager dialogue;
+        public TMP_Text hintText;
+        public GameObject hintPanel;
+        public GameObject pausePanel;
+        public CanvasGroup transitionPanel;
+        public Sprite healthTrack;
+        public Sprite healthFill;
+
+        [Header("Street")]
+        public CameraFollow cameraFollow;
+        public AudioManager audioManager;
+        public AudioClip punchClip;
+        public AudioClip hitClip;
+        public AudioClip knockoutClip;
+        public AudioClip checkpointClip;
+        public AudioClip victoryClip;
+        public AudioClip fallClip;
+        public AudioClip meowClip;
+
+        [Header("Checkpoints")]
+        public Transform startPoint;
+        public Transform parkourPoint;
+        public Transform fightPoint;
+
+        [Header("Market cat")]
+        public MarketCat cat;
+
+        [Header("Fight")]
+        public EnemyHealth[] thugs = new EnemyHealth[0];
+        public Transform shopkeeper;
+        public Animator shopkeeperAnimator;
+
+        private const float InteractRange = 2.05f;
+        private Stage stage = Stage.Approach;
+        private int thugsDefeated;
+        private GrapePickup[] jujubePickups;
+        private int jujubesCollected;
+        private bool rescueStarted;
+        private bool rescueDone;
+        private bool transitioning;
+        private bool paused;
+        private string currentObjective;
+
+        private void Start()
+        {
+            Time.timeScale = 1f;
+
+            if (!player)
+            {
+                GameObject found = GameObject.FindGameObjectWithTag("Player");
+                if (found) player = found.transform;
+            }
+            if (player)
+            {
+                if (!controller) controller = player.GetComponent<PlayerController>();
+                if (!health) health = player.GetComponent<PlayerHealth>();
+                if (!abilities) abilities = player.GetComponent<PlayerAbilities>();
+                if (!animator) animator = player.GetComponent<Animator>();
+                if (!playerRenderer) playerRenderer = player.GetComponent<SpriteRenderer>();
+            }
+
+            if (!hud) hud = FindObjectOfType<EinabHud>();
+            if (!dialogue) dialogue = FindObjectOfType<DialogueManager>();
+            if (!cameraFollow) cameraFollow = FindObjectOfType<CameraFollow>();
+            if (!audioManager) audioManager = AudioManager.Instance;
+            if (!knockoutClip) knockoutClip = Resources.Load<AudioClip>("Level1/knockout");
+
+            if (!cat) cat = FindObjectOfType<MarketCat>();
+
+            if (dialogue)
+            {
+                dialogue.playOnStart = false;
+                if (dialogue.dialogueBox) dialogue.dialogueBox.SetActive(false);
+            }
+
+            if (!player) return;
+
+            if (health)
+            {
+                Vector2 start = startPoint ? (Vector2)startPoint.position : (Vector2)player.position;
+                health.SetCheckpoint(start);
+            }
+
+            if (player && startPoint)
+            {
+                player.position = startPoint.position;
+                Rigidbody2D startBody = player.GetComponent<Rigidbody2D>();
+                if (startBody)
+                {
+                    startBody.position = startPoint.position;
+                    startBody.velocity = Vector2.zero;
+                }
+            }
+
+            if (hud)
+            {
+                hud.SetMaxHealth(health ? health.MaxHealth : 3);
+                if (healthTrack && healthFill) hud.SetHealthBarSprites(healthTrack, healthFill);
+                hud.SetPlayerLives(health ? health.Lives : 3);
+                hud.SetLevel(EinabHud.Stage.AccidentalHero);
+                hud.HideBoss();
+                hud.HideInteraction();
+                HideAdvancedHudSlots();
+                Transform heart = hud.transform.Find("Player/Health icon");
+                if (heart) heart.gameObject.SetActive(false);
+            }
+
+            if (cat && meowClip && !cat.meowClip)
+            {
+                cat.meowClip = meowClip;
+                cat.message = "meow";
+            }
+
+            if (shopkeeperAnimator)
+                shopkeeperAnimator.Play("Frightened", 0, 0f);
+
+            ConfigureThugs();
+
+            jujubePickups = FindObjectsOfType<GrapePickup>();
+            foreach (GrapePickup pickup in jujubePickups)
+                pickup.Collected += CountJujube;
+            if (hud && jujubePickups.Length > 0) hud.SetJujubeCount(0, jujubePickups.Length);
+
+            if (cameraFollow) cameraFollow.SnapToTarget();
+
+            if (pausePanel) pausePanel.SetActive(false);
+            if (transitionPanel) transitionPanel.gameObject.SetActive(false);
+
+            SetObjective("Head down the market street");
+            SetHint("A / D  MOVE     SPACE  JUMP     J  PUNCH");
+        }
+
+        private void ConfigureThugs()
+        {
+            if (thugs == null) return;
+            foreach (EnemyHealth thug in thugs)
+            {
+                if (!thug) continue;
+                thug.ConfigureHealth(2);
+                thug.hurtRecoveryDuration = 0.6f;
+                thug.IsInvulnerable = true;
+                thug.Died += HandleThugDied;
+
+                GuardLogic guard = thug.GetComponent<GuardLogic>();
+                if (guard)
+                {
+                    guard.isActive = false;
+                    guard.moveSpeed = 1.45f;
+                    guard.chaseRange = 7.5f;
+                    guard.attackRange = 1.25f;
+                    guard.attackCooldown = 1.6f;
+                    guard.strikeDuration = 0.55f;
+                    if (guard.warning) guard.warning.enabled = false;
+                }
+            }
+        }
+
+        private void OnDestroy()
+        {
+            if (jujubePickups != null)
+                foreach (GrapePickup pickup in jujubePickups)
+                    if (pickup) pickup.Collected -= CountJujube;
+            if (thugs == null) return;
+            foreach (EnemyHealth thug in thugs)
+                if (thug) thug.Died -= HandleThugDied;
+        }
+
+        private void CountJujube()
+        {
+            jujubesCollected++;
+            if (hud) hud.SetJujubeCount(jujubesCollected, jujubePickups.Length);
+        }
+
+        private void HideAdvancedHudSlots()
+        {
+            if (!hud) return;
+            foreach (string path in new[]
+            {
+                "Abilities/Air Dash slot",
+                "Abilities/Super Punch slot",
+                "Abilities/Air Punch slot"
+            })
+            {
+                Transform slot = hud.transform.Find(path);
+                if (slot) slot.gameObject.SetActive(false);
+            }
+        }
+
+        private void Update()
+        {
+            if (transitioning) return;
+
+            if (Input.GetKeyDown(KeyCode.Escape) && !rescueStarted)
+            {
+                TogglePause();
+                return;
+            }
+            if (paused) return;
+
+            if (!player || (health && health.IsKnockedOut)) return;
+
+            if (health && player.position.y < -2.6f)
+            {
+                health.KnockOut(fallClip);
+                return;
+            }
+
+            if (dialogue && dialogue.IsPlaying) return;
+
+            switch (stage)
+            {
+                case Stage.Approach:
+                    if (player.position.x >= (parkourPoint ? parkourPoint.position.x : 11.15f))
+                        BeginParkour();
+                    break;
+                case Stage.Parkour:
+                    UpdateParkour();
+                    break;
+                case Stage.Fight:
+                    UpdateFight();
+                    break;
+                case Stage.Rescue:
+                    UpdateRescue();
+                    break;
+            }
+        }
+
+        private void BeginParkour()
+        {
+            if (stage == Stage.Parkour) return;
+            stage = Stage.Parkour;
+            SetObjective("Climb over the roadblock");
+            SetHint("JUMP BETWEEN THE STONE LEDGES");
+            if (health && parkourPoint) health.SetCheckpoint(parkourPoint.position);
+            PlaySfx(checkpointClip);
+        }
+
+        private void UpdateParkour()
+        {
+            if (player.position.x > 33.0f)
+                BeginFight();
+        }
+
+        private void BeginFight()
+        {
+            if (stage == Stage.Fight) return;
+            stage = Stage.Fight;
+            SetObjective($"Defeat the thugs (0/{ThugCount})");
+            SetHint("J  -  PUNCH");
+
+            if (health && fightPoint) health.SetCheckpoint(fightPoint.position);
+            PlaySfx(checkpointClip);
+
+            if (thugs != null)
+            {
+                foreach (EnemyHealth thug in thugs)
+                {
+                    if (!thug) continue;
+                    thug.IsInvulnerable = false;
+                    GuardLogic guard = thug.GetComponent<GuardLogic>();
+                    if (guard)
+                    {
+                        guard.isActive = true;
+                        guard.StartFight();
+                    }
+                }
+            }
+
+            if (thugs != null && thugs.Length > 0 && thugs[0] && dialogue)
+                dialogue.ShowBark(thugs[0].transform, "Keep walking, hero.", new Color(1f, 0.62f, 0.5f), 2.1f, compact: true);
+        }
+
+        private void UpdateFight()
+        {
+            if (thugsDefeated >= ThugCount)
+                BeginRescue();
+        }
+
+        private void BeginRescue()
+        {
+            if (stage == Stage.Rescue) return;
+            stage = Stage.Rescue;
+            SetObjective("Help the shopkeeper");
+            SetHint("E  -  HELP THE SHOPKEEPER");
+
+            if (shopkeeperAnimator)
+                shopkeeperAnimator.Play("Idle", 0, 0f);
+        }
+
+        private void UpdateRescue()
+        {
+            if (rescueStarted || rescueDone) return;
+
+            bool near = shopkeeper && Vector2.Distance(player.position, shopkeeper.position) <= InteractRange;
+            if (near)
+            {
+                if (hud) hud.ShowInteraction("Help the shopkeeper");
+                if (Input.GetKeyDown(KeyCode.E))
+                    StartCoroutine(RescueRoutine());
+            }
+            else if (hud)
+            {
+                hud.HideInteraction();
+            }
+        }
+
+        private IEnumerator RescueRoutine()
+        {
+            rescueStarted = true;
+            if (hud) hud.HideInteraction();
+            SetHint(string.Empty);
+            if (controller) controller.enabled = false;
+            if (abilities) abilities.enabled = false;
+
+            Rigidbody2D body = player ? player.GetComponent<Rigidbody2D>() : null;
+            if (body) body.velocity = new Vector2(0f, body.velocity.y);
+
+            if (shopkeeperAnimator)
+            {
+                shopkeeperAnimator.Play("Idle", 0, 0f);
+                shopkeeperAnimator.SetBool("isTalking", true);
+            }
+
+            if (dialogue)
+            {
+                dialogue.lines = new[]
+                {
+                    new DialogueLine
+                    {
+                        speaker = "Shopkeeper",
+                        speakerTransform = shopkeeper,
+                        speakerAnimator = shopkeeperAnimator,
+                        bubbleHeight = 2.05f,
+                        text = "Thanks. Those thugs left a scorpion mark on my crate. I saw their crew head for the rooftops."
+                    },
+                    new DialogueLine
+                    {
+                        speaker = "Einab Man",
+                        speakerTransform = player,
+                        bubbleHeight = 1.65f,
+                        text = "Al-Aqrab. I’ll check the rooftops."
+                    }
+                };
+                dialogue.StartDialogue();
+                yield return new WaitUntil(() => !dialogue.IsPlaying);
+            }
+
+            if (shopkeeperAnimator)
+                shopkeeperAnimator.SetBool("isTalking", false);
+
+            rescueDone = true;
+            rescueStarted = false;
+            transitioning = true;
+            SetObjective("Level complete");
+            SetHint(string.Empty);
+            PlaySfx(victoryClip);
+
+            yield return new WaitForSeconds(Mathf.Max(1.5f, victoryClip ? victoryClip.length : 0f));
+            yield return GoToNextLevel();
+        }
+
+        private IEnumerator GoToNextLevel()
+        {
+            if (transitionPanel)
+            {
+                transitionPanel.gameObject.SetActive(true);
+                transitionPanel.alpha = 0f;
+                float elapsed = 0f;
+                while (elapsed < 0.45f)
+                {
+                    elapsed += Time.deltaTime;
+                    transitionPanel.alpha = Mathf.Clamp01(elapsed / 0.45f);
+                    yield return null;
+                }
+            }
+
+            SceneManager.LoadScene("Level02");
+        }
+
+        private void HandleThugDied(EnemyHealth enemy)
+        {
+            if (!enemy) return;
+            thugsDefeated++;
+
+            GuardLogic guard = enemy.GetComponent<GuardLogic>();
+            if (guard) guard.enabled = false;
+            if (enemy.TryGetComponent(out CapsuleCollider2D capsule))
+            {
+                Bounds bounds = capsule.bounds;
+                RaycastHit2D ground = Physics2D.Raycast(bounds.center, Vector2.down,
+                    bounds.extents.y + 0.1f, LayerMask.GetMask("Ground"));
+                Vector3 position = enemy.transform.position;
+                position.y = ground.collider ? ground.point.y : bounds.min.y;
+                enemy.transform.position = position;
+                if (enemy.TryGetComponent(out Rigidbody2D body)) body.position = position;
+                capsule.enabled = false;
+                if (enemy.TryGetComponent(out Animator thugAnimator))
+                {
+                    thugAnimator.Play("Base Layer.Die", 0, 0f);
+                    thugAnimator.Update(0f);
+                }
+            }
+            PlaySfx(knockoutClip ? knockoutClip : hitClip);
+
+            if (thugsDefeated >= ThugCount)
+            {
+                BeginRescue();
+            }
+            else
+            {
+                SetObjective($"Defeat the thugs ({thugsDefeated}/{ThugCount})");
+            }
+        }
+
+        private int ThugCount => thugs != null && thugs.Length > 0 ? thugs.Length : 2;
+
+        private void TogglePause()
+        {
+            paused = !paused;
+            if (pausePanel) pausePanel.SetActive(paused);
+            Time.timeScale = paused ? 0f : 1f;
+            bool canMove = !paused && (!dialogue || !dialogue.IsPlaying);
+            if (controller) controller.enabled = canMove;
+            if (abilities) abilities.enabled = canMove;
+        }
+
+        private void SetObjective(string text)
+        {
+            if (currentObjective == text) return;
+            currentObjective = text;
+            if (hud) hud.SetObjective(text);
+        }
+
+        private void SetHint(string text)
+        {
+            if (hintText) hintText.text = text;
+            if (hintPanel) hintPanel.SetActive(!string.IsNullOrWhiteSpace(text));
+        }
+
+        private void PlaySfx(AudioClip clip)
+        {
+            if (!clip) return;
+            if (!audioManager) audioManager = AudioManager.Instance;
+            if (audioManager) audioManager.PlaySFX(clip);
+        }
+    }
+}

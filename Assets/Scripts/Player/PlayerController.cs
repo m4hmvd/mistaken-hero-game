@@ -76,6 +76,8 @@ public class PlayerController : MonoBehaviour
             standSize = box.size;
             standOffset = box.offset;
         }
+
+        if (!jumpSound) jumpSound = Resources.Load<AudioClip>("Level1/jump");
     }
 
     private void OnDisable()
@@ -94,7 +96,7 @@ public class PlayerController : MonoBehaviour
         bool wantsCrouch = Input.GetKey(CrouchKey);
         if (wantsCrouch && !IsCrouching && grounded && box)
             SetCrouch(true);
-        else if (!wantsCrouch && IsCrouching && CanStand())
+        else if (!wantsCrouch && IsCrouching)
             SetCrouch(false);
 
         float speed = moveSpeed * (IsCrouching ? crouchSpeedFactor : 1f);
@@ -148,7 +150,7 @@ public class PlayerController : MonoBehaviour
         if (!blockJump && !IsCrouching && Time.time <= jumpQueuedUntil && Time.time <= canJumpUntil)
         {
             velocity.y = jumpHeight;
-            if (AudioManager.Instance) AudioManager.Instance.PlaySFX(jumpSound);
+            if (jumpSound && AudioManager.Instance) AudioManager.Instance.PlaySFX(jumpSound);
             grounded = false;
             jumpQueuedUntil = canJumpUntil = float.NegativeInfinity;
         }
@@ -167,6 +169,12 @@ public class PlayerController : MonoBehaviour
             if (contact.normal.y >= 0.65f && contact.point.y <= feet + groundCheckRadius) return true;
         }
         return false;
+    }
+
+    public void SetColliderFeetOffset(float feetOffset)
+    {
+        standOffset.y = standSize.y * 0.5f + feetOffset;
+        SetCrouch(IsCrouching);
     }
 
     private float EnemySlideSpeed()
@@ -196,19 +204,23 @@ public class PlayerController : MonoBehaviour
 
     private void SetCrouch(bool crouch)
     {
-        if (!box) return;
+        if (!crouch && IsCrouching && !CanStand()) return;
 
         IsCrouching = crouch;
-        if (crouch)
+
+        if (box)
         {
-            float height = standSize.y * crouchHeightFactor;
-            box.size = new Vector2(standSize.x, height);
-            box.offset = new Vector2(standOffset.x, bottomOfStand() + height * 0.5f);
-        }
-        else
-        {
-            box.size = standSize;
-            box.offset = standOffset;
+            if (crouch)
+            {
+                float height = standSize.y * crouchHeightFactor;
+                box.size = new Vector2(standSize.x, height);
+                box.offset = new Vector2(standOffset.x, bottomOfStand() + height * 0.5f);
+            }
+            else
+            {
+                box.size = standSize;
+                box.offset = standOffset;
+            }
         }
 
         if (anim && hasCrouchParameter)
@@ -250,6 +262,7 @@ public class PlayerController : MonoBehaviour
                 if (parameter.nameHash == JumpVerticalSpeed) hasJumpVerticalSpeed = true;
                 if (parameter.nameHash == CrouchAnimation) hasCrouchParameter = true;
             }
+            if (hasCrouchParameter) anim.SetBool(CrouchAnimation, IsCrouching);
         }
 
         anim.SetFloat(SpeedAnimation, IsCrouching ? 0f : Mathf.Abs(rb.velocity.x));

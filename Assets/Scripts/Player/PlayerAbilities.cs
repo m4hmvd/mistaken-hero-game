@@ -20,6 +20,7 @@ public class PlayerAbilities : MonoBehaviour
 
     [Header("Punch Hitbox")]
     public Vector2 attackOffset = new Vector2(0.8f, 0f);  // how far in front of him
+    public Vector2 handOffset = new Vector2(0.55f, 0.85f); // where the jujube burst appears
     public float attackRadius = 0.6f;                     // how big the hit area is
     public float hitDelay = 0.1f;                         // wait for the fist to land
 
@@ -31,6 +32,7 @@ public class PlayerAbilities : MonoBehaviour
     [Header("Level Unlocks")]
     public bool allowSuperPunch = true;
     public bool allowAirDash = true;
+    public bool allowAirPunch = true;
     public bool blockPunch;
 
     public string playerMovementScript = "PlayerController";
@@ -85,7 +87,7 @@ public class PlayerAbilities : MonoBehaviour
         if (movement != null && !movement.enabled && !isDashing) return;
         if (IsAirPunching) return;
 
-        if (airPunchSprite && !isDashing && Input.GetKeyDown(KeyCode.L) && Time.time >= nextAirPunchTime)
+        if (allowAirPunch && airPunchSprite && !isDashing && Input.GetKeyDown(KeyCode.L) && Time.time >= nextAirPunchTime)
         {
             airPunchPending = true;
             airPunchEndsAt = Time.time + 0.5f;
@@ -124,7 +126,7 @@ public class PlayerAbilities : MonoBehaviour
         if (!hud) return;
         if (allowAirDash) hud.SetDashCooldown(nextDashTime - Time.time);
         if (allowSuperPunch) hud.SetSuperPunchCooldown(nextSuperTime - Time.time);
-        if (airPunchSprite) hud.SetAirPunchCooldown(nextAirPunchTime - Time.time);
+        if (allowAirPunch && airPunchSprite) hud.SetAirPunchCooldown(nextAirPunchTime - Time.time);
     }
 
     // Which way is he facing? 1 = right, -1 = left
@@ -138,6 +140,11 @@ public class PlayerAbilities : MonoBehaviour
     Vector2 AttackPoint()
     {
         return (Vector2)transform.position + new Vector2(attackOffset.x * FacingDirection(), attackOffset.y);
+    }
+
+    Vector2 HandPoint()
+    {
+        return (Vector2)transform.position + new Vector2(handOffset.x * FacingDirection(), handOffset.y);
     }
 
     IEnumerator DoHit(int damage, bool isSuperPunch = false)
@@ -158,7 +165,7 @@ public class PlayerAbilities : MonoBehaviour
         if (landed)
         {
             PlaySound(hitSound);
-            CombatJuice.Hit(AttackPoint(), isSuperPunch, null, isSuperPunch ? 1.35f : 1f);
+            CombatJuice.Hit(HandPoint(), isSuperPunch, null, isSuperPunch ? 1.1f : 0.75f);
         }
     }
 
@@ -219,9 +226,21 @@ public class PlayerAbilities : MonoBehaviour
         StopAllCoroutines();
         if (isDashing) FinishDash();
         if (!anim) return;
-        anim.ResetTrigger("Punch");
-        anim.ResetTrigger("SuperPunch");
-        anim.ResetTrigger("Dash");
+        ResetTriggerIfPresent("Punch");
+        ResetTriggerIfPresent("SuperPunch");
+        ResetTriggerIfPresent("Dash");
+    }
+
+    private void ResetTriggerIfPresent(string trigger)
+    {
+        foreach (AnimatorControllerParameter parameter in anim.parameters)
+        {
+            if (parameter.name == trigger && parameter.type == AnimatorControllerParameterType.Trigger)
+            {
+                anim.ResetTrigger(trigger);
+                return;
+            }
+        }
     }
 
     void FinishDash()
