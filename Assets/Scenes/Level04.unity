@@ -12022,3 +12022,231 @@ MonoBehaviour:
   onDialogueEnd:
     m_PersistentCalls:
       m_Calls: []
+--- !u!1001 &1551867513
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 2066050300, guid: dff6c7e93cd74a44b0a15fdd411adeb7, type: 3}
+      propertyPath: m_Name
+      value: Jujube Pickup - After the First Guard
+      objectReference: {fileID: 0}
+    - target: {fileID: 2066050301, guid: dff6c7e93cd74a44b0a15fdd411adeb7, type: 3}
+      propertyPath: m_RootOrder
+      value: 200
+      objectReference: {fileID: 0}
+    - target: {fileID: 2066050301, guid: dff6c7e93cd74a44b0a15fdd411adeb7, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 58.0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2066050301, guid: dff6c7e93cd74a44b0a15fdd411adeb7, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -40.93
+      objectReference: {fileID: 0}
+    - target: {fileID: 2066050301, guid: dff6c7e93cd74a44b0a15fdd411adeb7, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2066050301, guid: dff6c7e93cd74a44b0a15fdd411adeb7, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2066050301, guid: dff6c7e93cd74a44b0a15fdd411adeb7, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2066050301, guid: dff6c7e93cd74a44b0a15fdd411adeb7, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2066050301, guid: dff6c7e93cd74a44b0a15fdd411adeb7, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2066050301, guid: dff6c7e93cd74a44b0a15fdd411adeb7, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2066050301, guid: dff6c7e93cd74a44b0a15fdd411adeb7, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2066050301, guid: dff6c7e93cd74a44b0a15fdd411adeb7, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: dff6c7e93cd74a44b0a15fdd411adeb7, type: 3}
+--- !u!1001 &1179153429
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 2066050300, guid: 89d4d3efe183468f84acf0a93caa2371, type: 3}
+      propertyPath: m_Name
+      value: Jujube Bunch - Optional - Power Relay
+      objectReference: {fileID: 0}
+    - target: {fileID: 2066050301, guid: 89d4d3efe183468f84acf0a93caa2371, type: 3}
+      propertyPath: m_RootOrder
+      value: 201
+      objectReference: {fileID: 0}
+    - target: {fileID: 2066050301, guid: 89d4d3efe183468f84acf0a93caa2371, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 76.0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2066050301, guid: 89d4d3efe183468f84acf0a93caa2371, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -40.93
+      objectReference: {fileID: 0}
+    - target: {fileID: 2066050301, guid: 89d4d3efe183468f84acf0a93caa2371, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2066050301, guid: 89d4d3efe183468f84acf0a93caa2371, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2066050301, guid: 89d4d3efe183468f84acf0a93caa2371, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2066050301, guid: 89d4d3efe183468f84acf0a93caa2371, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2066050301, guid: 89d4d3efe183468f84acf0a93caa2371, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2066050301, guid: 89d4d3efe183468f84acf0a93caa2371, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2066050301, guid: 89d4d3efe183468f84acf0a93caa2371, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2066050301, guid: 89d4d3efe183468f84acf0a93caa2371, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 89d4d3efe183468f84acf0a93caa2371, type: 3}
+--- !u!1001 &1861573312
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 2066050300, guid: dff6c7e93cd74a44b0a15fdd411adeb7, type: 3}
+      propertyPath: m_Name
+      value: Jujube Pickup - Boss Door
+      objectReference: {fileID: 0}
+    - target: {fileID: 2066050301, guid: dff6c7e93cd74a44b0a15fdd411adeb7, type: 3}
+      propertyPath: m_RootOrder
+      value: 202
+      objectReference: {fileID: 0}
+    - target: {fileID: 2066050301, guid: dff6c7e93cd74a44b0a15fdd411adeb7, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 121.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 2066050301, guid: dff6c7e93cd74a44b0a15fdd411adeb7, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -40.93
+      objectReference: {fileID: 0}
+    - target: {fileID: 2066050301, guid: dff6c7e93cd74a44b0a15fdd411adeb7, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2066050301, guid: dff6c7e93cd74a44b0a15fdd411adeb7, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2066050301, guid: dff6c7e93cd74a44b0a15fdd411adeb7, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2066050301, guid: dff6c7e93cd74a44b0a15fdd411adeb7, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2066050301, guid: dff6c7e93cd74a44b0a15fdd411adeb7, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2066050301, guid: dff6c7e93cd74a44b0a15fdd411adeb7, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2066050301, guid: dff6c7e93cd74a44b0a15fdd411adeb7, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2066050301, guid: dff6c7e93cd74a44b0a15fdd411adeb7, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: dff6c7e93cd74a44b0a15fdd411adeb7, type: 3}
+--- !u!1001 &1679057975
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 2066050300, guid: 33e07a0b40f44672b26fba3228a350b4, type: 3}
+      propertyPath: m_Name
+      value: Spare Heart Pickup - Boss Arena
+      objectReference: {fileID: 0}
+    - target: {fileID: 2066050301, guid: 33e07a0b40f44672b26fba3228a350b4, type: 3}
+      propertyPath: m_RootOrder
+      value: 203
+      objectReference: {fileID: 0}
+    - target: {fileID: 2066050301, guid: 33e07a0b40f44672b26fba3228a350b4, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 130.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 2066050301, guid: 33e07a0b40f44672b26fba3228a350b4, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -40.93
+      objectReference: {fileID: 0}
+    - target: {fileID: 2066050301, guid: 33e07a0b40f44672b26fba3228a350b4, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2066050301, guid: 33e07a0b40f44672b26fba3228a350b4, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2066050301, guid: 33e07a0b40f44672b26fba3228a350b4, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2066050301, guid: 33e07a0b40f44672b26fba3228a350b4, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2066050301, guid: 33e07a0b40f44672b26fba3228a350b4, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2066050301, guid: 33e07a0b40f44672b26fba3228a350b4, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2066050301, guid: 33e07a0b40f44672b26fba3228a350b4, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2066050301, guid: 33e07a0b40f44672b26fba3228a350b4, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 33e07a0b40f44672b26fba3228a350b4, type: 3}
