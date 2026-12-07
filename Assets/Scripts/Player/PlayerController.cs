@@ -141,6 +141,12 @@ public class PlayerController : MonoBehaviour
 
         // Ground check plus landing and footstep sounds.
         grounded = HasGroundContact();
+        if (abilities && abilities.IsAirPunching)
+        {
+            moveInput = 0f;
+            jumpQueuedUntil = float.NegativeInfinity;
+        }
+
         if (AudioManager.Instance)
         {
             if (grounded && !audioWasGrounded && previousVerticalSpeed < -1f)
@@ -159,12 +165,7 @@ public class PlayerController : MonoBehaviour
             canJumpUntil = Time.time + CoyoteTime;
             enemySlideUntil = 0f;
         }
-        if (abilities && abilities.IsAirPunching)
-        {
-            jumpQueuedUntil = float.NegativeInfinity;
-            rb.velocity = new Vector2(0f, rb.velocity.y); // plant the player during the punch
-            return;
-        }
+
 
         // Walking speed (slower when crouching), sliding off an enemy's head, and jumping.
         Vector2 velocity = rb.velocity;
