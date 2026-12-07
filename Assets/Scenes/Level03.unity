@@ -1587,6 +1587,8 @@ MonoBehaviour:
   shutterSound: {fileID: 8300000, guid: 651a027b931e5b4ca33d8acba04e51b2, type: 3}
   pursuitSiren: {fileID: 8300000, guid: 12e5b61643dd5fc4a286ad4e4e6a57f8, type: 3}
   dialogue: {fileID: 627878117}
+  accusationVideo: {fileID: 32900000, guid: 31008c5f9f8f9eb499aad87ccd75e3c2, type: 3}
+  debriefVideo: {fileID: 32900000, guid: 5f640d1d1d48c6c47bdebcb051ab53b1, type: 3}
   accusation:
   - speaker: Officer Taysir
     portrait: {fileID: 0}
@@ -1726,7 +1728,7 @@ MonoBehaviour:
     speakerAnimator: {fileID: 0}
     bubbleHeight: 0
     text: Fine... but if I find anything to eat, I'm not leaving it behind!
-  playOnStart: 1
+  playOnStart: 0
   startDelay: 0.15
   dialogueBox: {fileID: 754314301}
   dialogueRect: {fileID: 0}
@@ -1779,7 +1781,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &754314302
 RectTransform:
   m_ObjectHideFlags: 0
@@ -1927,7 +1929,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Asfour
+  m_text: Officer Taysir
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -5779,7 +5781,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: What is this?! Are you sure this is the place, Salma?
+  m_text: Einab Man! This photo puts you at the market robbery. Stay where you are.
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -6352,7 +6354,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 1 / 5
+  m_text: 1 / 4
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}

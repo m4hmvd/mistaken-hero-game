@@ -5,6 +5,7 @@ using EinabMan.Player;
 using EinabMan.UI;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.Video;
 
 namespace EinabMan.Core
 {
@@ -39,6 +40,7 @@ namespace EinabMan.Core
         [SerializeField] private AudioClip addressSound;
         [SerializeField] private NoodleSwing[] noodles;
         [SerializeField] private Sprite hangingPose;
+        [SerializeField] private VideoClip exitVideo;
 
         private enum Stage { LoadingDock, Drain, Climbing, Warehouse, Fight, DeliverySlip, ShutterOpening, Exit, Complete }
 
@@ -248,8 +250,14 @@ namespace EinabMan.Core
             {
                 stage = Stage.Complete;
                 if (hud) hud.HideInteraction();
-                SceneManager.LoadScene("Level07");
+                StartCoroutine(LeaveWarehouse());
             }
+        }
+
+        private IEnumerator LeaveWarehouse()
+        {
+            yield return CutscenePlayer.Play(this, player, exitVideo);
+            SceneManager.LoadScene("Level07");
         }
 
         private bool InteractNear(Transform target, string action)

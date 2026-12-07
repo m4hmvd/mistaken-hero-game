@@ -12,9 +12,6 @@ EditorBuildSettings:
     path: Assets/Scenes/Level01.unity
     guid: 2cda990e2423bbf4892e6590ba056729
   - enabled: 1
-    path: Assets/Scenes/Level01_Market.unity
-    guid: 35600b31c7917ad4aad0fabf7b163d6e
-  - enabled: 1
     path: Assets/Scenes/Level02.unity
     guid: 1e64d63168f48fb419b99672becf6372
   - enabled: 1

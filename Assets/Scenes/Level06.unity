@@ -262,10 +262,6 @@ PrefabInstance:
       propertyPath: knockoutSound
       value: 
       objectReference: {fileID: 8300000, guid: df7a0ed6deb05a78aa08788dd79077cd, type: 3}
-    - target: {fileID: 8814874615121936172, guid: 9218f35c2761c5249a6ac1884180937a, type: 3}
-      propertyPath: jumpHeight
-      value: 7
-      objectReference: {fileID: 0}
     m_RemovedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 9218f35c2761c5249a6ac1884180937a, type: 3}
 --- !u!1 &104499853
@@ -343,6 +339,8 @@ MonoBehaviour:
   openSprite: {fileID: 0}
   openHeight: 0
   openSpeed: 7
+  animator: {fileID: 0}
+  openTrigger: Open
   openingFrames: []
   openingDuration: 0.85
   openingHinge: {fileID: 2066050101}
@@ -1542,7 +1540,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   target: {fileID: 1041125745}
-  cameraSpeed: 5
+  smoothTime: 0.16
+  horizontalOffset: 0
   minX: -19.91
   maxX: -6.92
   minY: 10.9
@@ -2343,6 +2342,9 @@ MonoBehaviour:
   bubbleTail: {fileID: 0}
   speakerAnchor: {fileID: 0}
   portraitImage: {fileID: 0}
+  farSpeakerPortrait: {fileID: 0}
+  portraitFarDistance: 0
+  portraitTextInset: 0
   nameText: {fileID: 500267555}
   lineText: {fileID: 1491646634}
   advanceText: {fileID: 2060470362}
@@ -3236,6 +3238,8 @@ MonoBehaviour:
   gateToOpen: {fileID: 104499857}
   isDead: 0
   hurtRecoveryDuration: 0.8
+  hideOnDeath: 0
+  deathPoseDelay: 0.45
 --- !u!114 &1578257340
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3833,6 +3837,9 @@ MonoBehaviour:
   bubbleTail: {fileID: 0}
   speakerAnchor: {fileID: 0}
   portraitImage: {fileID: 0}
+  farSpeakerPortrait: {fileID: 0}
+  portraitFarDistance: 0
+  portraitTextInset: 0
   nameText: {fileID: 500267555}
   lineText: {fileID: 1491646634}
   advanceText: {fileID: 2060470362}
@@ -6366,6 +6373,8 @@ MonoBehaviour:
   gateToOpen: {fileID: 0}
   isDead: 0
   hurtRecoveryDuration: 0.65
+  hideOnDeath: 0
+  deathPoseDelay: 0.45
 --- !u!114 &2066000105
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6686,6 +6695,7 @@ MonoBehaviour:
   - {fileID: 2066000077}
   - {fileID: 2066000091}
   hangingPose: {fileID: 21300000, guid: f483fe4089cb4bbeb6c9c4b3a486d0ab, type: 3}
+  exitVideo: {fileID: 32900000, guid: 76cce4da6d88e904e9e6d49a2c1a8da9, type: 3}
 --- !u!19719996 &2066000150
 TilemapCollider2D:
   m_ObjectHideFlags: 0
@@ -9393,6 +9403,8 @@ MonoBehaviour:
   openSprite: {fileID: 21300000, guid: 4d2825c7425c5a7285560bc5c9ee8829, type: 3}
   openHeight: 0
   openSpeed: 7
+  animator: {fileID: 0}
+  openTrigger: Open
   openingFrames: []
   openingDuration: 1.1
   openingHinge: {fileID: 0}
@@ -11470,7 +11482,7 @@ BoxCollider2D:
   m_IsTrigger: 0
   m_UsedByEffector: 0
   m_UsedByComposite: 0
-  m_Offset: {x: -21.516792, y: 8.502233}
+  m_Offset: {x: -21.516792, y: 8.500911}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0, y: 0}
@@ -11481,7 +11493,7 @@ BoxCollider2D:
     adaptiveTiling: 0
   m_AutoTiling: 0
   serializedVersion: 2
-  m_Size: {x: 12.966416, y: 1.0697346}
+  m_Size: {x: 12.966415, y: 0.9926319}
   m_EdgeRadius: 0
 --- !u!1 &2100746091
 GameObject:

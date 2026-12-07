@@ -827,7 +827,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 465051003}
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: -0.9, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -3641,7 +3641,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1271360112}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 53.437, y: 0.96, z: 0}
+  m_LocalPosition: {x: 53.437, y: 0.06, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -6581,7 +6581,7 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 408866685
-  m_SortingLayer: 7
+  m_SortingLayer: 8
   m_SortingOrder: -10
   m_Sprite: {fileID: 21300000, guid: cd4f2d0922364f70b51d98a763e1bda8, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -6635,6 +6635,8 @@ MonoBehaviour:
   openSprite: {fileID: 21300000, guid: 15014ffcefb2502a8f9b102eca11dfe3, type: 3}
   openHeight: 3
   openSpeed: 2
+  animator: {fileID: 0}
+  openTrigger: Open
   openingFrames:
   - {fileID: 21300000, guid: cd4f2d0922364f70b51d98a763e1bda8, type: 3}
   - {fileID: 21300000, guid: d5362e88c5e75de492dcb43ca8b69056, type: 3}
@@ -6670,7 +6672,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   target: {fileID: 2075991022}
-  cameraSpeed: 5
+  smoothTime: 0.16
+  horizontalOffset: 0
   minX: -1
   maxX: 69.5
   minY: 0.01
@@ -6982,7 +6985,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: '<b><color=#EAB16C><size=19>TOWER MAINTENANCE</size></color></b>
 
-    <color=#FFEBC5>A LEFT    B UP    C RIGHT</color>'
+    <color=#FFEBC5>A
+    LEFT    B UP    C RIGHT</color>'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -7875,7 +7879,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2076000016}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 10.15, y: -2.01, z: 0}
+  m_LocalPosition: {x: 10.15, y: -2.027, z: 0}
   m_LocalScale: {x: 0.95, y: 0.95, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -8043,7 +8047,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2076000022}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 21.7, y: -2.01, z: 0}
+  m_LocalPosition: {x: 21.7, y: -2.027, z: 0}
   m_LocalScale: {x: 0.96, y: 0.96, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -8462,20 +8466,20 @@ PrefabInstance:
       value: LEVEL 07
       objectReference: {fileID: 0}
     - target: {fileID: 10071, guid: 1fa9c8e321865469b615f1ae1230b503, type: 3}
-      propertyPath: m_AnchoredPosition.y
-      value: -32
-      objectReference: {fileID: 0}
-    - target: {fileID: 10071, guid: 1fa9c8e321865469b615f1ae1230b503, type: 3}
       propertyPath: m_SizeDelta.y
       value: 46
       objectReference: {fileID: 0}
-    - target: {fileID: 10073, guid: 1fa9c8e321865469b615f1ae1230b503, type: 3}
-      propertyPath: m_FontData.m_MaxSize
-      value: 34
+    - target: {fileID: 10071, guid: 1fa9c8e321865469b615f1ae1230b503, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -32
       objectReference: {fileID: 0}
     - target: {fileID: 10073, guid: 1fa9c8e321865469b615f1ae1230b503, type: 3}
       propertyPath: m_Text
       value: Reach the tower gate
+      objectReference: {fileID: 0}
+    - target: {fileID: 10073, guid: 1fa9c8e321865469b615f1ae1230b503, type: 3}
+      propertyPath: m_FontData.m_MaxSize
+      value: 34
       objectReference: {fileID: 0}
     - target: {fileID: 10131, guid: 1fa9c8e321865469b615f1ae1230b503, type: 3}
       propertyPath: m_RootOrder
@@ -8923,7 +8927,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2076010050}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 42.3, y: -2.014, z: 0}
+  m_LocalPosition: {x: 42.3, y: -2.036, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -9134,7 +9138,8 @@ MonoBehaviour:
     speakerTransform: {fileID: 0}
     speakerAnimator: {fileID: 0}
     bubbleHeight: 0
-    text: I can jump up through the first pad. I'll need an Air Dash for the gap by the windsock.
+    text: I can jump up through the first pad. I'll need an Air Dash for the gap
+      by the windsock.
   tamerConfrontation:
   - speaker: Tamer
     portrait: {fileID: 0}
@@ -9404,7 +9409,7 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 408866685
-  m_SortingLayer: 7
+  m_SortingLayer: 8
   m_SortingOrder: -1
   m_Sprite: {fileID: 21300000, guid: 250d10711dac52199baebb26eb2ed996, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -9462,6 +9467,8 @@ MonoBehaviour:
   gateToOpen: {fileID: 0}
   isDead: 0
   hurtRecoveryDuration: 0.65
+  hideOnDeath: 0
+  deathPoseDelay: 0.45
 --- !u!114 &2076020016
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11295,6 +11302,9 @@ MonoBehaviour:
   bubbleTail: {fileID: 0}
   speakerAnchor: {fileID: 0}
   portraitImage: {fileID: 0}
+  farSpeakerPortrait: {fileID: 0}
+  portraitFarDistance: 0
+  portraitTextInset: 0
   nameText: {fileID: 2076030002}
   lineText: {fileID: 2076030011}
   advanceText: {fileID: 2076030043}
@@ -12751,7 +12761,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2076080100}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 74.25, y: -2.014, z: 0}
+  m_LocalPosition: {x: 74.25, y: -2.052, z: 0}
   m_LocalScale: {x: 0.85, y: 0.85, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []

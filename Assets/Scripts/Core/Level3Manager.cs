@@ -1,8 +1,10 @@
+using System.Collections;
 using EinabMan.Items;
 using EinabMan.Player;
 using EinabMan.UI;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.Video;
 
 namespace EinabMan.Core
 {
@@ -27,6 +29,7 @@ namespace EinabMan.Core
         [SerializeField] private AudioClip pursuitSiren;
         [SerializeField] private DialogueManager dialogue;
         [SerializeField] private DialogueLine[] accusation, rescue, debrief;
+        [SerializeField] private VideoClip accusationVideo, debriefVideo;
         [SerializeField] private SpriteRenderer officer;
         [SerializeField] private Sprite[] officerRunFrames;
         [SerializeField] private GameObject photograph;
@@ -46,7 +49,7 @@ namespace EinabMan.Core
         private Sprite officerIdle;
         private bool warnedAtShop;
 
-        private void Start()
+        private IEnumerator Start()
         {
             hud.SetLevel(EinabHud.Stage.WantedHero);
             levelCamera = cameraFollow.GetComponent<Camera>();
@@ -54,8 +57,10 @@ namespace EinabMan.Core
             cameraFollow.SnapToTarget();
             dossier.Collected += OnEvidenceCollected;
             officerIdle = officer.sprite;
-            dialogue.lines = accusation;
             dialogue.onDialogueEnd.AddListener(OnDialogueEnd);
+
+            yield return null;
+            yield return PlayStoryBeat(Stage.Accusation, accusation, accusationVideo);
         }
 
         private void FrameMarket()
@@ -237,7 +242,7 @@ namespace EinabMan.Core
             else if (target == shutterSwitch.transform)
                 OpenShop();
             else if (target == salma && stage == Stage.Report)
-                PlayDialogue(Stage.Debrief, debrief);
+                StartCoroutine(PlayStoryBeat(Stage.Debrief, debrief, debriefVideo));
         }
 
         private void OpenShop()
@@ -256,6 +261,16 @@ namespace EinabMan.Core
             prompt = message;
             if (message != null) hud.ShowInteraction(message);
             else hud.HideInteraction();
+        }
+
+        private IEnumerator PlayStoryBeat(Stage nextStage, DialogueLine[] lines, VideoClip clip)
+        {
+            stage = nextStage;
+            SetPrompt(null);
+            bool completed = false;
+            yield return CutscenePlayer.Play(this, player, clip, () => completed = true);
+            if (completed) OnDialogueEnd();
+            else PlayDialogue(nextStage, lines);
         }
 
         private void PlayDialogue(Stage nextStage, DialogueLine[] lines)

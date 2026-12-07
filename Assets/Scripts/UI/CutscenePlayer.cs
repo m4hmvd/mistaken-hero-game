@@ -1,13 +1,14 @@
+using System;
 using System.Collections;
+using EinabMan.Core;
 using EinabMan.Player;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.Video;
 
-namespace EinabMan.Level04
+namespace EinabMan.UI
 {
-    // A single-use full-screen video overlay; all objects are local to Level04.
-    public sealed class WarehouseBossIntro : MonoBehaviour
+    public sealed class CutscenePlayer : MonoBehaviour
     {
         private const float GameFadeDuration = .35f;
         private const float VideoFadeDuration = .35f;
@@ -18,19 +19,22 @@ namespace EinabMan.Level04
         private RenderTexture target;
         private PlayerController movement;
         private PlayerAbilities abilities;
-        private bool movementWasEnabled, abilitiesWereEnabled, locked;
+        private AudioManager audioManager;
+        private bool movementWasEnabled, abilitiesWereEnabled, musicWasPlaying, locked;
         private float previousTimeScale;
         private bool ended, failed;
 
-        public IEnumerator Play(PlayerHealth player)
+        public static IEnumerator Play(MonoBehaviour host, PlayerHealth player, VideoClip clip, Action onCompleted = null)
         {
-            var clip = Resources.Load<VideoClip>("Level04/BossIntro");
-            if (!clip)
-            {
-                Debug.LogWarning("Level04 boss intro video is missing; continuing to boss.");
-                yield break;
-            }
+            if (!clip || !player) yield break;
 
+            var cutscene = host.gameObject.AddComponent<CutscenePlayer>();
+            yield return cutscene.PlayClip(player, clip, onCompleted);
+            Destroy(cutscene);
+        }
+
+        private IEnumerator PlayClip(PlayerHealth player, VideoClip clip, Action onCompleted)
+        {
             movement = player.GetComponent<PlayerController>();
             abilities = player.GetComponent<PlayerAbilities>();
             movementWasEnabled = movement && movement.enabled;
@@ -43,7 +47,9 @@ namespace EinabMan.Level04
             if (movement) movement.enabled = false;
             var body = player.GetComponent<Rigidbody2D>();
             if (body) body.velocity = Vector2.zero;
-            previousTimeScale = Time.timeScale > 0f ? Time.timeScale : 1f;
+            audioManager = AudioManager.Instance;
+            musicWasPlaying = audioManager && audioManager.PauseMusic();
+            previousTimeScale = Time.timeScale;
             locked = true;
             Time.timeScale = 0f;
 
@@ -52,6 +58,7 @@ namespace EinabMan.Level04
             yield return FadeTo(1f, GameFadeDuration);
             videoLayer.SetActive(true);
             video.Prepare();
+            bool displayedVideo = false;
             float deadline = Time.realtimeSinceStartup + 12f;
             while (!video.isPrepared && !failed && Time.realtimeSinceStartup < deadline)
                 yield return null;
@@ -65,6 +72,7 @@ namespace EinabMan.Level04
 
                 if (!failed && !ended && video.frame >= 0)
                 {
+                    displayedVideo = true;
                     yield return FadeTo(0f, VideoFadeDuration);
                     deadline = Time.realtimeSinceStartup + (float)clip.length + 10f;
                     // Fade over the final frames instead of waiting until the decoder stops.
@@ -75,18 +83,19 @@ namespace EinabMan.Level04
                         yield return null;
                     }
                     if (!ended && !failed)
-                        Debug.LogWarning("Level04 boss intro playback timed out; continuing to boss.");
+                        Debug.LogWarning($"Cutscene playback timed out for {clip.name}.");
                 }
                 else if (!failed && !ended)
-                    Debug.LogWarning("Level04 boss intro first frame timed out; continuing to boss.");
+                    Debug.LogWarning($"No first frame arrived for {clip.name}.");
             }
             else if (!failed)
-                Debug.LogWarning("Level04 boss intro preparation timed out; continuing to boss.");
+                Debug.LogWarning($"Cutscene preparation timed out for {clip.name}.");
 
             // Keep the frame covered while switching back to gameplay, even on video error.
             SetFade(1f);
             video.Stop();
             videoLayer.SetActive(false);
+            if (displayedVideo && ended && !failed) onCompleted?.Invoke();
             yield return null;
             // Keep gameplay frozen and controls locked until the return fade is complete.
             yield return FadeTo(0f, GameFadeDuration);
@@ -95,7 +104,7 @@ namespace EinabMan.Level04
 
         private void CreateOverlay(VideoClip clip)
         {
-            overlay = new GameObject("Level04 Boss Intro", typeof(RectTransform), typeof(Canvas));
+            overlay = new GameObject("Cutscene - " + clip.name, typeof(RectTransform), typeof(Canvas));
             overlay.transform.SetParent(transform, false);
             var canvas = overlay.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
@@ -182,7 +191,7 @@ namespace EinabMan.Level04
         private void OnError(VideoPlayer source, string message)
         {
             failed = true;
-            Debug.LogWarning("Level04 boss intro video: " + message);
+            Debug.LogWarning($"Cutscene {source.clip.name}: {message}");
         }
 
         private void Cleanup()
@@ -212,6 +221,7 @@ namespace EinabMan.Level04
             Time.timeScale = previousTimeScale;
             if (movement) movement.enabled = movementWasEnabled;
             if (abilities) abilities.enabled = abilitiesWereEnabled;
+            if (audioManager && musicWasPlaying) audioManager.ResumeMusic();
         }
 
         private void OnDestroy() { Cleanup(); }

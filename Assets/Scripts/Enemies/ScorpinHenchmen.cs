@@ -132,10 +132,12 @@ public class ScorpinHenchmen : MonoBehaviour
         isMoving = false;
         anim.SetBool("Walk", false);
 
-        if (!isAttacking && Time.time >= nextAttackTime &&
+        if (Time.time >= nextAttackTime &&
             Mathf.Abs(player.position.y - transform.position.y) <= 2.25f)
         {
-            StartAttack();
+            Vector2 target = playerBody ? playerBody.bounds.center : player.position;
+            if (firePoint && !Physics2D.Linecast(ShotOrigin(direction), target, groundLayer))
+                StartAttack(target, direction);
         }
     }
 
@@ -159,12 +161,12 @@ public class ScorpinHenchmen : MonoBehaviour
         rb.velocity = new Vector2(moveX, rb.velocity.y);
     }
 
-    void StartAttack()
+    void StartAttack(Vector2 target, float direction)
     {
         isAttacking = true;
         hasFired = false;
-        aimedPosition = playerBody ? playerBody.bounds.center : player.position;
-        shotFacing = aimedPosition.x < transform.position.x ? -1f : 1f;
+        aimedPosition = target;
+        shotFacing = direction;
         if (sprite) sprite.flipX = shotFacing < 0f;
         nextAttackTime = Time.time + attackCooldown;
         anim.Play("e2-scorpion-henchman-aim-fire", 0, 0f);
@@ -176,18 +178,22 @@ public class ScorpinHenchmen : MonoBehaviour
         if (!isAttacking || hasFired || CannotAttack || !rockPrefab || !firePoint) return;
         hasFired = true;
 
-        Vector2 start = firePoint.position;
-        start.x = transform.position.x + shotFacing * Mathf.Abs(start.x - transform.position.x);
-
         if (!rockPrefab.TryGetComponent<Rock>(out var prefab)) return;
 
-        Rock rock = Instantiate(prefab, start, Quaternion.identity);
+        Rock rock = Instantiate(prefab, ShotOrigin(shotFacing), Quaternion.identity);
         if (sprite && rock.TryGetComponent<SpriteRenderer>(out var pebble))
         {
             pebble.sortingLayerID = sprite.sortingLayerID;
             pebble.sortingOrder = sprite.sortingOrder + 1;
         }
-        rock.LaunchTowards(aimedPosition, rockSpeed);
+        rock.LaunchTowards(aimedPosition, rockSpeed, groundLayer);
+    }
+
+    private Vector2 ShotOrigin(float facing)
+    {
+        Vector2 origin = firePoint.position;
+        origin.x = transform.position.x + facing * Mathf.Abs(origin.x - transform.position.x);
+        return origin;
     }
 
     void EndAttack()

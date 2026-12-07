@@ -50,6 +50,18 @@ namespace EinabMan.Core
             if (musicSource) musicSource.Stop();
         }
 
+        public bool PauseMusic()
+        {
+            if (!musicSource || !musicSource.isPlaying) return false;
+            musicSource.Pause();
+            return true;
+        }
+
+        public void ResumeMusic()
+        {
+            if (musicSource) musicSource.UnPause();
+        }
+
         public void PlaySFX(AudioClip clip)
         {
             if (sfxSource && clip) sfxSource.PlayOneShot(clip);

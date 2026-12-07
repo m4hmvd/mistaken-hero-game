@@ -26,7 +26,7 @@ public static class Level1DialogueSetup
         }
 
         DialogueManager manager = Object.FindObjectOfType<DialogueManager>();
-        if (!manager) return;
+        if (!manager || manager.lines.Length > 0) return;
 
         GameObject doctor = GameObject.Find("Dr. Bayram");
         GameObject shafiqa = GameObject.Find("Shafiqa");

@@ -16,7 +16,8 @@ namespace EinabMan.Core
             Approach,
             Parkour,
             Fight,
-            Rescue
+            Rescue,
+            Exit
         }
 
         [Header("Player")]
@@ -47,6 +48,13 @@ namespace EinabMan.Core
         public AudioClip victoryClip;
         public AudioClip fallClip;
         public AudioClip meowClip;
+        [SerializeField] private AudioClip marketMusic;
+        [SerializeField] private Vector2 cameraMinimum;
+        [SerializeField] private Vector2 cameraMaximum;
+        [SerializeField] private Color cameraBackground;
+        [SerializeField] private float cameraSize;
+        [SerializeField] private float cameraLead;
+        [SerializeField] private float marketWalkSpeed;
 
         [Header("Checkpoints")]
         public Transform startPoint;
@@ -61,20 +69,22 @@ namespace EinabMan.Core
         public Transform shopkeeper;
         public Animator shopkeeperAnimator;
 
+        [Header("Level exit")]
+        [SerializeField] private Gate exitGate;
+        [SerializeField] private AudioClip exitGateSound;
+
         private const float InteractRange = 2.05f;
         private Stage stage = Stage.Approach;
         private int thugsDefeated;
         private GrapePickup[] jujubePickups;
         private int jujubesCollected;
         private bool rescueStarted;
-        private bool rescueDone;
         private bool transitioning;
         private string currentObjective;
+        private float MarketX => transform.root.position.x;
 
         private void Start()
         {
-            Time.timeScale = 1f;
-
             if (!player)
             {
                 GameObject found = GameObject.FindGameObjectWithTag("Player");
@@ -97,13 +107,8 @@ namespace EinabMan.Core
 
             if (!cat) cat = FindObjectOfType<MarketCat>();
 
-            if (dialogue)
-            {
-                dialogue.playOnStart = false;
-                if (dialogue.dialogueBox) dialogue.dialogueBox.SetActive(false);
-            }
-
             if (!player) return;
+            if (controller && marketWalkSpeed > 0f) controller.moveSpeed = marketWalkSpeed;
 
             if (health)
             {
@@ -128,6 +133,7 @@ namespace EinabMan.Core
                 if (healthTrack && healthFill) hud.SetHealthBarSprites(healthTrack, healthFill);
                 hud.SetPlayerLives(health ? health.Lives : 3);
                 hud.SetLevel(EinabHud.Stage.AccidentalHero);
+                if (health) hud.SetPlayerHealth(health.CurrentHealth);
                 hud.HideBoss();
                 hud.HideInteraction();
                 HideAdvancedHudSlots();
@@ -146,15 +152,27 @@ namespace EinabMan.Core
 
             ConfigureThugs();
 
-            jujubePickups = FindObjectsOfType<GrapePickup>();
+            jujubePickups = transform.root.GetComponentsInChildren<GrapePickup>();
             foreach (GrapePickup pickup in jujubePickups)
                 pickup.Collected += CountJujube;
             if (hud && jujubePickups.Length > 0) hud.SetJujubeCount(0, jujubePickups.Length);
 
-            if (cameraFollow) cameraFollow.SnapToTarget();
+            if (cameraFollow)
+            {
+                if (cameraSize > 0f)
+                {
+                    Camera camera = cameraFollow.GetComponent<Camera>();
+                    camera.orthographicSize = cameraSize;
+                    camera.backgroundColor = cameraBackground;
+                    cameraFollow.SetHorizontalOffset(cameraLead);
+                    Vector2 offset = Vector2.right * MarketX;
+                    cameraFollow.SetBounds(cameraMinimum + offset, cameraMaximum + offset);
+                }
+                cameraFollow.SnapToTarget();
+            }
 
+            if (audioManager) audioManager.PlayMusic(marketMusic);
             if (pausePanel) pausePanel.SetActive(false);
-            if (transitionPanel) transitionPanel.gameObject.SetActive(false);
 
             SetObjective("Head down the market street");
             SetHint("A / D  MOVE     SPACE  JUMP     J  PUNCH");
@@ -234,7 +252,7 @@ namespace EinabMan.Core
             switch (stage)
             {
                 case Stage.Approach:
-                    if (player.position.x >= (parkourPoint ? parkourPoint.position.x : 11.15f))
+                    if (player.position.x >= (parkourPoint ? parkourPoint.position.x : MarketX + 11.15f))
                         BeginParkour();
                     break;
                 case Stage.Parkour:
@@ -245,6 +263,12 @@ namespace EinabMan.Core
                     break;
                 case Stage.Rescue:
                     UpdateRescue();
+                    break;
+                case Stage.Exit:
+                    Vector3 door = exitGate.transform.position;
+                    if (exitGate.IsOpen && player.position.x >= door.x &&
+                        Mathf.Abs(player.position.y - door.y) < 1.15f)
+                        StartCoroutine(FinishLevel());
                     break;
             }
         }
@@ -261,7 +285,7 @@ namespace EinabMan.Core
 
         private void UpdateParkour()
         {
-            if (player.position.x > 33.0f)
+            if (player.position.x > MarketX + 33f)
                 BeginFight();
         }
 
@@ -313,7 +337,7 @@ namespace EinabMan.Core
 
         private void UpdateRescue()
         {
-            if (rescueStarted || rescueDone) return;
+            if (rescueStarted) return;
 
             bool near = shopkeeper && Vector2.Distance(player.position, shopkeeper.position) <= InteractRange;
             if (near)
@@ -372,9 +396,22 @@ namespace EinabMan.Core
             if (shopkeeperAnimator)
                 shopkeeperAnimator.SetBool("isTalking", false);
 
-            rescueDone = true;
-            rescueStarted = false;
+            if (controller) controller.enabled = true;
+            if (abilities) abilities.enabled = true;
+
+            stage = Stage.Exit;
+            SetObjective("Head through the exit");
+            exitGate.Open();
+            PlaySfx(exitGateSound);
+        }
+
+        private IEnumerator FinishLevel()
+        {
             transitioning = true;
+            if (controller) controller.enabled = false;
+            if (abilities) abilities.enabled = false;
+            Rigidbody2D body = player.GetComponent<Rigidbody2D>();
+            if (body) body.velocity = new Vector2(0f, body.velocity.y);
             SetObjective("Level complete");
             SetHint(string.Empty);
             PlaySfx(victoryClip);
