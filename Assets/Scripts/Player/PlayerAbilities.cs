@@ -81,6 +81,7 @@ public class PlayerAbilities : MonoBehaviour
 
     void Update()
     {
+        if (GameMenus.BlocksGameplay) return;
         if (health && (health.IsKnockedOut || health.IsRecoveringFromHit)) return;
 
         // Frozen by dialogue or the gate transition? No moves allowed.

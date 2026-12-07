@@ -78,6 +78,7 @@ namespace EinabMan.Core
 
         private void Update()
         {
+            if (GameMenus.BlocksGameplay) return;
             if (!Mathf.Approximately(cameraAspect, levelCamera.aspect)) FrameMarket();
             if (dialogue.IsPlaying) return;
             if (player.IsKnockedOut)

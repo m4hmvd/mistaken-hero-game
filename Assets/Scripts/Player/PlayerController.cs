@@ -1,3 +1,4 @@
+using EinabMan.UI;
 using EinabMan.Enemies;
 using EinabMan.Player;
 using EinabMan.Core;
@@ -91,6 +92,7 @@ public class PlayerController : MonoBehaviour
 
     private void Update()
     {
+        if (GameMenus.BlocksGameplay) return;
         if ((health && health.IsKnockedOut) || (abilities && abilities.IsAirPunching)) return;
 
         bool wantsCrouch = Input.GetKey(CrouchKey);

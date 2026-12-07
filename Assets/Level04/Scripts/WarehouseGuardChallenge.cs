@@ -36,7 +36,7 @@ namespace EinabMan.Level04
         [SerializeField] private AudioClip crateImpactSound;
         [SerializeField] private AudioClip hingeSound;
         [SerializeField] private AudioClip fallSound;
-        private bool busy, secondSolved, secondGuardActive, pitFallPending;
+        private bool busy, secondSolved, secondGuardActive;
         private WarehouseEnemy secondGuardAttack;
         private BoxCollider2D deckCollider, buttonHitbox;
         private Rigidbody2D playerBody;
@@ -117,27 +117,12 @@ namespace EinabMan.Level04
 
         private void Update()
         {
-            if (!playerBody) return;
-            if (player.IsKnockedOut)
-            {
-                pitFallPending = false;
-                return;
-            }
+            if (GameMenus.BlocksGameplay || !playerBody || player.IsKnockedOut) return;
             int cellX = floor.WorldToCell(player.transform.position).x;
-            if (cellX >= 13 && cellX <= 17 && player.transform.position.y < -43.4f)
-                pitFallPending = true;
+            if (cellX < 13 || cellX > 17 || player.transform.position.y >= -43.4f) return;
 
-            // TakeDamage owns the life counter and checkpoint respawn. Keep the
-            // request pending through temporary hurt protection, then stop on KO.
-            if (pitFallPending)
-            {
-                player.TakeDamage(player.CurrentHealth);
-                if (player.IsKnockedOut)
-                {
-                    pitFallPending = false;
-                    Play(fallSound);
-                }
-            }
+            player.Fall();
+            Play(fallSound);
         }
 
         // An arcade projectile follows the visible lane; no physical weapon simulation.

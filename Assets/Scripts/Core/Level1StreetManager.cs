@@ -69,7 +69,6 @@ namespace EinabMan.Core
         private bool rescueStarted;
         private bool rescueDone;
         private bool transitioning;
-        private bool paused;
         private string currentObjective;
 
         private void Start()
@@ -219,14 +218,8 @@ namespace EinabMan.Core
 
         private void Update()
         {
+            if (GameMenus.BlocksGameplay) return;
             if (transitioning) return;
-
-            if (Input.GetKeyDown(KeyCode.Escape) && !rescueStarted)
-            {
-                TogglePause();
-                return;
-            }
-            if (paused) return;
 
             if (!player || (health && health.IsKnockedOut)) return;
 
@@ -445,15 +438,6 @@ namespace EinabMan.Core
 
         private int ThugCount => thugs != null && thugs.Length > 0 ? thugs.Length : 2;
 
-        private void TogglePause()
-        {
-            paused = !paused;
-            if (pausePanel) pausePanel.SetActive(paused);
-            Time.timeScale = paused ? 0f : 1f;
-            bool canMove = !paused && (!dialogue || !dialogue.IsPlaying);
-            if (controller) controller.enabled = canMove;
-            if (abilities) abilities.enabled = canMove;
-        }
 
         private void SetObjective(string text)
         {

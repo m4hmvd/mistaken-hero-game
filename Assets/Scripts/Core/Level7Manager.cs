@@ -4,7 +4,6 @@ using EinabMan.Items;
 using EinabMan.Player;
 using EinabMan.UI;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using UnityEngine.Video;
 
@@ -83,7 +82,7 @@ namespace EinabMan.Core
             hud.SetObjective("Reach the tower gate");
             Image curtain = MakeCurtain("Tower Gate Preview");
             yield return FadeCurtain(curtain, 1f, 0f);
-            yield return new WaitForSecondsRealtime(1.25f);
+            yield return new WaitForSeconds(1.25f);
             yield return FadeCurtain(curtain, 0f, 1f);
 
             cameraFollow.transform.position = startingView;
@@ -171,13 +170,10 @@ namespace EinabMan.Core
 
         private void Update()
         {
+            if (GameMenus.BlocksGameplay) return;
             if (stage == Stage.Complete)
             {
-                if (Input.GetKeyDown(KeyCode.R))
-                {
-                    PlayerHealth.ResetLives();
-                    SceneManager.LoadScene(0);
-                }
+                if (Input.GetKeyDown(KeyCode.R)) GameMenus.StartNewGame();
                 return;
             }
             if (!player || player.IsKnockedOut) return;
@@ -261,7 +257,7 @@ namespace EinabMan.Core
         private static IEnumerator FadeCurtain(Image curtain, float from, float to)
         {
             const float duration = 0.22f;
-            for (float elapsed = 0f; elapsed < duration; elapsed += Time.unscaledDeltaTime)
+            for (float elapsed = 0f; elapsed < duration; elapsed += Time.deltaTime)
             {
                 curtain.color = new Color(0.045f, 0.03f, 0.06f, Mathf.SmoothStep(from, to, elapsed / duration));
                 yield return null;
@@ -327,10 +323,10 @@ namespace EinabMan.Core
         private IEnumerator ShowCompletion()
         {
             if (effects && caseLatch) effects.PlayOneShot(caseLatch);
-            yield return new WaitForSecondsRealtime(0.25f);
+            yield return new WaitForSeconds(0.25f);
             researchCase.gameObject.SetActive(false);
             if (effects && securedSound) effects.PlayOneShot(securedSound);
-            yield return new WaitForSecondsRealtime(0.55f);
+            yield return new WaitForSeconds(0.55f);
 
             var overlay = new GameObject("Level 7 Complete", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(Image));
             Canvas canvas = overlay.GetComponent<Canvas>();

@@ -67,7 +67,6 @@ namespace EinabMan.Core
         private bool suitWorn;
         private bool exitDoorOpened;
         private bool transitioning;
-        private bool paused;
         private bool introDone;
         private string currentObjective;
         private int lastHealth;
@@ -280,13 +279,9 @@ namespace EinabMan.Core
 
         private void Update()
         {
+            if (GameMenus.BlocksGameplay) return;
             if (transitioning) return;
-            if (Input.GetKeyDown(KeyCode.Escape))
-            {
-                TogglePause();
-                return;
-            }
-            if (paused || !player || !introDone || (dialogue && dialogue.IsPlaying)) return;
+            if (!player || !introDone || (dialogue && dialogue.IsPlaying)) return;
 
             if (health && health.IsKnockedOut) return;
 
@@ -399,7 +394,8 @@ namespace EinabMan.Core
             SetPlayerControl(false);
             PlaySfx(fallClip);
             yield return Fade(0f, 1f, 0.18f);
-            if (health) health.RespawnAtCheckpoint();
+            health.Fall();
+            yield return new WaitWhile(() => health.IsKnockedOut);
             yield return new WaitForSeconds(0.05f);
             yield return Fade(1f, 0f, 0.25f);
             transitioning = false;
@@ -426,14 +422,6 @@ namespace EinabMan.Core
             }
             transitionPanel.alpha = to;
             if (to <= 0.001f) transitionPanel.gameObject.SetActive(false);
-        }
-
-        private void TogglePause()
-        {
-            paused = !paused;
-            if (pausePanel) pausePanel.SetActive(paused);
-            Time.timeScale = paused ? 0f : 1f;
-            SetPlayerControl(!paused && introDone && (!dialogue || !dialogue.IsPlaying));
         }
 
         private void SetObjective(string text)

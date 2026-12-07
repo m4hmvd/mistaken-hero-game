@@ -15,7 +15,7 @@ namespace EinabMan.Items
             if (!other.TryGetComponent<PlayerHealth>(out var player)) return;
 
             if (manager) manager.PlayerFell();
-            else player.RespawnAtCheckpoint();
+            else player.Fall();
         }
     }
 }

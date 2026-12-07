@@ -1,3 +1,4 @@
+using EinabMan.UI;
 using System;
 using System.Collections;
 using UnityEngine;
@@ -90,6 +91,7 @@ namespace EinabMan.Items
 
         private void Update()
         {
+            if (GameMenus.BlocksGameplay) return;
             if (solved) return;
 
             Relay nearest = player ? FindNearestRelay() : null;

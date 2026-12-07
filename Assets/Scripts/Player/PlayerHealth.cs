@@ -3,7 +3,6 @@ using EinabMan.Core;
 using EinabMan.Items;
 using EinabMan.UI;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 namespace EinabMan.Player
 {
@@ -11,13 +10,15 @@ namespace EinabMan.Player
     public sealed class PlayerHealth : MonoBehaviour
     {
         [SerializeField, Min(1)] private int maxHealth = 3;
-        [SerializeField, Min(1)] private int maxLives = 3;
         [SerializeField] private EinabHud hud;
         [SerializeField] private SpriteRenderer spriteRenderer;
         [SerializeField] private AudioClip hurtSound;
         [SerializeField] private AudioClip knockoutSound;
 
         [SerializeField] private AudioClip respawnSound;
+        public const int MaxLives = 3;
+        public static int LivesRemaining { get; private set; } = MaxLives;
+
         private const float KnockoutDuration = 0.75f;
         private const float RespawnProtection = 1f;
         private const float HurtRecoveryDuration = 0.25f;
@@ -34,13 +35,14 @@ namespace EinabMan.Player
 
         public int CurrentHealth { get; private set; }
         public int MaxHealth => maxHealth;
-        public int Lives { get; private set; }
+        public int Lives => LivesRemaining;
         public bool IsKnockedOut => CurrentHealth == 0;
         public bool IsRecoveringFromHit => Time.time < recoverFromHitAt;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         public static void ResetLives()
         {
+            LivesRemaining = MaxLives;
             PlayerInventory.Reset();
         }
 
@@ -52,9 +54,7 @@ namespace EinabMan.Player
             if (!spriteRenderer) spriteRenderer = GetComponent<SpriteRenderer>();
             checkpoint = transform.position;
             maxHealth = Mathf.Max(1, maxHealth);
-            maxLives = Mathf.Max(3, maxLives);
             CurrentHealth = maxHealth;
-            Lives = maxLives;
         }
 
         private void Start()
@@ -77,14 +77,36 @@ namespace EinabMan.Player
         public void TakeDamage(int damage)
         {
             if (damage <= 0 || IsKnockedOut || IsRecoveringFromHit || Time.time < canTakeDamageAt) return;
-            if (damage >= CurrentHealth)
+
+            ApplyDamage(damage);
+        }
+
+        public void Fall()
+        {
+            if (!IsKnockedOut) ApplyDamage(CurrentHealth);
+        }
+
+        public void KnockOut(AudioClip sound = null)
+        {
+            if (IsKnockedOut) return;
+
+            CurrentHealth = 0;
+            if (sound && AudioManager.Instance) AudioManager.Instance.PlaySFX(sound);
+            BeginKnockout();
+        }
+
+        private void ApplyDamage(int damage)
+        {
+            CurrentHealth = Mathf.Max(0, CurrentHealth - damage);
+            AudioClip damageSound = IsKnockedOut && knockoutSound ? knockoutSound : hurtSound;
+            if (damageSound && AudioManager.Instance) AudioManager.Instance.PlaySFX(damageSound);
+
+            if (IsKnockedOut)
             {
-                KnockOut(knockoutSound ? knockoutSound : hurtSound);
+                BeginKnockout();
                 return;
             }
 
-            CurrentHealth -= damage;
-            if (hurtSound && AudioManager.Instance) AudioManager.Instance.PlaySFX(hurtSound);
             recoverFromHitAt = Time.time + HurtRecoveryDuration;
             if (abilities) abilities.CancelPendingActions();
             if (animator) animator.SetTrigger(Hurt);
@@ -92,19 +114,14 @@ namespace EinabMan.Player
             UpdateHud();
         }
 
-        public void KnockOut(AudioClip sound = null)
+        private void BeginKnockout()
         {
-            if (IsKnockedOut) return;
-
-            StopAllCoroutines();
-            if (spriteRenderer) spriteRenderer.enabled = true;
-            CurrentHealth = 0;
-            if (sound && AudioManager.Instance) AudioManager.Instance.PlaySFX(sound);
             recoverFromHitAt = Time.time + HurtRecoveryDuration;
             if (abilities) abilities.CancelPendingActions();
-            LoseLife();
-            if (Lives <= 0) StartCoroutine(GameOver());
-            else StartCoroutine(KnockOutAndRespawn());
+            LivesRemaining = Mathf.Max(0, LivesRemaining - 1);
+            StopAllCoroutines();
+            if (spriteRenderer) spriteRenderer.enabled = true;
+            StartCoroutine(KnockOutAndRespawn());
             UpdateHud();
         }
 
@@ -136,21 +153,8 @@ namespace EinabMan.Player
             }
 
             yield return new WaitForSeconds(KnockoutDuration);
-            PlaceAtCheckpoint();
-        }
-
-        private IEnumerator GameOver()
-        {
-            if (body) body.velocity = new Vector2(0f, body.velocity.y);
-            if (animator)
-            {
-                animator.ResetTrigger(Hurt);
-                animator.Play(Knockout, 0, 0f);
-            }
-
-            yield return new WaitForSeconds(1.0f);
-            Time.timeScale = 1f;
-            SceneManager.LoadScene("Level01");
+            if (LivesRemaining == 0) GameMenus.ShowGameOver();
+            else PlaceAtCheckpoint();
         }
 
         public void RespawnAtCheckpoint()
@@ -161,25 +165,22 @@ namespace EinabMan.Player
 
         /// <summary>
         /// Falling into the pit costs one heart and respawns at the checkpoint. If that was the
-        /// last heart the respawn refills the bar, matching a normal death.
+        /// last heart it counts as a knockout and costs a life.
         /// </summary>
         public void FallAndRespawn(int damage)
         {
             if (IsKnockedOut || damage <= 0) return;
 
-            CurrentHealth = Mathf.Max(0, CurrentHealth - damage);
-            bool died = CurrentHealth == 0;
-            if (died) LoseLife();
-            if (died && Lives <= 0)
+            if (damage >= CurrentHealth)
             {
-                StartCoroutine(GameOver());
+                Fall();
                 return;
             }
-            if (!died && hurtSound && AudioManager.Instance) AudioManager.Instance.PlaySFX(hurtSound);
-            UpdateHud();
 
+            CurrentHealth -= damage;
+            if (hurtSound && AudioManager.Instance) AudioManager.Instance.PlaySFX(hurtSound);
             StopAllCoroutines();
-            PlaceAtCheckpoint(died);
+            PlaceAtCheckpoint(false);
         }
 
         private void PlaceAtCheckpoint(bool refillHealth = true)
@@ -218,15 +219,8 @@ namespace EinabMan.Player
         private void UpdateHud()
         {
             if (!hud) return;
+            hud.SetPlayerLives(LivesRemaining);
             hud.SetPlayerHealth(CurrentHealth, maxHealth);
-            hud.SetPlayerLives(Lives);
-        }
-
-        private void LoseLife()
-        {
-            if (Lives <= 0) return;
-            Lives--;
-            if (hud) hud.SetPlayerLives(Lives);
         }
     }
 }

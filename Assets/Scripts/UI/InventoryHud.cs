@@ -75,7 +75,7 @@ namespace EinabMan.UI
 
         private void Update()
         {
-            bool available = Time.timeScale > 0f && !player.IsKnockedOut && (!movement || movement.isActiveAndEnabled);
+            bool available = !GameMenus.BlocksGameplay && !player.IsKnockedOut && (!movement || movement.isActiveAndEnabled);
             inventoryCanvas.SetActive(available);
             if (!available)
             {

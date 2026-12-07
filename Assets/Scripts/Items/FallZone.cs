@@ -9,7 +9,7 @@ namespace EinabMan.Items
         private void OnTriggerStay2D(Collider2D other)
         {
             if (other.TryGetComponent<PlayerHealth>(out var player))
-                player.FallAndRespawn(1);
+                player.Fall();
         }
     }
 }

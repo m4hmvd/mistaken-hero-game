@@ -97,6 +97,7 @@ namespace EinabMan.Core
 
         private void Update()
         {
+            if (GameMenus.BlocksGameplay) return;
             if (dialogue.IsPlaying) return;
             if (player.IsKnockedOut)
             {
