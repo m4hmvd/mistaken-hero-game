@@ -39,8 +39,6 @@ To log your progress: open your dedicated file in [`docs/contributors/`](docs/co
 
 All game assets live under `Assets/` following Unity 2D conventions.
 - For folder rules and asset naming, see [File Structure Guide](docs/file-structure.md).
-- For character sprite sheet generation prompts, see [Character Art Prompt System](docs/art-prompt.md).
-- For tilesets, parallax backgrounds, and props prompts, see [Environment Art Prompt System](docs/environment-prompt.md).
 
 ```text
 Assets/
