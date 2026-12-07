@@ -5,12 +5,15 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 
+// Editor-only tool (Tools > Einab menu): rebuilds the lab button and door animations so they play in place. It never runs in the game.
 public static class LabAlignAnimations
 {
+    // The two picture sheets it works on.
     private const string ButtonSheet = "Assets/Environment/Props/Level 01/einab_lab_button_aligned.png";
     private const string DoorSheet = "Assets/Environment/Props/Level 01/Pixel-Art Teal Door Aligned.png";
 
     [MenuItem("Tools/Einab/Align Lab Button And Door Animations", false, -1000)]
+    // Rebuilds the button frames and animator, then the door frames and animator, then saves the scene.
     public static void Apply()
     {
         Sprite[] buttonFrames = Level1MockupBuilder.RebuildButtonSheet(ButtonSheet);

@@ -8,8 +8,10 @@ using UnityEngine.Video;
 
 namespace EinabMan.UI
 {
+    // Plays a video cutscene full-screen: freezes the game, fades to black, plays the video, fades back, and restores everything.
     public sealed class CutscenePlayer : MonoBehaviour
     {
+        // Fade timings and what the player keeps track of while a video plays.
         private const float GameFadeDuration = .35f;
         private const float VideoFadeDuration = .35f;
         private GameObject overlay;
@@ -24,6 +26,7 @@ namespace EinabMan.UI
         private float previousTimeScale;
         private bool ended, failed;
 
+        // Easy way for any script to play a video: it adds a player, waits for it to finish, then removes it.
         public static IEnumerator Play(MonoBehaviour host, PlayerHealth player, VideoClip clip, Action onCompleted = null)
         {
             if (!clip || !player) yield break;
@@ -33,6 +36,7 @@ namespace EinabMan.UI
             Destroy(cutscene);
         }
 
+        // The full cutscene: lock the player, pause the music and time, fade out, play the video, fade back in.
         private IEnumerator PlayClip(PlayerHealth player, VideoClip clip, Action onCompleted)
         {
             movement = player.GetComponent<PlayerController>();
@@ -102,6 +106,7 @@ namespace EinabMan.UI
             Cleanup();
         }
 
+        // Builds the full-screen video screen, the black fade cover, and the video player itself.
         private void CreateOverlay(VideoClip clip)
         {
             overlay = new GameObject("Cutscene - " + clip.name, typeof(RectTransform), typeof(Canvas));
@@ -162,11 +167,13 @@ namespace EinabMan.UI
             video.errorReceived += OnError;
         }
 
+        // Sets how dark the fade cover is (0 = clear, 1 = black).
         private void SetFade(float alpha)
         {
             if (fade) fade.color = new Color(0f, 0f, 0f, Mathf.Clamp01(alpha));
         }
 
+        // Fades the cover to a new darkness (uses real time so it works while the game is frozen).
         private IEnumerator FadeTo(float alpha, float duration)
         {
             float start = fade.color.a;
@@ -180,6 +187,7 @@ namespace EinabMan.UI
             SetFade(alpha);
         }
 
+        // Makes a UI element fill the whole screen.
         private static void Stretch(RectTransform rect)
         {
             rect.anchorMin = Vector2.zero;
@@ -187,6 +195,7 @@ namespace EinabMan.UI
             rect.offsetMin = rect.offsetMax = Vector2.zero;
         }
 
+        // Video finished, or video failed.
         private void OnEnded(VideoPlayer source) { ended = true; }
         private void OnError(VideoPlayer source, string message)
         {
@@ -194,6 +203,7 @@ namespace EinabMan.UI
             Debug.LogWarning($"Cutscene {source.clip.name}: {message}");
         }
 
+        // Removes everything the cutscene created and gives back time, controls and music.
         private void Cleanup()
         {
             if (video)
@@ -224,6 +234,7 @@ namespace EinabMan.UI
             if (audioManager && musicWasPlaying) audioManager.ResumeMusic();
         }
 
+        // Always clean up, even if the cutscene is interrupted.
         private void OnDestroy() { Cleanup(); }
     }
 }

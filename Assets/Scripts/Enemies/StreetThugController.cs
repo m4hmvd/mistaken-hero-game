@@ -4,8 +4,10 @@ using EinabMan.Player;
 using EinabMan.UI;
 using UnityEngine;
 
+// Street thug brain: walk toward the player, punch when close, flinch when hit, and disappear when beaten.
 public class StreetThugController : MonoBehaviour, IEnemyDamageable
 {
+    // Settings you can change in the Inspector.
     public float moveSpeed = 1.5f;
     public float detectionRange = 7f;
     public float attackRange = 1.5f;
@@ -20,6 +22,7 @@ public class StreetThugController : MonoBehaviour, IEnemyDamageable
 
     public Transform player;
 
+    // Names of the animation settings this script changes.
     private static readonly int SpeedAnimation = Animator.StringToHash("Speed Animation");
     private static readonly int PunchAnimation = Animator.StringToHash("Punch Animation");
     private static readonly int HurtAnimation = Animator.StringToHash("Hurt Animation");
@@ -27,6 +30,7 @@ public class StreetThugController : MonoBehaviour, IEnemyDamageable
 
     [SerializeField] private EnemyHealthBar healthBar;
 
+    // The thug's own parts and what the script keeps track of.
     private int maxHealth;
     private Rigidbody2D rb;
     private Collider2D body;
@@ -38,8 +42,10 @@ public class StreetThugController : MonoBehaviour, IEnemyDamageable
     private bool isHurt;
     private bool isDead;
 
+    // True once the thug is beaten.
     public bool IsDefeated => isDead;
 
+    // Before start: find the thug's parts and fill the health bar.
     void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
@@ -47,9 +53,11 @@ public class StreetThugController : MonoBehaviour, IEnemyDamageable
         sr = GetComponent<SpriteRenderer>();
         anim = GetComponent<Animator>();
         maxHealth = Mathf.Max(1, health);
+        if (!healthBar) healthBar = EnemyHealthBar.AddTo(transform);
         if (healthBar) healthBar.SetHealth(1f, false);
     }
 
+    // At start: find the player if not set.
     private void Start()
     {
         if (!player)
@@ -61,6 +69,7 @@ public class StreetThugController : MonoBehaviour, IEnemyDamageable
         }
     }
 
+    // Every frame: decide whether to walk toward the player or punch.
     private void Update()
     {
         move = 0f;
@@ -80,6 +89,7 @@ public class StreetThugController : MonoBehaviour, IEnemyDamageable
         UpdateAnimator();
     }
 
+    // Every physics step: apply the walking speed.
     private void FixedUpdate()
     {
         if (!rb || isDead || isHurt)
@@ -90,6 +100,7 @@ public class StreetThugController : MonoBehaviour, IEnemyDamageable
         rb.velocity = velocity;
     }
 
+    // Sends the walking speed to the animator.
     private void UpdateAnimator()
     {
         if (!anim || !rb)
@@ -98,6 +109,7 @@ public class StreetThugController : MonoBehaviour, IEnemyDamageable
         anim.SetFloat(SpeedAnimation, Mathf.Abs(rb.velocity.x));
     }
 
+    // Punch: play the animation, wait for the fist, hurt the player if still close, then wait to reload.
     private IEnumerator Attack()
     {
         isAttacking = true;
@@ -117,8 +129,10 @@ public class StreetThugController : MonoBehaviour, IEnemyDamageable
         isAttacking = false;
     }
 
+    // Simple damage call kept for older scripts.
     public void TakeDamage(int damage) => TryTakeDamage(damage);
 
+    // Takes a hit: lose health, then flinch or go down. Returns true if the hit counted.
     public bool TryTakeDamage(int damage, float? stunDuration = null, bool isSuperPunch = false)
     {
         if (damage <= 0 || isDead || isHurt) return false;
@@ -133,6 +147,7 @@ public class StreetThugController : MonoBehaviour, IEnemyDamageable
         return true;
     }
 
+    // Flinch: stand still for a moment.
     private IEnumerator Hurt(float duration)
     {
         isHurt = true;
@@ -148,6 +163,7 @@ public class StreetThugController : MonoBehaviour, IEnemyDamageable
         isHurt = false;
     }
 
+    // Knocked out: stop physics, play the animation, then remove the thug.
     private IEnumerator Die()
     {
         isDead = true;

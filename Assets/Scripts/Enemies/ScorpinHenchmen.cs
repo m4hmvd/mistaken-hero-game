@@ -2,8 +2,10 @@ using UnityEngine;
 using EinabMan.Player;
 
 [RequireComponent(typeof(Rigidbody2D))]
+// Rooftop scorpion henchman: walks toward the player without walking off edges, throws rocks, and hurts on touch.
 public class ScorpinHenchmen : MonoBehaviour
 {
+    // Settings you can change in the Inspector, grouped by job.
     [Header("Player")]
     public Transform player;
 
@@ -31,12 +33,14 @@ public class ScorpinHenchmen : MonoBehaviour
     public float attackCooldown = 2f;
     public float rockSpeed = 7f;
 
+    // The henchman's own parts and what the script keeps track of.
     private Rigidbody2D rb;
     private Animator anim;
     private SpriteRenderer sprite;
     private EnemyHealth health;
     private Collider2D playerBody;
 
+    // True when the henchman should not attack (no player, beaten, or hurt).
     private bool CannotAttack => !player || (health && (health.isDead || health.IsRecoveringFromHit));
 
     private bool isMoving;
@@ -46,6 +50,7 @@ public class ScorpinHenchmen : MonoBehaviour
     private float shotFacing;
     private bool hasFired;
 
+    // At start: find the henchman's parts and the player, and listen for hits.
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
@@ -65,11 +70,13 @@ public class ScorpinHenchmen : MonoBehaviour
         if (player) playerBody = player.GetComponent<Collider2D>();
     }
 
+    // Stop listening for hits when removed.
     private void OnDestroy()
     {
         if (health) health.Damaged -= OnDamaged;
     }
 
+    // When hit: cancel the current throw and stop moving (stop physics completely if beaten).
     private void OnDamaged(EnemyHealth enemy)
     {
         CancelInvoke();
@@ -84,6 +91,7 @@ public class ScorpinHenchmen : MonoBehaviour
         }
     }
 
+    // Every frame: face the player, walk closer if there is floor ahead, or throw a rock when in range with a clear line.
     void Update()
     {
         if (CannotAttack || isAttacking) return;
@@ -108,6 +116,7 @@ public class ScorpinHenchmen : MonoBehaviour
 
         if (distance > stopDistance)
         {
+            // Look just ahead for floor so the henchman does not walk off the roof.
             Vector2 checkPosition = new Vector2(
                 transform.position.x + direction * edgeCheckDistance,
                 transform.position.y + edgeCheckHeight
@@ -132,6 +141,7 @@ public class ScorpinHenchmen : MonoBehaviour
         isMoving = false;
         anim.SetBool("Walk", false);
 
+        // In range: throw only if nothing solid is between him and the player.
         if (Time.time >= nextAttackTime &&
             Mathf.Abs(player.position.y - transform.position.y) <= 2.25f)
         {
@@ -141,6 +151,7 @@ public class ScorpinHenchmen : MonoBehaviour
         }
     }
 
+    // Every physics step: walk, but never outside the rooftop limits.
     void FixedUpdate()
     {
         if (!rb.simulated) return;
@@ -161,6 +172,7 @@ public class ScorpinHenchmen : MonoBehaviour
         rb.velocity = new Vector2(moveX, rb.velocity.y);
     }
 
+    // Starts the throw animation; the rock itself is released by an animation event.
     void StartAttack(Vector2 target, float direction)
     {
         isAttacking = true;
@@ -173,6 +185,7 @@ public class ScorpinHenchmen : MonoBehaviour
         Invoke(nameof(EndAttack), .7f);
     }
 
+    // Called by the throw animation: creates the rock and sends it at the aimed spot.
     void ThrowRock()
     {
         if (!isAttacking || hasFired || CannotAttack || !rockPrefab || !firePoint) return;
@@ -189,6 +202,7 @@ public class ScorpinHenchmen : MonoBehaviour
         rock.LaunchTowards(aimedPosition, rockSpeed, groundLayer);
     }
 
+    // Where the rock starts (the hand, on the side the henchman faces).
     private Vector2 ShotOrigin(float facing)
     {
         Vector2 origin = firePoint.position;
@@ -196,11 +210,13 @@ public class ScorpinHenchmen : MonoBehaviour
         return origin;
     }
 
+    // The throw is over; he can act again.
     void EndAttack()
     {
         isAttacking = false;
     }
 
+    // Touching the player hurts them (with a short cooldown between hits).
     private void OnCollisionStay2D(Collision2D collision)
     {
         if (CannotAttack || !collision.gameObject.CompareTag("Player"))

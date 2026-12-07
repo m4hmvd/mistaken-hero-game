@@ -9,8 +9,10 @@ using UnityEngine.Video;
 namespace EinabMan.UI
 {
     [DefaultExecutionOrder(-1000)]
+    // Handles game-wide menu actions: the Esc pause menu in every level, loading the main menu, starting a new game, and game over.
     public sealed class GameMenus : MonoBehaviour
     {
+        // Scene names and menu colours.
         private const string MainMenuScene = "MainMenu";
         private const string GameOverScene = "GameOver";
         private const string FirstLevel = "Level01";
@@ -20,13 +22,16 @@ namespace EinabMan.UI
         private static readonly Color Gold = new Color32(255, 197, 110, 255);
         private static readonly Color Cream = new Color32(246, 227, 187, 255);
 
+        // Set only on the main menu scene (so Esc does not open a pause menu there).
         [SerializeField] private EventSystem menuEvents;
 
+        // Shared pause state. BlocksGameplay tells every other script to ignore input while paused, frozen, or on the frame a menu closed.
         private static GameMenus gameplayMenu;
         private static bool paused;
         private static int menuFrame = -1;
         public static bool BlocksGameplay => paused || Time.timeScale <= 0f || menuFrame == Time.frameCount;
 
+        // What the pause menu keeps track of.
         private GameObject menu;
         private EventSystem events;
         private GameObject previousSelection;
@@ -36,6 +41,7 @@ namespace EinabMan.UI
         private bool previousAudioPause;
         private float previousTimeScale;
 
+        // Runs once when the game starts: reset the pause state and add a pause menu whenever a level loads.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Register()
         {
@@ -46,12 +52,14 @@ namespace EinabMan.UI
             SceneManager.sceneLoaded += AddPauseMenu;
         }
 
+        // Also add one to the very first scene that was opened.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void AddInitialPauseMenu()
         {
             AddPauseMenu(SceneManager.GetActiveScene(), LoadSceneMode.Single);
         }
 
+        // Adds a pause menu to a scene, but only if it has a player in it (so menus and cutscene scenes are skipped).
         private static void AddPauseMenu(Scene scene, LoadSceneMode mode)
         {
             if (mode != LoadSceneMode.Single || !scene.IsValid() ||
@@ -67,11 +75,13 @@ namespace EinabMan.UI
             }
         }
 
+        // On the main menu: highlight the first button so the keyboard works right away.
         private void Start()
         {
             if (menuEvents) menuEvents.SetSelectedGameObject(menuEvents.firstSelectedGameObject);
         }
 
+        // Every frame: Esc toggles the pause menu (not during cutscene videos).
         private void Update()
         {
             if (menuEvents || !Input.GetKeyDown(KeyCode.Escape)) return;
@@ -80,6 +90,7 @@ namespace EinabMan.UI
                 SetPaused(!ownsPause);
         }
 
+        // Pauses or resumes: freezes time and sound, and shows or hides the menu.
         private void SetPaused(bool value)
         {
             if (value == ownsPause) return;
@@ -108,6 +119,7 @@ namespace EinabMan.UI
             }
         }
 
+        // If the level closes while paused, restore time and sound.
         private void OnDestroy()
         {
             if (!ownsPause) return;
@@ -116,17 +128,23 @@ namespace EinabMan.UI
             AudioListener.pause = previousAudioPause;
         }
 
+        // Starts a brand new game from Level 1 (lives and inventory are reset).
         public static void StartNewGame()
         {
             PlayerHealth.ResetLives();
             Load(FirstLevel);
         }
 
+        // Goes to the main menu.
+        public static void LoadMainMenu() => Load(MainMenuScene);
+
+        // Shows the game over screen.
         public static void ShowGameOver()
         {
             Load(GameOverScene);
         }
 
+        // Loads a scene with time and sound back to normal.
         private static void Load(string scene)
         {
             Time.timeScale = 1f;
@@ -134,15 +152,18 @@ namespace EinabMan.UI
             SceneManager.LoadScene(scene);
         }
 
+        // Used by the pause menu's "Main Menu" button.
         public void GoToMainMenu()
         {
             SetPaused(false);
             Load(MainMenuScene);
         }
 
+        // Used by the main menu's buttons.
         public void PlayFromMenu() => StartNewGame();
         public void QuitGame() => Application.Quit();
 
+        // Builds the pause menu in code: dark backdrop, panel, title, "Resume" and "Main Menu" buttons.
         private void BuildPauseMenu()
         {
             events = EventSystem.current;
@@ -182,12 +203,14 @@ namespace EinabMan.UI
             Label(layout, "ESC  Resume", 23, new Color32(203, 179, 194, 255), 0, -183, 520, 42, false);
         }
 
+        // Lets the keyboard/controller move between the two buttons.
         private static void LinkButtons(Button top, Button bottom)
         {
             top.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnDown = bottom };
             bottom.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnUp = top };
         }
 
+        // Builds one styled button with its frame, colours, label and arrow.
         private Button AddButton(RectTransform parent, string title, float y, float width, bool featured,
             UnityAction action)
         {
@@ -232,6 +255,7 @@ namespace EinabMan.UI
             return button;
         }
 
+        // Creates one coloured rectangle and places it.
         private static Image Accent(RectTransform parent, string name, Color color, float x, float y,
             float width, float height)
         {
@@ -240,6 +264,7 @@ namespace EinabMan.UI
             return image;
         }
 
+        // Creates one text label and places it.
         private void Label(RectTransform parent, string value, int size, Color color, float x, float y,
             float width, float height, bool bold, TextAnchor alignment = TextAnchor.MiddleCenter)
         {
@@ -256,6 +281,7 @@ namespace EinabMan.UI
             Place(label.rectTransform, x, y, width, height);
         }
 
+        // Creates a coloured rectangle that fills its parent.
         private static Image Picture(RectTransform parent, string name, Color color)
         {
             var obj = new GameObject(name, typeof(RectTransform), typeof(Image));
@@ -271,6 +297,7 @@ namespace EinabMan.UI
             return picture;
         }
 
+        // Centres a UI element at a position with a size.
         private static void Place(RectTransform rect, float x, float y, float width, float height)
         {
             rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);

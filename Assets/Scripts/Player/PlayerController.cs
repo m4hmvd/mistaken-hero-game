@@ -4,8 +4,10 @@ using EinabMan.Player;
 using EinabMan.Core;
 using UnityEngine;
 
+// Moves the player: walking (A/D), jumping (Space), crouching (S), landing and footstep sounds, and the walk/jump animations.
 public class PlayerController : MonoBehaviour
 {
+    // Speeds and keys you can change in the Inspector.
     public float moveSpeed = 5f;
     public float jumpHeight = 9.5f;
     public KeyCode Spacebar = KeyCode.Space;
@@ -13,6 +15,7 @@ public class PlayerController : MonoBehaviour
     public KeyCode R = KeyCode.D;
     public KeyCode CrouchKey = KeyCode.S;
 
+    // How the script checks that the player is standing on the ground.
     public Transform groundCheck;
     public float groundCheckRadius = 0.2f;
     public LayerMask whatIsGround;
@@ -23,14 +26,17 @@ public class PlayerController : MonoBehaviour
 
     public bool blockJump;
 
+    // Fixed movement numbers. Jump buffer and coyote time make jumps feel forgiving.
     private const float AirMoveSpeed = 6f;
     private const float JumpBuffer = 0.1f;
     private const float CoyoteTime = 0.08f;
     private const float EnemySlideTime = 0.3f;
+    // Names of the animation settings this script changes.
     private static readonly int SpeedAnimation = Animator.StringToHash("SpeedAnimation");
     private static readonly int GroundAnimation = Animator.StringToHash("GroundAnimation");
     private static readonly int JumpVerticalSpeed = Animator.StringToHash("JumpVerticalSpeed");
     private static readonly int CrouchAnimation = Animator.StringToHash("Crouch");
+    // What the script keeps track of between frames.
     private readonly ContactPoint2D[] groundContacts = new ContactPoint2D[12];
     private ContactFilter2D groundFilter;
     private bool grounded;
@@ -40,6 +46,7 @@ public class PlayerController : MonoBehaviour
     private float jumpQueuedUntil = float.NegativeInfinity;
     private float canJumpUntil = float.NegativeInfinity;
 
+    // The player's own parts (looked up once at start).
     private Rigidbody2D rb;
     private Collider2D body;
     private BoxCollider2D box;
@@ -53,14 +60,17 @@ public class PlayerController : MonoBehaviour
     private Vector2 standSize;
     private Vector2 standOffset;
 
+    // Sounds for jumping, landing and footsteps.
     [SerializeField] private AudioClip jumpSound;
     [SerializeField] private AudioClip landingSound;
     [SerializeField] private AudioClip footstepSound;
     private bool audioWasGrounded;
     private float nextFootstep, previousVerticalSpeed;
+    // Quick yes/no answers other scripts can ask for.
     public bool IsGrounded => grounded;
     public bool IsCrouching { get; private set; }
 
+    // Before start: find the player's parts and remember the normal (standing) hitbox size.
     void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
@@ -82,6 +92,7 @@ public class PlayerController : MonoBehaviour
         if (!jumpSound) jumpSound = Resources.Load<AudioClip>("Level1/jump");
     }
 
+    // When this script is switched off, forget any pressed keys so the player does not keep moving.
     private void OnDisable()
     {
         moveInput = 0f;
@@ -91,28 +102,33 @@ public class PlayerController : MonoBehaviour
         jumpQueuedUntil = canJumpUntil = float.NegativeInfinity;
     }
 
+    // Every frame: read the keys (crouch, left/right, jump) and update the animation.
     private void Update()
     {
         if (GameMenus.BlocksGameplay) return;
         if ((health && health.IsKnockedOut) || (abilities && abilities.IsAirPunching)) return;
 
+        // Crouch while S is held (only on the ground); stand up when it is released.
         bool wantsCrouch = Input.GetKey(CrouchKey);
         if (wantsCrouch && !IsCrouching && grounded && box)
             SetCrouch(true);
         else if (!wantsCrouch && IsCrouching)
             SetCrouch(false);
 
+        // Left/right input, and face the way the player walks.
         moveInput = 0f;
         if (Input.GetKey(L)) moveInput = -1f;
         if (Input.GetKey(R)) moveInput = 1f;
         if (moveInput != 0f && sr != null) sr.flipX = moveInput < 0f;
 
+        // Remember a jump press for a short moment so an early press still works.
         if (!blockJump && !IsCrouching && Input.GetKeyDown(Spacebar))
             jumpQueuedUntil = Time.time + JumpBuffer;
 
         if (!abilities || !abilities.IsAirPunching) UpdateAnimator();
     }
 
+    // Every physics step: check the ground, play landing/footstep sounds, then apply walking speed and jumps.
     private void FixedUpdate()
     {
         if (!rb || (health && health.IsKnockedOut))
@@ -123,6 +139,7 @@ public class PlayerController : MonoBehaviour
             return;
         }
 
+        // Ground check plus landing and footstep sounds.
         grounded = HasGroundContact();
         if (AudioManager.Instance)
         {
@@ -136,6 +153,7 @@ public class PlayerController : MonoBehaviour
         }
         audioWasGrounded = grounded;
         previousVerticalSpeed = rb.velocity.y;
+        // Standing on the ground resets the "late jump" allowance.
         if (grounded)
         {
             canJumpUntil = Time.time + CoyoteTime;
@@ -144,15 +162,18 @@ public class PlayerController : MonoBehaviour
         if (abilities && abilities.IsAirPunching)
         {
             jumpQueuedUntil = float.NegativeInfinity;
+            rb.velocity = new Vector2(0f, rb.velocity.y); // plant the player during the punch
             return;
         }
 
+        // Walking speed (slower when crouching), sliding off an enemy's head, and jumping.
         Vector2 velocity = rb.velocity;
         bool jumping = !blockJump && !IsCrouching && Time.time <= jumpQueuedUntil && Time.time <= canJumpUntil;
         float speed = grounded && !jumping ? moveSpeed : AirMoveSpeed;
         if (IsCrouching) speed *= crouchSpeedFactor;
         velocity.x = moveInput == 0f && !grounded ? EnemySlideSpeed() : moveInput * speed;
 
+        // Jump: push straight up and play the jump sound.
         if (jumping)
         {
             velocity.y = jumpHeight;
@@ -163,6 +184,7 @@ public class PlayerController : MonoBehaviour
         rb.velocity = velocity;
     }
 
+    // True when the player's feet touch the ground (not walls or ceilings).
     private bool HasGroundContact()
     {
         if (!body || rb.velocity.y > 0.1f) return false;
@@ -177,12 +199,14 @@ public class PlayerController : MonoBehaviour
         return false;
     }
 
+    // Lets other scripts move the hitbox's feet up or down (used for suits with different art).
     public void SetColliderFeetOffset(float feetOffset)
     {
         standOffset.y = standSize.y * 0.5f + feetOffset;
         SetCrouch(IsCrouching);
     }
 
+    // If the player lands on an enemy's head, slide them off sideways so they do not get stuck on top.
     private float EnemySlideSpeed()
     {
         if (!body) return 0f;
@@ -208,6 +232,7 @@ public class PlayerController : MonoBehaviour
         return Time.time < enemySlideUntil ? enemySlideDirection * moveSpeed : 0f;
     }
 
+    // Shrinks the hitbox to crouch, or restores it to stand (only if there is room above).
     private void SetCrouch(bool crouch)
     {
         if (!crouch && IsCrouching && !CanStand()) return;
@@ -233,11 +258,13 @@ public class PlayerController : MonoBehaviour
             anim.SetBool(CrouchAnimation, crouch);
     }
 
+    // The height of the bottom of the standing hitbox.
     private float bottomOfStand()
     {
         return standOffset.y - standSize.y * 0.5f;
     }
 
+    // True if nothing solid is in the way of standing back up.
     private bool CanStand()
     {
         if (!box) return true;
@@ -255,6 +282,7 @@ public class PlayerController : MonoBehaviour
         return true;
     }
 
+    // Sends the current speed, ground and crouch state to the animator.
     private void UpdateAnimator()
     {
         if (!anim || !anim.runtimeAnimatorController || !rb) return;

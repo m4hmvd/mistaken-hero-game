@@ -4,8 +4,10 @@ using EinabMan.UI;
 using UnityEngine;
 using UnityEngine.UI;
 
+// Health for enemies (and breakable things like the dummy and barriers): taking hits, flashing white, the health bar and the defeat pose.
 public class EnemyHealth : MonoBehaviour, IEnemyDamageable
 {
+    // Settings you can change in the Inspector.
     public int maxHealth = 6;
     public Image healthBarFill;
     public GameObject healthBarCanvas;
@@ -17,6 +19,7 @@ public class EnemyHealth : MonoBehaviour, IEnemyDamageable
     public bool hideOnDeath;
     [SerializeField, Min(0f)] private float deathPoseDelay = 0.45f;
 
+    // The enemy's own parts and what the script keeps track of.
     Animator anim;
     Rigidbody2D body;
     EnemyHealthBar healthBar;
@@ -26,9 +29,11 @@ public class EnemyHealth : MonoBehaviour, IEnemyDamageable
     Coroutine hitFlash;
     private float recoverFromHitAt;
 
+    // Quick answers other scripts can ask for.
     public int CurrentHealth => currentHealth;
     bool IEnemyDamageable.IsDefeated => isDead;
 
+    // Used by punches: hurts the enemy and tells whether the hit counted.
     bool IEnemyDamageable.TryTakeDamage(int damage, float? stunDuration, bool isSuperPunch)
     {
         int before = currentHealth;
@@ -38,16 +43,19 @@ public class EnemyHealth : MonoBehaviour, IEnemyDamageable
     public bool IsRecoveringFromHit => Time.time < recoverFromHitAt;
     public bool IsInvulnerable { get; set; }
 
+    // Lets a level set a different amount of health.
     public void ConfigureHealth(int value)
     {
         maxHealth = Mathf.Max(1, value);
         currentHealth = maxHealth;
         UpdateHealthBar(false);
     }
+    // Events other scripts can listen to: hit blocked, hit taken, defeated.
     public event Action DamageBlocked;
     public event Action<EnemyHealth> Damaged;
     public event Action<EnemyHealth> Died;
 
+    // At start: fill health, find the enemy's parts and remember its normal colours.
     void Start()
     {
         currentHealth = maxHealth;
@@ -62,6 +70,7 @@ public class EnemyHealth : MonoBehaviour, IEnemyDamageable
         UpdateHealthBar(false);
     }
 
+    // Takes damage. Some enemies only take super punches; invulnerable ones just report a blocked hit.
     public void TakeDamage(int damage, float? stunDuration = null, bool isSuperPunch = false)
     {
         if (requiresSuperPunch && !isSuperPunch) return;
@@ -92,6 +101,7 @@ public class EnemyHealth : MonoBehaviour, IEnemyDamageable
         Damaged?.Invoke(this);
     }
 
+    // Flashes the enemy white for a moment when hit.
     private System.Collections.IEnumerator FlashHit()
     {
         for (int i = 0; i < spriteRenderers.Length; i++)
@@ -105,13 +115,17 @@ public class EnemyHealth : MonoBehaviour, IEnemyDamageable
         hitFlash = null;
     }
 
+    // Updates the health bar above the enemy.
     void UpdateHealthBar(bool showHit)
     {
         float fraction = Mathf.Clamp01((float)currentHealth / Mathf.Max(1, maxHealth));
+        // A bar may be attached by code after Start, so look it up when it is first needed.
+        if (!healthBar && healthBarCanvas) healthBar = healthBarCanvas.GetComponent<EnemyHealthBar>();
         if (healthBar) healthBar.SetHealth(fraction, showHit);
         else if (healthBarFill) healthBarFill.fillAmount = fraction;
     }
 
+    // Defeated: stop moving, play the defeat animation, hide the bar, open a gate if one is linked, and tell listeners.
     void Die()
     {
         isDead = true;
@@ -128,6 +142,7 @@ public class EnemyHealth : MonoBehaviour, IEnemyDamageable
         Died?.Invoke(this);
     }
 
+    // Holds the last frame of the defeat animation, turns off its hitbox, and (if set) fades the enemy away.
     private System.Collections.IEnumerator FreezeDeathPose()
     {
         yield return new WaitForSeconds(deathPoseDelay);

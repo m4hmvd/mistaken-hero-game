@@ -7,6 +7,7 @@ using UnityEngine.UI;
 /// </summary>
 public static class Level1DialogueSetup
 {
+    // Runs automatically when the game starts: from then on, check every scene that loads.
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void Install()
     {
@@ -14,6 +15,7 @@ public static class Level1DialogueSetup
         SceneManager.sceneLoaded += Configure;
     }
 
+    // In Level 1 only: set the background colour and, if the dialogue has no lines yet, fill in the lab intro conversation.
     private static void Configure(Scene scene, LoadSceneMode mode)
     {
         if (scene.name != "Level01") return;
@@ -68,6 +70,7 @@ public static class Level1DialogueSetup
         AddPortraits(manager);
     }
 
+    // Adds Dr. Bayram's face picture to the dialogue box (shown when he is far away, like a phone call).
     private static void AddPortraits(DialogueManager manager)
     {
         if (!manager.dialogueBox) return;
@@ -101,6 +104,7 @@ public static class Level1DialogueSetup
         manager.portraitTextInset = 118f;
     }
 
+    // Loads a portrait from Resources (as a sprite, or as a plain picture turned into a sprite).
     private static Sprite LoadPortrait(string path)
     {
         Sprite sprite = Resources.Load<Sprite>(path);

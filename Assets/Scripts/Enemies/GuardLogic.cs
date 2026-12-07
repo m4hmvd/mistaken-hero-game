@@ -1,7 +1,9 @@
 using EinabMan.Player;
 using UnityEngine;
+// Simple melee enemy brain: walk toward the player, stop in range, show a warning, then strike.
 public class GuardLogic : MonoBehaviour
 {
+    // Settings you can change in the Inspector.
     public float moveSpeed = 1.5f;
     public float chaseRange = 6f;
     public float attackRange = 1.2f;
@@ -13,6 +15,7 @@ public class GuardLogic : MonoBehaviour
     public bool spriteFacesRight = true;
     public GameObject healthBarCanvas;
     public SpriteRenderer warning;
+    // The guard's and the player's parts (looked up at start) and the attack timers.
     Transform player;
     Collider2D playerBody;
     CapsuleCollider2D guardCapsule;
@@ -27,6 +30,7 @@ public class GuardLogic : MonoBehaviour
     float strikeDirection;
     bool strikePending;
 
+    // At start: find the player and the guard's own parts; hide the health bar.
     void Start()
     {
         GameObject target = GameObject.FindGameObjectWithTag("Player");
@@ -45,11 +49,13 @@ public class GuardLogic : MonoBehaviour
         if (healthBarCanvas) healthBarCanvas.SetActive(false);
     }
 
+    // Wakes the guard up so he starts fighting.
     public void StartFight()
     {
         isActive = true;
     }
 
+    // Every frame: do nothing while beaten, hurt, asleep or striking; otherwise chase or attack.
     void Update()
     {
 
@@ -74,6 +80,7 @@ public class GuardLogic : MonoBehaviour
         UpdateWarning();
 
 
+        // Show the health bar only when the player is near, and turn to face them.
         float gap = player.position.x - transform.position.x;
         float distance = Mathf.Abs(gap);
         if (healthBarCanvas) healthBarCanvas.SetActive(distance <= chaseRange);
@@ -98,6 +105,7 @@ public class GuardLogic : MonoBehaviour
         }
     }
 
+    // Walks toward the player, but never past the guard's left/right limits.
     void WalkTowardPlayer()
     {
         float direction = Mathf.Sign(player.position.x - transform.position.x);
@@ -116,12 +124,14 @@ public class GuardLogic : MonoBehaviour
         if (anim) anim.SetBool("isWalking", true);
     }
 
+    // Stands still and stops the walk animation.
     void StopMoving()
     {
         if (rb) rb.velocity = new Vector2(0, rb.velocity.y);
         if (anim) anim.SetBool("isWalking", false);
     }
 
+    // Starts a strike: plays the animation and shows the warning sign. Damage comes later from the animation.
     void Attack(float direction)
     {
         strikeDirection = direction;
@@ -132,6 +142,7 @@ public class GuardLogic : MonoBehaviour
         strikeEndTime = Time.time + strikeDuration;
     }
 
+    // Makes the warning sign pulse while a strike is coming.
     private void UpdateWarning()
     {
         if (!warning) return;
@@ -147,6 +158,7 @@ public class GuardLogic : MonoBehaviour
         warning.color = color;
     }
 
+    // Cancels a strike that has not landed yet (called when the guard is hit).
     public void CancelPendingStrike()
     {
         strikePending = false;
@@ -166,6 +178,7 @@ public class GuardLogic : MonoBehaviour
             playerHealth.TakeDamage(1);
     }
 
+    // After defeat: flatten the guard's hitbox so the player can walk over him.
     public void FitKnockedOutCollider()
     {
         if (!health || !health.isDead || !guardCapsule) return;
@@ -181,6 +194,7 @@ public class GuardLogic : MonoBehaviour
             Physics2D.IgnoreCollision(guardCapsule, playerBody);
     }
 
+    // True if the player is right in front of the guard, close enough to be hit.
     bool CanHitPlayer(float direction)
     {
         if (!playerBody || !playerBody.enabled || !playerBody.gameObject.activeInHierarchy)
@@ -192,6 +206,7 @@ public class GuardLogic : MonoBehaviour
         return forward >= 0f && forward <= attackRange && Mathf.Abs(gap.y) <= 0.4f;
     }
 
+    // Turns the guard's picture to face the player.
     void FacePlayer()
     {
         if (!sr) return;
@@ -200,6 +215,7 @@ public class GuardLogic : MonoBehaviour
     }
 
 
+    // Draws the chase and attack ranges in the Scene view (editor only).
     void OnDrawGizmosSelected()
     {
         Gizmos.color = Color.yellow;

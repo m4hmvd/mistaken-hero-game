@@ -7,8 +7,10 @@ namespace EinabMan.Enemies
 {
     [DisallowMultipleComponent]
     [RequireComponent(typeof(EnemyHealth), typeof(SpriteRenderer), typeof(BoxCollider2D))]
+    // Tamer, the final boss: a purple barrier protects him except right after an attack. Attacks: ground slam shockwave, close-range spin, and (at half health) a charge.
     public sealed class TamerBoss : MonoBehaviour
     {
+        // Animation frames, effect pictures and sounds (set in the Inspector).
         [SerializeField] private Sprite[] idleFrames;
         [SerializeField] private Sprite[] attackFrames;
         [SerializeField] private Sprite[] chargeFrames;
@@ -21,6 +23,7 @@ namespace EinabMan.Enemies
         [SerializeField] private AudioClip spinSound;
         [SerializeField] private AudioClip warningSound;
 
+        // Fixed timings, ranges and speeds for his attacks.
         private const float Windup = 0.8f;
         private const float Recovery = 1.3f;
         private const float AttackRange = 6f;
@@ -32,6 +35,7 @@ namespace EinabMan.Enemies
         private static readonly Color BarrierTint = new Color(0.88f, 0.58f, 1f, 0.72f);
         private readonly RaycastHit2D[] chargeHits = new RaycastHit2D[12];
         private readonly ContactFilter2D chargeFilter = new ContactFilter2D { useTriggers = false };
+        // Tamer's own parts, the player's parts and what the script keeps track of.
         private SpriteRenderer visual;
         private BoxCollider2D body;
         private EnemyHealth health;
@@ -46,6 +50,7 @@ namespace EinabMan.Enemies
         private float nextBarrierFeedback;
         private bool eggplantStuck;
 
+        // Before start: he is protected and has no hitbox until the fight begins.
         private void Awake()
         {
             visual = GetComponent<SpriteRenderer>();
@@ -55,6 +60,7 @@ namespace EinabMan.Enemies
             body.enabled = false;
         }
 
+        // Starts the fight: turn on his hitbox, create the barrier and listen for hits.
         public void Begin(PlayerHealth target, AudioSource sound)
         {
             player = target;
@@ -75,6 +81,7 @@ namespace EinabMan.Enemies
             health.DamageBlocked += OnDamageBlocked;
         }
 
+        // Stop listening for hits when removed.
         private void OnDestroy()
         {
             if (!health) return;
@@ -82,6 +89,7 @@ namespace EinabMan.Enemies
             health.DamageBlocked -= OnDamageBlocked;
         }
 
+        // Every frame: idle animation, face the player, and pick the next attack when ready.
         private void Update()
         {
             if (health.isDead || attack != null || health.IsRecoveringFromHit) return;
@@ -95,6 +103,7 @@ namespace EinabMan.Enemies
             visual.flipX = direction < 0f;
             if (Time.time < nextAttack) return;
 
+            // Second half of the fight (half health or less): charges are mixed in.
             bool phaseTwo = health.CurrentHealth * 2 <= health.maxHealth;
             if (phaseTwo && (chargeNext || Mathf.Abs(gap) > AttackRange))
             {
@@ -103,6 +112,7 @@ namespace EinabMan.Enemies
                 return;
             }
 
+            // Otherwise alternate between slam and spin (spin only when the player is close).
             if (Mathf.Abs(gap) > AttackRange) return;
             chargeNext = true;
             bool spin = spinNext && Mathf.Abs(gap) <= SpinRange + 0.65f;
@@ -110,6 +120,7 @@ namespace EinabMan.Enemies
             attack = StartCoroutine(Attack(spin, direction, phaseTwo));
         }
 
+        // One attack: a warning colour, a wait, then the slam or spin. In phase two the slam happens twice.
         private IEnumerator Attack(bool spin, float direction, bool phaseTwo)
         {
             Play(warningSound);
@@ -151,6 +162,7 @@ namespace EinabMan.Enemies
             yield return Recover();
         }
 
+        // Slam: smash pose, sound, and a shockwave that travels along the floor.
         private void Slam(float direction)
         {
             visual.color = Color.white;
@@ -159,6 +171,7 @@ namespace EinabMan.Enemies
             StartCoroutine(Shockwave(direction));
         }
 
+        // Charge: kicks up dust as a warning, then rushes forward; stops at walls and hurts the player on contact.
         private IEnumerator Charge(float direction)
         {
             if (attackFrames.Length > 4) visual.sprite = attackFrames[4];
@@ -212,12 +225,14 @@ namespace EinabMan.Enemies
                 yield return null;
             }
 
+            // After the charge his eggplant is stuck in the floor, then he recovers.
             eggplantStuck = true;
             CombatJuice.Debris((Vector2)transform.position + new Vector2(direction * 0.64f, 0.12f), dust);
             Play(smashSound);
             yield return Recover();
         }
 
+        // Recovery: the barrier drops so he can be punched, then comes back up.
         private IEnumerator Recover()
         {
             if (attackFrames.Length > 3) visual.sprite = attackFrames[3];
@@ -228,6 +243,7 @@ namespace EinabMan.Enemies
             attack = null;
         }
 
+        // Raises or drops the barrier (dropping it plays a breaking effect).
         private void SetBarrier(bool raised)
         {
             health.IsInvulnerable = raised;
@@ -243,6 +259,7 @@ namespace EinabMan.Enemies
             }
         }
 
+        // The barrier breaking: grows and fades out.
         private IEnumerator BreakBarrier(Vector2 centre)
         {
             SpriteRenderer flash = CreateEffect(spinArc, centre, false);
@@ -264,6 +281,7 @@ namespace EinabMan.Enemies
             Destroy(flash.gameObject);
         }
 
+        // Punching the raised barrier gives sparks and a dull sound so the player knows it is blocked.
         private void OnDamageBlocked()
         {
             if (!barrier || !barrier.enabled || !player || Time.time < nextBarrierFeedback) return;
@@ -273,6 +291,7 @@ namespace EinabMan.Enemies
             if (audioSource && smashSound) audioSource.PlayOneShot(smashSound, 0.35f);
         }
 
+        // Spin: a circle around him that hurts the player if they are too close.
         private IEnumerator Spin()
         {
             SpriteRenderer arc = CreateEffect(spinArc, transform.position, false);
@@ -286,6 +305,7 @@ namespace EinabMan.Enemies
             Destroy(arc.gameObject);
         }
 
+        // Shockwave: slides along the floor and hurts the player once if it passes through them.
         private IEnumerator Shockwave(float direction)
         {
             Vector3 origin = transform.position + Vector3.right * direction * 0.65f;
@@ -315,6 +335,7 @@ namespace EinabMan.Enemies
             Destroy(wave.gameObject);
         }
 
+        // Creates a simple picture in the world for an effect.
         private SpriteRenderer CreateEffect(Sprite sprite, Vector3 position, bool flip)
         {
             var effect = new GameObject(sprite.name);
@@ -327,6 +348,7 @@ namespace EinabMan.Enemies
             return renderer;
         }
 
+        // When hit: show a hurt frame; if beaten, stop everything and play the knockout frames.
         private void OnDamaged(EnemyHealth enemy)
         {
             if (enemy.isDead)
@@ -342,6 +364,7 @@ namespace EinabMan.Enemies
             if (!eggplantStuck && knockoutFrames.Length > 0) visual.sprite = knockoutFrames[0];
         }
 
+        // Plays the knockout frames once.
         private IEnumerator PlayKnockout()
         {
             foreach (Sprite frame in knockoutFrames)
@@ -351,6 +374,7 @@ namespace EinabMan.Enemies
             }
         }
 
+        // Plays a sound effect on Tamer's speaker.
         private void Play(AudioClip clip)
         {
             if (audioSource && clip) audioSource.PlayOneShot(clip);

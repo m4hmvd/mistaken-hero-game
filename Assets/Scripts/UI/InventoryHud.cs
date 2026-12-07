@@ -7,8 +7,10 @@ namespace EinabMan.UI
 {
     [DisallowMultipleComponent]
     [RequireComponent(typeof(PlayerHealth))]
+    // The inventory (bag) screen: press I to open it, Up/Down or click to choose an item, H to eat a healing jujube, Enter to enlarge a map.
     internal sealed class InventoryHud : MonoBehaviour
     {
+        // How many rows fit on screen, and the colours used.
         private const int VisibleRows = 7;
         private static readonly Color Plum = new Color32(35, 27, 46, 255);
         private static readonly Color Maroon = new Color32(106, 42, 60, 255);
@@ -17,12 +19,14 @@ namespace EinabMan.UI
         private static readonly Color Gold = new Color32(255, 197, 110, 255);
         private static readonly Color Cream = new Color32(246, 227, 187, 255);
 
+        // The rows and labels of the list (created in code).
         private readonly Image[] rows = new Image[VisibleRows];
         private readonly Text[] rowNames = new Text[VisibleRows];
         private readonly Text[] rowCounts = new Text[VisibleRows];
         private readonly Image[] rowIcons = new Image[VisibleRows];
         private readonly Text[] mapLabels = new Text[3];
 
+        // The player's parts, the screen's parts and what is selected.
         private PlayerHealth player;
         private PlayerController movement;
         private GameObject inventoryCanvas;
@@ -37,6 +41,7 @@ namespace EinabMan.UI
         private bool expanded;
         private bool hasMap;
 
+        // When the player appears: build the screen (if needed) and listen for changes to the bag.
         private void OnEnable()
         {
             player = GetComponent<PlayerHealth>();
@@ -61,6 +66,7 @@ namespace EinabMan.UI
             Refresh();
         }
 
+        // When switched off: stop listening and hide the screen.
         private void OnDisable()
         {
             PlayerInventory.Changed -= Refresh;
@@ -68,11 +74,13 @@ namespace EinabMan.UI
             if (inventoryCanvas) inventoryCanvas.SetActive(false);
         }
 
+        // Remove the screen when the player is removed.
         private void OnDestroy()
         {
             if (inventoryCanvas) Destroy(inventoryCanvas);
         }
 
+        // Every frame: hide during pauses/knockouts, and handle the I, H, Enter, arrow keys and mouse clicks.
         private void Update()
         {
             bool available = !GameMenus.BlocksGameplay && !player.IsKnockedOut && (!movement || movement.isActiveAndEnabled);
@@ -106,6 +114,7 @@ namespace EinabMan.UI
             }
         }
 
+        // Opens or closes the bag.
         private void SetOpen(bool open)
         {
             panel.SetActive(open);
@@ -113,6 +122,7 @@ namespace EinabMan.UI
             Refresh();
         }
 
+        // Selects an item and scrolls the list so it stays visible.
         private void Select(int index)
         {
             selected = Mathf.Clamp(index, 0, PlayerInventory.Entries.Count + 1);
@@ -122,6 +132,7 @@ namespace EinabMan.UI
             Refresh();
         }
 
+        // Redraws the list and the details of the selected item.
         private void Refresh()
         {
             if (!badge) return;
@@ -156,6 +167,7 @@ namespace EinabMan.UI
             footer.text = "UP / DOWN or click to select     H  Heal     I  Close" + mapControl;
         }
 
+        // Gets the details of the item at a position. The first two rows are always healing jujubes and jujube bunches.
         private static void GetItem(int index, out string name, out string note, out Sprite icon, out Sprite artwork, out int count)
         {
             artwork = null;
@@ -184,6 +196,7 @@ namespace EinabMan.UI
             count = entry.Count;
         }
 
+        // For the two route items, fills in the 3 stop names on the little map. Returns false for other items.
         private bool ShowRoute(string name)
         {
             switch (name)
@@ -203,6 +216,7 @@ namespace EinabMan.UI
             }
         }
 
+        // Builds the whole inventory screen in code (badge, panel, list rows, preview, map and footer).
         private void BuildHud()
         {
             inventoryCanvas = new GameObject("Inventory HUD", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
@@ -262,6 +276,7 @@ namespace EinabMan.UI
             panel.SetActive(false);
         }
 
+        // Shows a picture in a box (hides the box when there is no picture).
         private static void SetSprite(Image image, Sprite sprite)
         {
             image.sprite = sprite;
@@ -269,6 +284,7 @@ namespace EinabMan.UI
             image.preserveAspect = true;
         }
 
+        // Creates one coloured box.
         private static Image Box(string name, Transform parent, Rect bounds, Color color)
         {
             var box = new GameObject(name, typeof(RectTransform), typeof(Image));
@@ -279,6 +295,7 @@ namespace EinabMan.UI
             return image;
         }
 
+        // Creates one text label.
         private Text Label(string text, Transform parent, Rect bounds, int size, Color color,
             TextAnchor alignment = TextAnchor.MiddleLeft, bool bold = false)
         {
@@ -296,6 +313,7 @@ namespace EinabMan.UI
             return label;
         }
 
+        // Places a UI element inside its parent using a rectangle.
         private static void Position(RectTransform element, Transform parent, Rect bounds)
         {
             element.SetParent(parent, false);

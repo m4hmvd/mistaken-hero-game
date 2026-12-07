@@ -6,8 +6,10 @@ using UnityEngine.SceneManagement;
 namespace EinabMan.EditorTools
 {
     [InitializeOnLoad]
+    // Editor-only helper: saves open scenes with unsaved changes every 2 minutes (not in Play mode). Toggle it in Tools > Scene Auto Save.
     internal static class SceneAutoSave
     {
+        // How often to save, the menu path, and where the on/off choice is remembered.
         private const double IntervalSeconds = 120d;
         private const string ToggleMenuPath = "Tools/Scene Auto Save/Enabled";
         private static readonly string PreferenceKey = "EinabMan.SceneAutoSave." + Application.dataPath;
@@ -15,6 +17,7 @@ namespace EinabMan.EditorTools
         private static bool enabled;
         private static double nextSaveTime;
 
+        // Runs when the editor loads: read the on/off choice and start the timer.
         static SceneAutoSave()
         {
             enabled = EditorPrefs.GetBool(PreferenceKey, true);
@@ -23,6 +26,7 @@ namespace EinabMan.EditorTools
                 EditorApplication.update += SaveWhenDue;
         }
 
+        // Menu item: turns auto save on or off.
         [MenuItem(ToggleMenuPath)]
         private static void Toggle()
         {
@@ -31,6 +35,7 @@ namespace EinabMan.EditorTools
             ScheduleNextSave();
         }
 
+        // Shows a tick next to the menu item when auto save is on.
         [MenuItem(ToggleMenuPath, true)]
         private static bool ValidateToggle()
         {
@@ -38,6 +43,7 @@ namespace EinabMan.EditorTools
             return true;
         }
 
+        // Runs constantly in the editor: when the time is up (and it is safe), save every changed scene.
         private static void SaveWhenDue()
         {
             if (!enabled || EditorApplication.timeSinceStartup < nextSaveTime)
@@ -59,6 +65,7 @@ namespace EinabMan.EditorTools
             }
         }
 
+        // Sets the time of the next save.
         private static void ScheduleNextSave()
         {
             nextSaveTime = EditorApplication.timeSinceStartup + IntervalSeconds;

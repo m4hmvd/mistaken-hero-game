@@ -6,8 +6,10 @@ using UnityEngine;
 namespace EinabMan.Enemies
 {
     [DisallowMultipleComponent]
+    // Fares, the Level 6 boss: throws a noodle lasso, pulls the player in, sprays hot sauce, and can only be hurt right after an attack.
     public sealed class FaresBoss : MonoBehaviour
     {
+        // Animation frames, effect pictures and sounds (set in the Inspector).
         [SerializeField] private Sprite[] idleFrames;
         [SerializeField] private Sprite[] lassoFrames;
         [SerializeField] private Sprite[] sauceFrames;
@@ -19,6 +21,7 @@ namespace EinabMan.Enemies
         [SerializeField] private AudioClip lassoSound;
         [SerializeField] private AudioClip sauceSound;
 
+        // Fares' own parts, the player's parts and the attack timer.
         private EnemyHealth health;
         private SpriteRenderer visual;
         private Collider2D body;
@@ -28,6 +31,7 @@ namespace EinabMan.Enemies
         private Coroutine attack;
         private float nextAttack;
 
+        // Before start: find Fares' parts. He starts protected until his first attack.
         private void Awake()
         {
             health = GetComponent<EnemyHealth>();
@@ -37,11 +41,13 @@ namespace EinabMan.Enemies
             health.Died += Defeat;
         }
 
+        // Stop listening for defeat when removed.
         private void OnDestroy()
         {
             if (health) health.Died -= Defeat;
         }
 
+        // Starts the fight (called by the level when the player enters the arena).
         public void Begin(PlayerHealth target)
         {
             player = target;
@@ -50,6 +56,7 @@ namespace EinabMan.Enemies
             nextAttack = Time.time + 0.45f;
         }
 
+        // Every frame: play the idle frames, and start an attack when the player is close and the timer allows.
         private void Update()
         {
             if (health.isDead || attack != null) return;
@@ -61,6 +68,7 @@ namespace EinabMan.Enemies
             attack = StartCoroutine(Attack(visual.flipX ? -1f : 1f));
         }
 
+        // One attack: warning glow, the lasso flies out and back, a caught player gets pulled and hit with sauce, then Fares is open to punches for a moment.
         private IEnumerator Attack(float direction)
         {
             visual.color = new Color(1f, 0.78f, 0.52f);
@@ -74,6 +82,7 @@ namespace EinabMan.Enemies
             }
 
             Play(lassoSound);
+            // The lasso: a stretched rope plus a loop at its tip that follows a curved path.
             Vector2 origin = (Vector2)transform.position + new Vector2(0.45f * direction, 1.2f);
             SpriteRenderer rope = strandSprite ? Effect(strandSprite, origin) : null;
             SpriteRenderer loop = loopSprite ? Effect(loopSprite, origin) : null;
@@ -94,6 +103,7 @@ namespace EinabMan.Enemies
                     rope.transform.localScale = new Vector3(span.magnitude / strandSprite.bounds.size.x, 1f, 1f);
                 }
                 if (loop) loop.transform.position = tip;
+                // If the loop touches the player, pull them a little closer and remember where to spray.
                 if (!sauceTarget.HasValue && TouchesPlayer(tip, 0.35f))
                 {
                     Vector2 position = playerBody.position;
@@ -108,6 +118,7 @@ namespace EinabMan.Enemies
             if (rope) Destroy(rope.gameObject);
             if (loop) Destroy(loop.gameObject);
 
+            // Sauce attack on a caught player, then the recovery frames.
             Sprite[] recoveryFrames = lassoFrames;
             if (sauceTarget.HasValue && player && !player.IsKnockedOut)
             {
@@ -122,6 +133,7 @@ namespace EinabMan.Enemies
                 }
             }
 
+            // The window where Fares can be punched.
             health.IsInvulnerable = false;
             yield return ShowFrames(recoveryFrames, 4, recoveryFrames.Length, 0.1f);
             yield return new WaitForSeconds(1.45f - (recoveryFrames.Length - 4) * 0.1f);
@@ -129,6 +141,7 @@ namespace EinabMan.Enemies
             attack = null;
         }
 
+        // Shows frames from start to end, one after another.
         private IEnumerator ShowFrames(Sprite[] frames, int start, int end, float secondsPerFrame)
         {
             for (int i = start; i < end; i++)
@@ -138,6 +151,7 @@ namespace EinabMan.Enemies
             }
         }
 
+        // A hot sauce puddle that hurts the player once each time they step into it; it vanishes after 3 seconds.
         private IEnumerator SaucePuddle(Vector3 position)
         {
             SpriteRenderer puddle = Effect(puddleSprite, position);
@@ -153,12 +167,14 @@ namespace EinabMan.Enemies
             Destroy(puddle.gameObject);
         }
 
+        // True if the player is touching a small circle around a point.
         private bool TouchesPlayer(Vector2 point, float radius)
         {
             return player && playerCollider && !player.IsKnockedOut &&
                 (playerCollider.ClosestPoint(point) - point).sqrMagnitude <= radius * radius;
         }
 
+        // Creates a simple picture in the world (rope, loop or puddle).
         private SpriteRenderer Effect(Sprite sprite, Vector3 position)
         {
             var effect = new GameObject(sprite.name);
@@ -171,6 +187,7 @@ namespace EinabMan.Enemies
             return effectRenderer;
         }
 
+        // Defeated: stop attacking, turn off his hitbox and play the defeat frames.
         private void Defeat(EnemyHealth enemy)
         {
             if (attack != null) StopCoroutine(attack);
@@ -178,6 +195,7 @@ namespace EinabMan.Enemies
             StartCoroutine(PlayDefeat());
         }
 
+        // Plays the defeat frames once.
         private IEnumerator PlayDefeat()
         {
             foreach (Sprite frame in defeatFrames)
@@ -187,6 +205,7 @@ namespace EinabMan.Enemies
             }
         }
 
+        // Plays a sound effect.
         private static void Play(AudioClip clip)
         {
             if (AudioManager.Instance) AudioManager.Instance.PlaySFX(clip);

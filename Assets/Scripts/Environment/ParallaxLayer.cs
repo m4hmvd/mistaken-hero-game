@@ -8,6 +8,7 @@ namespace EinabMan.Environment
     [RequireComponent(typeof(SpriteRenderer))]
     public sealed class ParallaxLayer : MonoBehaviour
     {
+        // Settings you can change in the Inspector.
         [SerializeField] private Camera cam;
         [Tooltip("0 = moves with the world (foreground), 1 = locked to the camera (far sky).")]
         [SerializeField, Range(0f, 1f)] private float parallaxX = 0.5f;
@@ -15,9 +16,11 @@ namespace EinabMan.Environment
         [Tooltip("Constant drift in units per second, e.g. clouds. Negative scrolls left.")]
         [SerializeField] private float autoScrollSpeed;
 
+        // Remembered starting positions and sizes.
         private Vector3 startPos, camStart;
         private float tileWidth, centreOffset, drift;
 
+        // At start: measure the picture and stretch it into enough repeated copies to fill the screen.
         private void Awake()
         {
             if (cam == null) cam = Camera.main;
@@ -44,6 +47,7 @@ namespace EinabMan.Environment
             centreOffset = sr.bounds.center.x - transform.position.x;
         }
 
+        // Every frame: move the layer a fraction of the camera's movement, then keep it centred on the camera.
         private void LateUpdate()
         {
             Vector3 camPos = cam.transform.position;

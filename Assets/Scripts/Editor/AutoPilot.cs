@@ -17,6 +17,7 @@ using UnityEngine;
 [InitializeOnLoad]
 public static class AutoPilot
 {
+    // Where commands are read from and results are written to, plus its timers.
     private const string CmdPath = "Temp/autopilot.cmd";
     private const string OutPath = "Temp/autopilot.out";
 
@@ -25,17 +26,20 @@ public static class AutoPilot
     private static int forceFrames;
     private static double lastTrace;
 
+    // Runs when the editor loads: check for commands every editor update.
     static AutoPilot()
     {
         EditorApplication.update += Tick;
     }
 
     [MenuItem("Tools/AutoPilot Status")]
+    // Menu item: prints whether AutoPilot is running.
     private static void Status()
     {
         Debug.Log($"AutoPilot active. playMode={EditorApplication.isPlaying}");
     }
 
+    // Every editor update: keep pushing the player if asked, and run any new commands from the command file.
     private static void Tick()
     {
         if (forceFrames > 0)
@@ -80,6 +84,7 @@ public static class AutoPilot
 
     // While play mode runs, record the player's position once a second so a
     // human play test leaves behind evidence an agent can read afterwards.
+    // While playing, writes the player's state to the results file now and then.
     private static void TracePlaying()
     {
         if (!EditorApplication.isPlaying)
@@ -107,6 +112,7 @@ public static class AutoPilot
         }
     }
 
+    // Runs one command line (play, stop, dump, shot, move, jump).
     private static void Run(string line)
     {
         string[] parts = line.Split(' ');
@@ -151,6 +157,7 @@ public static class AutoPilot
         }
     }
 
+    // Finds the player in the scene.
     private static GameObject Player()
     {
         GameObject go = GameObject.Find("EINB");
@@ -161,6 +168,7 @@ public static class AutoPilot
         return GameObject.FindWithTag("Player");
     }
 
+    // Describes the player's position, speed and ground state as text.
     private static string DumpPlayer()
     {
         GameObject go = Player();
@@ -178,6 +186,7 @@ public static class AutoPilot
         return $"player=ok name={go.name} active={go.activeInHierarchy} pos={t.position.ToString("F3")} vel={vel} body={body} grounded={grounded} playing={EditorApplication.isPlaying} frame={Time.frameCount}";
     }
 
+    // Makes the player jump.
     private static string DoJump()
     {
         GameObject go = Player();
@@ -194,6 +203,7 @@ public static class AutoPilot
         return $"jump: applied vel={rb.velocity.ToString("F3")}";
     }
 
+    // Pushes the player sideways for the requested number of frames.
     private static void ApplyForce()
     {
         GameObject go = Player();
@@ -212,6 +222,7 @@ public static class AutoPilot
         forceFrames--;
     }
 
+    // Saves a picture of what the main camera sees.
     private static string TakeShot(string name)
     {
         Camera cam = Camera.main;
@@ -242,6 +253,7 @@ public static class AutoPilot
         return $"shot: {path} at {cam.transform.position.ToString("F2")}";
     }
 
+    // Writes a message to the results file.
     private static void Emit(string message)
     {
         try

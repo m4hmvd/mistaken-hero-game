@@ -15,8 +15,10 @@ using UnityEngine.SceneManagement;
 using UnityEngine.Tilemaps;
 using UnityEngine.UI;
 
+// Editor-only tool (Tools > Einab menu): builds the Level 1 lab scene from scratch and has several helper menu items for fixing it. It never runs in the game.
 public static class Level1MockupBuilder
 {
+    // Where the Level 1 scene and UI prefab live, and the floor height.
     private const string LabScenePath = "Assets/Scenes/Level01.unity";
     private const string UiPrefabPath = "Assets/Prefabs/UI/Level1 UI.prefab";
     private const float GroundY = 0f;
@@ -26,6 +28,7 @@ public static class Level1MockupBuilder
     private static Transform systems;
     private static Transform uiRoot;
 
+    // Menu item: rebuilds the whole Level 1 lab scene.
     [MenuItem("Tools/Einab/Build Level 1 Lab Only")]
     public static void BuildLabOnly()
     {
@@ -54,6 +57,7 @@ public static class Level1MockupBuilder
         }
     }
 
+    // Makes sure the Level 1 UI prefab exists.
     private static void EnsureUiPrefab()
     {
         if (AssetDatabase.LoadAssetAtPath<GameObject>(UiPrefabPath)) return;
@@ -73,6 +77,7 @@ public static class Level1MockupBuilder
         Debug.Log("[Level1Mockup] Saved shared UI prefab.");
     }
 
+    // Builds the lab: background, floor, props, characters, UI, camera and audio.
     private static void BuildLabScene()
     {
         Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
@@ -206,6 +211,7 @@ public static class Level1MockupBuilder
         AssetDatabase.SaveAssets();
     }
 
+    // Creates the player's animations for the civilian look.
     private static AnimationSet CreateCivilianAnimations()
     {
         return new AnimationSet
@@ -216,6 +222,7 @@ public static class Level1MockupBuilder
         };
     }
 
+    // Creates the player's animations for the hero suit.
     private static AnimationSet CreateHeroAnimations()
     {
         const string root = "Assets/Characters/EinabMan/Animation";
@@ -227,6 +234,7 @@ public static class Level1MockupBuilder
         };
     }
 
+    // Creates the player object with its physics, scripts and animator.
     private static GameObject CreatePlayer(Transform parent, RuntimeAnimatorController controller,
         RuntimeAnimatorController fallback, Sprite sprite, Sprite fallbackSprite)
     {
@@ -298,6 +306,7 @@ public static class Level1MockupBuilder
         public CanvasGroup transition;
     }
 
+    // Creates the HUD and dialogue UI.
     private static UiSet CreateUiSet(Transform parent, GameObject player)
     {
         GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(UiPrefabPath);
@@ -346,6 +355,7 @@ public static class Level1MockupBuilder
         };
     }
 
+    // Sets up the heart icons on the HUD.
     private static void ConfigureHeartRow(EinabHud hud)
     {
         if (!hud) return;
@@ -388,6 +398,7 @@ public static class Level1MockupBuilder
         hud.SetMaxHealth(3);
     }
 
+    // Gives the HUD its health bar pictures.
     private static void SetHudHealthSprites(EinabHud hud)
     {
         if (!hud) return;
@@ -396,6 +407,7 @@ public static class Level1MockupBuilder
             LoadSprite("Assets/UI/Sprites/Level 01/Player Health 3.png"));
     }
 
+    // Creates the hint box at the bottom of the screen.
     private static void CreateHintUi(Transform parent, out GameObject panel, out TMP_Text text)
     {
         GameObject canvas = CreateUiObject("HintCanvas", parent);
@@ -438,6 +450,7 @@ public static class Level1MockupBuilder
         panel.SetActive(false);
     }
 
+    // Creates the camera that follows the player.
     private static CameraFollow CreateCamera(Transform parent, GameObject player)
     {
         GameObject cameraObject = CreateChild("Main Camera", parent);
@@ -457,6 +470,7 @@ public static class Level1MockupBuilder
         return follow;
     }
 
+    // Creates the audio player.
     private static AudioManager CreateAudioManager(Transform parent)
     {
         GameObject obj = CreateChild("AudioManager", parent);
@@ -473,6 +487,7 @@ public static class Level1MockupBuilder
         return manager;
     }
 
+    // Creates the dialogue system and connects it to the UI and player.
     private static DialogueManager CreateDialogueManager(Transform parent, Transform ui, GameObject player, CameraFollow camera)
     {
         GameObject obj = CreateChild("DialogueManager", parent);
@@ -496,6 +511,7 @@ public static class Level1MockupBuilder
         return manager;
     }
 
+    // Creates a background picture that fills the scene.
     private static void CreateSceneBackdrop(string name, string stripPath, string fillPath,
         float levelWidth, float groundLinePx, Color cameraColor)
     {
@@ -532,6 +548,7 @@ public static class Level1MockupBuilder
         renderer.sortingOrder = -25;
     }
 
+    // Creates a pit (a hole in the floor) with its picture.
     private static void CreatePit(string name, float x, float width, float depth, string spritePath)
     {
         GameObject pit = CreateChild(name, world);
@@ -546,6 +563,7 @@ public static class Level1MockupBuilder
                 depth / square.bounds.size.y, 1f);
     }
 
+    // Loads a background picture with the right import settings.
     private static Sprite LoadBackgroundSprite(string path)
     {
         AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
@@ -563,6 +581,7 @@ public static class Level1MockupBuilder
         return AssetDatabase.LoadAssetAtPath<Sprite>(path);
     }
 
+    // Paints the floor tiles.
     private static void CreateTilemap(bool lab)
     {
         GameObject gridObject = new GameObject("Grid", typeof(Grid));
@@ -604,12 +623,14 @@ public static class Level1MockupBuilder
         }
     }
 
+    // Creates invisible walls at both ends.
     private static void CreateBoundaryWalls(float leftX, float rightX)
     {
         CreateBoundary("Left Boundary", leftX);
         CreateBoundary("Right Boundary", rightX);
     }
 
+    // Creates one invisible wall.
     private static void CreateBoundary(string name, float x)
     {
         GameObject wall = CreateChild(name, world);
@@ -619,6 +640,7 @@ public static class Level1MockupBuilder
         box.size = new Vector2(0.5f, 9f);
     }
 
+    // Creates an invisible floor between two points.
     private static void CreateGround(string name, float minX, float maxX)
     {
         GameObject obj = CreateChild(name, world);
@@ -628,6 +650,7 @@ public static class Level1MockupBuilder
         collider.size = new Vector2(maxX - minX, 1f);
     }
 
+    // Creates a prop picture standing on the floor (optionally with a hitbox).
     private static GameObject CreateProp(string name, string path, Transform parent, float x, float bottomY,
         float scale, int order, bool collider, bool groundLayer)
     {
@@ -652,6 +675,7 @@ public static class Level1MockupBuilder
         return obj;
     }
 
+    // Adds a hitbox to the bottom of a prop.
     private static void AddBaseCollider(GameObject obj, float width, float height)
     {
         if (!obj) return;
@@ -661,6 +685,7 @@ public static class Level1MockupBuilder
         box.offset = new Vector2(0f, height * 0.5f / obj.transform.localScale.y);
     }
 
+    // Creates the suit case.
     private static GameObject CreateSuitPod(float x)
     {
         GameObject pod = CreateProp("Suit Display", "Assets/Environment/Props/Level 01/Suit Pod Closed.png",
@@ -672,6 +697,7 @@ public static class Level1MockupBuilder
         return pod;
     }
 
+    // Creates the training dummy.
     private static GameObject CreateDummy(float x)
     {
         GameObject dummy = CreateProp("Training Dummy", "Assets/Environment/Props/Level 01/Training Dummy.png",
@@ -689,6 +715,7 @@ public static class Level1MockupBuilder
         return dummy;
     }
 
+    // Creates a lab character (Dr. Bayram, Shafiqa).
     private static GameObject CreateLabNpc(string name, string path, float x, int order, bool facePlayer)
     {
         float npcScale = name == "Shafiqa" ? 1.15f : 1f;
@@ -701,6 +728,7 @@ public static class Level1MockupBuilder
         return npc;
     }
 
+    // Creates a "Press E" prompt above something.
     private static GameObject CreatePrompt(string name, Transform parent, Vector3 localPosition)
     {
         if (!parent) return null;
@@ -717,6 +745,7 @@ public static class Level1MockupBuilder
         return obj;
     }
 
+    // Creates a sign picture.
     private static void CreateSign(string name, string path, Transform parent, float x, float y, float scale, int order)
     {
         CreateSign(name, path, parent, new Vector3(x, y, 0f), scale, order, false);
@@ -736,6 +765,7 @@ public static class Level1MockupBuilder
         renderer.sortingOrder = order;
     }
 
+    // Creates a checkpoint.
     private static GameObject CreateCheckpoint(string name, float x)
     {
         GameObject beacon = CreateProp(name, "Assets/Environment/Props/Level 01/Checkpoint Beacon.png",
@@ -751,6 +781,7 @@ public static class Level1MockupBuilder
         return beacon;
     }
 
+    // Creates a gate with closed and open pictures.
     private static Gate CreateGate(string name, float x, float scale, string closedPath, string openPath)
     {
         Sprite closed = LoadSprite(closedPath);
@@ -773,6 +804,7 @@ public static class Level1MockupBuilder
         return gate;
     }
 
+    // Removes unused fade screens.
     private static void PruneTransitionCanvases(Transform root)
     {
         List<Transform> transitions = new List<Transform>();
@@ -784,12 +816,14 @@ public static class Level1MockupBuilder
             transitions[0].gameObject.AddComponent<CanvasGroup>();
     }
 
+    // Hides a child object by name, searching deeply.
     private static void HideDeep(Transform root, string name)
     {
         Transform found = FindDeep(root, name);
         if (found) found.gameObject.SetActive(false);
     }
 
+    // Finds a child object by name, searching deeply.
     private static Transform FindDeep(Transform root, string name)
     {
         if (!root) return null;
@@ -798,6 +832,7 @@ public static class Level1MockupBuilder
         return null;
     }
 
+    // Finds a text element by name.
     private static TMP_Text FindText(Transform root, string name)
     {
         Transform found = FindDeep(root, name);
@@ -829,6 +864,7 @@ public static class Level1MockupBuilder
         { "Boss Bar Fill", 1f }
     };
 
+    // How many see-through rows are at the bottom of a picture (used to stand things on the floor).
     private static float VisibleBottomGap(Sprite sprite)
     {
         if (!sprite) return 0f;
@@ -837,6 +873,7 @@ public static class Level1MockupBuilder
             : 0f;
     }
 
+    // Makes sure a tile picture is imported correctly.
     private static Sprite EnsureTileSprite(string name, string folder)
     {
         string path = folder + "/" + name + ".png";
@@ -863,6 +900,7 @@ public static class Level1MockupBuilder
         return AssetDatabase.LoadAssetAtPath<Sprite>(path);
     }
 
+    // Makes sure a picture is imported with the right size and pivot.
     private static Sprite EnsureSpriteImport(string path, float pixelsPerUnit, bool bottomPivot)
     {
         AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
@@ -898,6 +936,7 @@ public static class Level1MockupBuilder
         return AssetDatabase.LoadAssetAtPath<Sprite>(path);
     }
 
+    // Makes sure a floor tile exists.
     private static Tile EnsureProvidedTile(string name)
     {
         const string folder = "Assets/Environment/Tilesets/Level 1 Provided";
@@ -920,6 +959,7 @@ public static class Level1MockupBuilder
         return tile;
     }
 
+    // Loads a picture (optionally one slice of a sheet by name).
     private static Sprite LoadSprite(string path, string namePart = null)
     {
         Sprite single = AssetDatabase.LoadAssetAtPath<Sprite>(path);
@@ -933,6 +973,7 @@ public static class Level1MockupBuilder
         return null;
     }
 
+    // Loads all slices of a picture sheet.
     private static Sprite[] LoadSprites(string path)
     {
         return AssetDatabase.LoadAllAssetsAtPath(path).OfType<Sprite>()
@@ -942,6 +983,7 @@ public static class Level1MockupBuilder
             .ToArray();
     }
 
+    // Re-slices the lab button sheet into its frames.
     public static Sprite[] RebuildButtonSheet()
     {
         return RebuildButtonSheet(
@@ -953,11 +995,13 @@ public static class Level1MockupBuilder
         return EnsureGridSheet(path, 3, 2, 320f, 0f);
     }
 
+    // Re-slices the lab door sheet into its frames.
     public static Sprite[] RebuildDoorSheet(string path)
     {
         return EnsureSpriteSheet(path, 6, 226f, 0f);
     }
 
+    // Slices a picture sheet into a grid of frames.
     private static Sprite[] EnsureGridSheet(string path, int columns, int rows,
         float pixelsPerUnit, float pivotY)
     {
@@ -998,6 +1042,7 @@ public static class Level1MockupBuilder
             .OrderBy(s => s.name, System.StringComparer.Ordinal).ToArray();
     }
 
+    // Loads a floor tile.
     private static Tile LoadTile(string name)
     {
         Tile tile = AssetDatabase.LoadAssetAtPath<Tile>(
@@ -1006,6 +1051,7 @@ public static class Level1MockupBuilder
         return tile;
     }
 
+    // Slices a picture sheet into a single row of frames.
     private static Sprite[] EnsureSpriteSheet(string path, int columns,
         float pixelsPerUnit = 70f, float pivotY = 4f)
     {
@@ -1048,11 +1094,13 @@ public static class Level1MockupBuilder
         return sprites;
     }
 
+    // Loads a sound file.
     private static AudioClip LoadAudio(string path)
     {
         return AssetDatabase.LoadAssetAtPath<AudioClip>(path);
     }
 
+    // Creates a project folder if it does not exist.
     private static void EnsureFolder(string path)
     {
         if (string.IsNullOrEmpty(path) || AssetDatabase.IsValidFolder(path)) return;
@@ -1061,12 +1109,14 @@ public static class Level1MockupBuilder
         AssetDatabase.CreateFolder(parent, Path.GetFileName(path));
     }
 
+    // Menu item: opens the Level 1 scene.
     [MenuItem("Tools/Einab/Open Level 1")]
     public static void OpenLab()
     {
         EditorSceneManager.OpenScene(LabScenePath, OpenSceneMode.Single);
     }
 
+    // Menu item: fixes the import settings of new Level 1 pictures.
     [MenuItem("Tools/Einab/Fix Level 1 New Sprite Imports")]
     public static void FixNewSpriteImports()
     {
@@ -1077,6 +1127,7 @@ public static class Level1MockupBuilder
         Debug.Log("[Level1Mockup] New sprite import settings applied.");
     }
 
+    // Menu item: applies a list of fixes to the lab scene (floors, character heights, props).
     [MenuItem("Tools/Einab/Apply Lab Scene Fixes")]
     public static void ApplyLabSceneFixes()
     {
@@ -1286,6 +1337,7 @@ public static class Level1MockupBuilder
         Debug.Log("[Level1Mockup] Lab scene fixes applied. Background objects were not touched.");
     }
 
+    // Stretches a floor piece between two points.
     private static void ApplyGroundSpan(string name, float minX, float maxX)
     {
         GameObject ground = GameObject.Find(name);
@@ -1300,6 +1352,7 @@ public static class Level1MockupBuilder
         EditorUtility.SetDirty(ground);
     }
 
+    // Moves a character so their feet touch the floor.
     private static void AlignSceneCharacter(string name, float gapPixels)
     {
         GameObject obj = GameObject.Find(name);
@@ -1321,6 +1374,7 @@ public static class Level1MockupBuilder
         EditorUtility.SetDirty(face);
     }
 
+    // Menu item: checks that everything in Level 1 stands on the floor and prints a report.
     [MenuItem("Tools/Einab/Audit Level 1 Grounding")]
     public static void AuditGrounding()
     {
@@ -1339,6 +1393,7 @@ public static class Level1MockupBuilder
         }
     }
 
+    // Checks every picture in a scene for floating or sunken objects.
     private static void AuditSceneGrounding(Scene scene, IEnumerable<SpriteRenderer> renderers)
     {
         Debug.Log("[GroundAudit] " + scene.name);
@@ -1398,12 +1453,14 @@ public static class Level1MockupBuilder
         Debug.Log($"[GroundAudit] {scene.name}: checked={checkedCount} offGround={issues} elevatedByDesign={elevated}");
     }
 
+    // Menu item: switches to the Game view.
     [MenuItem("Tools/Einab/Focus Game View")]
     public static void FocusGameView()
     {
         EditorApplication.ExecuteMenuItem("Window/General/Game");
     }
 
+    // Menu item: opens Level 1 and presses Play.
     [MenuItem("Tools/Einab/Play Level 1")]
     public static void PlayLab()
     {
@@ -1412,6 +1469,7 @@ public static class Level1MockupBuilder
         EditorApplication.isPlaying = true;
     }
 
+    // Creates an empty child object.
     private static GameObject CreateChild(string name, Transform parent)
     {
         GameObject child = new GameObject(name);
@@ -1419,6 +1477,7 @@ public static class Level1MockupBuilder
         return child;
     }
 
+    // Creates an empty UI child object.
     private static GameObject CreateUiObject(string name, Transform parent)
     {
         GameObject child = new GameObject(name, typeof(RectTransform));
@@ -1426,6 +1485,7 @@ public static class Level1MockupBuilder
         return child;
     }
 
+    // Sets a hidden (private) field on a component from the editor.
     private static void SetPrivateObject(Object target, string property, Object value)
     {
         if (!target) return;

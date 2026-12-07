@@ -6,11 +6,14 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 
+// Editor-only tool (Tools > Einab menu): restores the lab door hitbox and the button's drawing order, and rebuilds the button frames. It never runs in the game.
 public static class LabEditRestore
 {
+    // The button picture sheet.
     private const string ButtonSheet = "Assets/Environment/Props/Level 01/einab_lab_button_animation_spritesheet_transparent.png";
 
     [MenuItem("Tools/Einab/Fix Lab Button And Restore Edits", false, -1000)]
+    // Fixes the door hitbox size, the button's layer and frames, then saves the scene.
     public static void FixButtonAndRestoreEdits()
     {
         GameObject door = GameObject.Find("Lab Sliding Shutter");
