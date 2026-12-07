@@ -20,6 +20,12 @@ namespace EinabMan.Items
 
         private void Update()
         {
+            if (!player)
+            {
+                GameObject found = GameObject.FindGameObjectWithTag("Player");
+                if (found) player = found.transform;
+            }
+            if (!spriteRenderer) spriteRenderer = GetComponent<SpriteRenderer>();
             if (!player || !spriteRenderer) return;
 
             bool playerIsRight = player.position.x > transform.position.x;

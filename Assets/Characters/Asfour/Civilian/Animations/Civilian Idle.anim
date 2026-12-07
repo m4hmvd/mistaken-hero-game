@@ -20,13 +20,15 @@ AnimationClip:
   m_PPtrCurves:
   - curve:
     - time: 0
-      value: {fileID: 0, guid: 7ba2080b49aa44a4a9ba919838ae2a8e, type: 3}
+      value: {fileID: 1298261940, guid: f7b070f2bf358a342976f15a8a9921c5, type: 3}
     - time: 0.25
-      value: {fileID: -1014837453182705833, guid: 7ba2080b49aa44a4a9ba919838ae2a8e, type: 3}
+      value: {fileID: -2027337072, guid: f7b070f2bf358a342976f15a8a9921c5, type: 3}
     - time: 0.5
-      value: {fileID: -1124110278725091274, guid: 7ba2080b49aa44a4a9ba919838ae2a8e, type: 3}
+      value: {fileID: -476448950, guid: f7b070f2bf358a342976f15a8a9921c5, type: 3}
     - time: 0.75
-      value: {fileID: 3864900386082818145, guid: 7ba2080b49aa44a4a9ba919838ae2a8e, type: 3}
+      value: {fileID: 1819970726, guid: f7b070f2bf358a342976f15a8a9921c5, type: 3}
+    - time: 1
+      value: {fileID: 1819970726, guid: f7b070f2bf358a342976f15a8a9921c5, type: 3}
     attribute: m_Sprite
     path: 
     classID: 212
@@ -46,16 +48,17 @@ AnimationClip:
       customType: 23
       isPPtrCurve: 1
     pptrCurveMapping:
-    - {fileID: 0, guid: 7ba2080b49aa44a4a9ba919838ae2a8e, type: 3}
-    - {fileID: -1014837453182705833, guid: 7ba2080b49aa44a4a9ba919838ae2a8e, type: 3}
-    - {fileID: -1124110278725091274, guid: 7ba2080b49aa44a4a9ba919838ae2a8e, type: 3}
-    - {fileID: 3864900386082818145, guid: 7ba2080b49aa44a4a9ba919838ae2a8e, type: 3}
+    - {fileID: 1298261940, guid: f7b070f2bf358a342976f15a8a9921c5, type: 3}
+    - {fileID: -2027337072, guid: f7b070f2bf358a342976f15a8a9921c5, type: 3}
+    - {fileID: -476448950, guid: f7b070f2bf358a342976f15a8a9921c5, type: 3}
+    - {fileID: 1819970726, guid: f7b070f2bf358a342976f15a8a9921c5, type: 3}
+    - {fileID: 1819970726, guid: f7b070f2bf358a342976f15a8a9921c5, type: 3}
   m_AnimationClipSettings:
     serializedVersion: 2
     m_AdditiveReferencePoseClip: {fileID: 0}
     m_AdditiveReferencePoseTime: 0
     m_StartTime: 0
-    m_StopTime: 1
+    m_StopTime: 1.25
     m_OrientationOffsetY: 0
     m_Level: 0
     m_CycleOffset: 0

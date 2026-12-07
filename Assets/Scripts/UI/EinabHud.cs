@@ -25,6 +25,7 @@ namespace EinabMan.UI
         [SerializeField] private Sprite faresTrack, faresFill, tamerTrack, tamerFill;
 
         private int bossMax;
+        private Text jujubeCount;
         private int? defaultObjectiveMaxSize;
         private int lastDashCooldown = -1;
         private int lastCooldown = -1;
@@ -85,6 +86,31 @@ namespace EinabMan.UI
             if (objectivePanel) objectivePanel.SetActive(!string.IsNullOrWhiteSpace(value));
         }
 
+        public void FixObjectiveLayout()
+        {
+            if (objectivePanel)
+            {
+                RectTransform panel = objectivePanel.GetComponent<RectTransform>();
+                if (panel) panel.sizeDelta = new Vector2(panel.sizeDelta.x, 112f);
+            }
+
+            if (!objectiveText) return;
+            RectTransform textRect = objectiveText.rectTransform;
+            if (textRect)
+            {
+                textRect.anchoredPosition = new Vector2(textRect.anchoredPosition.x, -38f);
+                textRect.sizeDelta = new Vector2(textRect.sizeDelta.x, 66f);
+            }
+
+            objectiveText.resizeTextForBestFit = true;
+            objectiveText.resizeTextMinSize = 12;
+            objectiveText.resizeTextMaxSize = 22;
+            objectiveText.horizontalOverflow = HorizontalWrapMode.Wrap;
+            objectiveText.verticalOverflow = VerticalWrapMode.Overflow;
+            objectiveText.alignment = TextAnchor.UpperLeft;
+            defaultObjectiveMaxSize = 22;
+        }
+
         public void SetHealthBarSprites(Sprite trackSprite, Sprite fillSprite)
         {
             foreach (Image image in GetComponentsInChildren<Image>(true))
@@ -121,6 +147,24 @@ namespace EinabMan.UI
         public void SetPlayerLives(int remaining)
         {
             if (playerLives) playerLives.text = $"LIVES  {remaining}";
+        }
+
+        public void SetJujubeCount(int collected, int total)
+        {
+            if (!playerLives) return;
+            if (!jujubeCount)
+            {
+                var panel = (RectTransform)playerLives.transform.parent;
+                jujubeCount = Instantiate(playerLives, panel);
+                jujubeCount.name = "Jujube count";
+                jujubeCount.raycastTarget = false;
+                jujubeCount.rectTransform.anchoredPosition = new Vector2(0f, -panel.rect.height - 5f);
+                jujubeCount.rectTransform.sizeDelta = new Vector2(200f, 22f);
+                var outline = jujubeCount.GetComponent<Outline>();
+                if (!outline) outline = jujubeCount.gameObject.AddComponent<Outline>();
+                outline.effectColor = new Color(0.13f, 0.08f, 0.12f);
+            }
+            jujubeCount.text = $"JUJUBES  {collected}/{total}";
         }
 
         public void SetPlayerHealth(int remaining, int maxHealth)

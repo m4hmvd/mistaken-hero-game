@@ -11,10 +11,6 @@ namespace EinabMan.Core
 
         public static void Hit(Vector2 point, bool heavy = false, Color? debris = null, float scale = 1f)
         {
-            CameraFollow camera = Object.FindObjectOfType<CameraFollow>();
-            if (camera)
-                camera.Shake((heavy ? 0.16f : 0.08f) * scale, heavy ? 0.2f : 0.12f);
-
             if (!hitStop)
             {
                 GameObject runner = new GameObject("Combat Hit Stop");
@@ -22,7 +18,7 @@ namespace EinabMan.Core
             }
 
             hitStop.Request(heavy ? 0.06f : 0.035f);
-            ImpactBurst.Spawn(point, heavy, debris ?? new Color(1f, 0.84f, 0.35f, 1f), scale);
+            ImpactBurst.Spawn(point, heavy, debris ?? new Color(0.78f, 0.08f, 0.14f, 1f), scale);
         }
 
         public static void Debris(Vector2 point, Color color)
@@ -99,14 +95,14 @@ namespace EinabMan.Core
                 star.sprite = starSprite ? starSprite : SquareSprite();
                 star.sortingLayerName = "Player";
                 star.sortingOrder = 18;
-                star.color = Color.white;
+                star.color = new Color(0.78f, 0.08f, 0.14f, 1f);
                 star.transform.localScale = Vector3.one * 0.9f * scale;
 
                 Color[] colors =
                 {
-                    new Color(1f, 0.95f, 0.7f, 1f),
-                    new Color(1f, 0.84f, 0.35f, 1f),
-                    new Color(1f, 0.47f, 0.18f, 1f),
+                    new Color(0.95f, 0.22f, 0.24f, 1f),
+                    new Color(0.78f, 0.08f, 0.14f, 1f),
+                    new Color(0.48f, 0.02f, 0.07f, 1f),
                     debris
                 };
 

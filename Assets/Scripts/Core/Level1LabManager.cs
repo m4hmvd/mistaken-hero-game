@@ -1,9 +1,11 @@
 using System.Collections;
+using EinabMan.Items;
 using EinabMan.Player;
 using EinabMan.UI;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.Tilemaps;
 
 namespace EinabMan.Core
 {
@@ -38,11 +40,13 @@ namespace EinabMan.Core
         public SpriteRenderer suitPodRenderer;
         public Sprite suitPodClosed;
         public Sprite suitPodOpen;
+        public SuitDisplay suitDisplay;
         public GameObject suitPrompt;
         public Transform exitDoor;
         public GameObject exitPrompt;
         public Transform bayram;
         public Gate labGate;
+        public Transform exitButton;
 
         [Header("Camera and audio")]
         public CameraFollow cameraFollow;
@@ -61,9 +65,12 @@ namespace EinabMan.Core
         private bool jumped;
         private bool dummyHit;
         private bool suitWorn;
+        private bool exitDoorOpened;
         private bool transitioning;
+        private bool introDone;
         private string currentObjective;
         private int lastHealth;
+        private Transform abilitySlots;
 
         private void Start()
         {
@@ -91,54 +98,32 @@ namespace EinabMan.Core
                 if (found) bayram = found.transform;
             }
 
-            if (player)
-            {
-                player.position = new Vector3(1.9f, 0f, 0f);
-                player.localScale = Vector3.one;
-            }
-
-            if (controller)
-            {
-                controller.moveSpeed = 5f;
-                controller.jumpHeight = 8.5f;
-                controller.blockJump = false;
-                controller.CrouchKey = KeyCode.S;
-            }
-
-            if (abilities)
-            {
-                abilities.allowSuperPunch = false;
-                abilities.allowAirDash = false;
-                abilities.blockPunch = false;
-                abilities.attackOffset = new Vector2(0.72f, 0f);
-                abilities.attackRadius = 0.62f;
-                abilities.hitDelay = 0.08f;
-            }
-
             if (health)
             {
-                health.ConfigureMaxHealth(3);
                 health.SetCheckpoint(player ? (Vector2)player.position : Vector2.zero);
                 lastHealth = health.CurrentHealth;
             }
 
             if (hud)
             {
-                hud.SetMaxHealth(3);
+                hud.SetMaxHealth(health ? health.MaxHealth : 3);
                 if (healthTrack && healthFill) hud.SetHealthBarSprites(healthTrack, healthFill);
+                hud.SetPlayerLives(health ? health.Lives : 3);
                 hud.SetLevel(EinabHud.Stage.AccidentalHero);
-                SetObjective("Jump over the exposed floor cable.");
+                SetObjective("Listen to Dr. Bayram");
                 hud.HideBoss();
+                HideAdvancedHudSlots();
+                abilitySlots = hud.transform.Find("Abilities");
+                if (abilitySlots) abilitySlots.gameObject.SetActive(!dialogue || !dialogue.playOnStart);
+                Transform heart = hud.transform.Find("Player/Health icon");
+                if (heart) heart.gameObject.SetActive(false);
             }
 
             if (animator && civilianController) animator.runtimeAnimatorController = civilianController;
             if (playerRenderer && civilianSprite) playerRenderer.sprite = civilianSprite;
 
-            if (cameraFollow)
-            {
-                cameraFollow.SetBounds(new Vector2(8.89f, 2.5f), new Vector2(26.27f, 2.5f));
-                cameraFollow.SnapToTarget();
-            }
+            ApplyLabFixes();
+            ElectricCable.EnsureInstalled();
 
             if (suitPodRenderer) suitPodRenderer.sprite = suitPodClosed;
             if (suitPrompt) suitPrompt.SetActive(false);
@@ -151,12 +136,132 @@ namespace EinabMan.Core
                 dummy.Damaged += HandleEnemyDamaged;
             }
 
-            SetHint("A / D MOVE  -  SPACE JUMP");
+            SetHint(string.Empty);
+            if (dialogue && dialogue.playOnStart)
+            {
+                SetPlayerControl(false);
+                dialogue.onDialogueEnd.AddListener(FinishIntro);
+            }
+            else
+            {
+                FinishIntro();
+            }
             if (audioManager) audioManager.PlayMusic(null);
+        }
+
+        private void ApplyLabFixes()
+        {
+            ConfigureCamera();
+            EnsureLeftBoundary();
+            EnsureRightBoundary();
+            FixExitDoor();
+            ConfigureExitPrompt();
+        }
+
+        private void HideAdvancedHudSlots()
+        {
+            if (!hud) return;
+            foreach (string path in new[]
+            {
+                "Abilities/Air Dash slot",
+                "Abilities/Super Punch slot",
+                "Abilities/Air Punch slot"
+            })
+            {
+                Transform slot = hud.transform.Find(path);
+                if (slot) slot.gameObject.SetActive(false);
+            }
+        }
+
+        private void ConfigureExitPrompt()
+        {
+            if (!exitPrompt && exitDoor)
+            {
+                Transform prompt = exitDoor.Find("Lab Exit Prompt");
+                if (prompt) exitPrompt = prompt.gameObject;
+            }
+            if (!exitPrompt) return;
+
+            exitPrompt.transform.localPosition = new Vector3(0f, 2.6f, 0f);
+            exitPrompt.transform.localScale = Vector3.one * 0.65f;
+            SpriteRenderer renderer = exitPrompt.GetComponent<SpriteRenderer>();
+            if (renderer)
+            {
+                renderer.sortingLayerName = "Ground";
+                renderer.sortingOrder = 38;
+            }
+            exitPrompt.SetActive(false);
+        }
+
+        private void ConfigureCamera()
+        {
+            Camera camera = cameraFollow ? cameraFollow.GetComponent<Camera>() : Camera.main;
+            if (!camera) return;
+            camera.orthographicSize = 3.8f;
+            float halfWidth = camera.orthographicSize * camera.aspect;
+            const float labWidth = 35.75f;
+            float middle = labWidth * 0.5f;
+            float minX = Mathf.Min(halfWidth, middle);
+            float maxX = Mathf.Max(labWidth - halfWidth, middle);
+            if (cameraFollow)
+            {
+                cameraFollow.SetBounds(new Vector2(minX, 2.85f), new Vector2(maxX, 2.85f));
+                cameraFollow.SnapToTarget();
+            }
+        }
+
+        private void EnsureLeftBoundary()
+        {
+            GameObject wall = GameObject.Find("Left Boundary");
+            if (!wall)
+            {
+                wall = new GameObject("Player Safety Wall");
+                wall.layer = LayerMask.NameToLayer("Ground");
+                BoxCollider2D box = wall.AddComponent<BoxCollider2D>();
+                box.size = new Vector2(0.5f, 9f);
+            }
+            wall.transform.position = new Vector3(0.1f, 2f, 0f);
+        }
+
+        private void EnsureRightBoundary()
+        {
+            GameObject wall = GameObject.Find("Right Boundary");
+            if (!wall) return;
+            wall.transform.position = new Vector3(35.9f, 2f, 0f);
+        }
+
+        private void FixExitDoor()
+        {
+            GameObject oldWall = GameObject.Find("Lab Exit Wall");
+            if (oldWall) oldWall.SetActive(false);
+
+            GameObject shutter = exitDoor ? exitDoor.gameObject : GameObject.Find("Lab Sliding Shutter");
+            if (shutter && !shutter.GetComponent<Collider2D>())
+            {
+                BoxCollider2D blocker = shutter.AddComponent<BoxCollider2D>();
+                blocker.size = new Vector2(0.4f, 3.2f);
+                blocker.offset = new Vector2(0f, 1.6f);
+            }
+            if (!labGate && shutter) labGate = shutter.GetComponent<Gate>();
+        }
+
+        private void OpenExitDoor()
+        {
+            if (exitDoorOpened) return;
+            exitDoorOpened = true;
+            if (exitButton)
+            {
+                LabDoorButton button = exitButton.GetComponent<LabDoorButton>();
+                if (button) button.Press();
+            }
+            if (labGate) labGate.Open();
+            if (exitPrompt) exitPrompt.SetActive(false);
+            SetObjective("Walk through the door");
         }
 
         private void OnDestroy()
         {
+            if (dialogue) dialogue.onDialogueEnd.RemoveListener(FinishIntro);
             if (dummy)
             {
                 dummy.Died -= HandleDummyDied;
@@ -164,13 +269,23 @@ namespace EinabMan.Core
             }
         }
 
+        private void FinishIntro()
+        {
+            introDone = true;
+            SetPlayerControl(true);
+            if (abilitySlots) abilitySlots.gameObject.SetActive(true);
+            SetObjective("Jump the cable");
+        }
+
         private void Update()
         {
             if (GameMenus.BlocksGameplay) return;
             if (transitioning) return;
-            if (!player) return;
+            if (!player || !introDone || (dialogue && dialogue.IsPlaying)) return;
 
-            if (health && !health.IsKnockedOut && player.position.y < -3.2f)
+            if (health && health.IsKnockedOut) return;
+
+            if (player.position.y < -1.5f)
             {
                 StartCoroutine(RespawnRoutine());
                 return;
@@ -185,36 +300,33 @@ namespace EinabMan.Core
             bool nearExit = exitDoor && Vector2.Distance(player.position, exitDoor.position) <= ExitRange;
             bool nearDummy = dummy && Vector2.Distance(player.position, dummy.transform.position) <= DummyRange;
 
-            if (suitPrompt) suitPrompt.SetActive(!suitWorn && nearSuit);
-            if (exitPrompt) exitPrompt.SetActive(suitWorn && nearExit);
+            if (suitPrompt) suitPrompt.SetActive(dummyHit && !suitWorn && nearSuit);
+            if (exitPrompt) exitPrompt.SetActive(suitWorn && !exitDoorOpened && nearExit);
 
-            if (!suitWorn && nearSuit && Input.GetKeyDown(KeyCode.E))
+            if (dummyHit && !suitWorn && nearSuit && Input.GetKeyDown(KeyCode.E))
+                WearSuit();
+            else if (suitWorn && nearExit && Input.GetKeyDown(KeyCode.E))
             {
-                if (!dummyHit)
-                {
-                    SetHint("TEST THE DUMMY FIRST");
-                }
-                else
-                {
-                    WearSuit();
-                }
+                if (!exitDoorOpened) OpenExitDoor();
+                else if (!labGate || labGate.IsOpen) StartCoroutine(ExitToMarket());
             }
 
-            if (suitWorn && nearExit && Input.GetKeyDown(KeyCode.E))
+            if (exitDoorOpened)
             {
-                StartCoroutine(ExitToMarket());
+                float walkThroughX = exitDoor ? exitDoor.position.x + 0.15f : 33f;
+                if (player.position.x > walkThroughX) StartCoroutine(ExitToMarket());
             }
 
-            if (!jumped && controller && controller.IsGrounded && player.position.x > 5.9f)
+            if (!jumped && controller && controller.IsGrounded && player.position.x > 20.2f)
             {
                 jumped = true;
-                SetObjective("Find the dummy and press J to punch it.");
+                SetObjective("Punch the dummy with J");
             }
 
             if (!jumped)
                 SetHint("SPACE  -  JUMP OVER THE EXPOSED CABLE");
             else if (!dummyHit && nearDummy)
-                SetHint("J  -  PUNCH ME!");
+                SetHint("J  -  PUNCH THE DUMMY");
             else if (!dummyHit)
                 SetHint("FIND THE DUMMY AND PRESS J");
             else if (!suitWorn && nearSuit)
@@ -227,18 +339,18 @@ namespace EinabMan.Core
                 SetHint("REACH THE LAB EXIT");
 
             if (!jumped)
-                SetObjective("Jump over the exposed floor cable.");
+                SetObjective("Jump the cable");
         }
 
         private void HandleDummyDied(EnemyHealth enemy)
         {
             if (dummyHit) return;
             dummyHit = true;
-            SetObjective("Press E beside the display pod to wear the suit.");
+            SetObjective("Put on the suit");
             SetHint("THE DUMMY IS DOWN  -  FIND THE SUIT");
             PlaySfx(knockoutClip);
             if (dialogue && bayram)
-                dialogue.ShowBark(bayram, "Now the suit, Asfour. The display pod is ready.", new Color(1f, 0.9f, 0.65f));
+                dialogue.ShowBark(bayram, "Good hit. Try the suit in the display pod.", new Color(1f, 0.9f, 0.65f));
         }
 
         private void HandleEnemyDamaged(EnemyHealth enemy)
@@ -251,14 +363,17 @@ namespace EinabMan.Core
             if (suitWorn) return;
             suitWorn = true;
             if (suitPrompt) suitPrompt.SetActive(false);
-            if (suitPodRenderer && suitPodOpen) suitPodRenderer.sprite = suitPodOpen;
+            if (suitDisplay) suitDisplay.Open();
+            else if (suitPodRenderer && suitPodOpen) suitPodRenderer.sprite = suitPodOpen;
+            if (controller) controller.SetColliderFeetOffset(0.015f);
             if (animator && heroController) animator.runtimeAnimatorController = heroController;
             if (playerRenderer && heroSprite) playerRenderer.sprite = heroSprite;
+            if (abilities) abilities.hitDelay = 0.18f;
             PlaySfx(suitClip);
-            SetObjective("Reach the lab exit and press E to enter the street.");
+            SetObjective("Head to the lab exit");
             SetHint("E  -  EXIT TO MARKET");
             if (dialogue && bayram)
-                dialogue.ShowBark(bayram, "The suit fits! Go show them what jujube can do!", new Color(0.85f, 1f, 0.8f));
+                dialogue.ShowBark(bayram, "It fits. The door leads to the market.", new Color(0.85f, 1f, 0.8f));
         }
 
         private IEnumerator ExitToMarket()
@@ -318,8 +433,8 @@ namespace EinabMan.Core
 
         private void SetHint(string text)
         {
-            if (hintPanel) hintPanel.SetActive(!string.IsNullOrWhiteSpace(text));
             if (hintText) hintText.text = text;
+            if (hintPanel) hintPanel.SetActive(!string.IsNullOrWhiteSpace(text));
         }
 
         private void PlaySfx(AudioClip clip)

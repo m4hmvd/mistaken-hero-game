@@ -112,15 +112,15 @@ TextureImporter:
         y: 0
         width: 128
         height: 128
-      alignment: 7
-      pivot: {x: 0.5, y: 0.03125}
+      alignment: 9
+      pivot: {x: 0.5, y: 0.078125}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
       spriteID: 00000000000000000800000000000000
-      internalID: 0
+      internalID: 21300012
       vertices: []
       indices: 
       edges: []
@@ -141,7 +141,7 @@ TextureImporter:
       tessellationDetail: -1
       bones: []
       spriteID: 00000000000000000800000000000000
-      internalID: 0
+      internalID: -874009521979031002
       vertices: []
       indices: 
       edges: []
@@ -162,7 +162,7 @@ TextureImporter:
       tessellationDetail: -1
       bones: []
       spriteID: 00000000000000000800000000000000
-      internalID: 0
+      internalID: 7556806769515094857
       vertices: []
       indices: 
       edges: []
@@ -183,7 +183,7 @@ TextureImporter:
       tessellationDetail: -1
       bones: []
       spriteID: 00000000000000000800000000000000
-      internalID: 0
+      internalID: -5111190640388729973
       vertices: []
       indices: 
       edges: []
@@ -204,7 +204,7 @@ TextureImporter:
       tessellationDetail: -1
       bones: []
       spriteID: 00000000000000000800000000000000
-      internalID: 0
+      internalID: 177263804711468293
       vertices: []
       indices: 
       edges: []
@@ -223,14 +223,14 @@ TextureImporter:
       e1-street-thug-idle_03: 21300008
       e1-street-thug-idle_04: 21300010
       e1-street-thug-idle_05: 21300012
-      Blue Thug Knockout_03: 0
+      Blue Thug Knockout_03: -5111190640388729973
       e1-street-thug-idle_01: 21300004
-      Blue Thug Knockout_04: 0
-      Blue Thug Knockout_00: 0
+      Blue Thug Knockout_04: 177263804711468293
+      Blue Thug Knockout_00: 21300012
       e1-street-thug-idle_00: 21300002
       e1-street-thug-idle_02: 21300006
-      Blue Thug Knockout_02: 0
-      Blue Thug Knockout_01: 0
+      Blue Thug Knockout_02: 7556806769515094857
+      Blue Thug Knockout_01: -874009521979031002
   spritePackingTag: 
   pSDRemoveMatte: 0
   pSDShowRemoveMatteOption: 0

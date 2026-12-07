@@ -48,13 +48,9 @@ namespace EinabMan.Items
                 spriteRenderer.color = Color.white;
             }
 
-            CameraFollow camera = FindObjectOfType<CameraFollow>();
-            if (camera) camera.Shake(0.18f, 0.22f);
-
-            Vector3 origin = transform.position + Vector3.up * 0.55f;
+            Vector3 origin = transform.position + Vector3.up * 0.9f;
             CombatJuice.Debris(origin, new Color(0.82f, 0.70f, 0.48f));
             CombatJuice.Debris(origin + Vector3.right * 0.25f, new Color(0.55f, 0.38f, 0.20f));
-            CombatJuice.Hit(origin, false, new Color(0.95f, 0.85f, 0.62f), 0.85f);
 
             yield return new WaitForSeconds(0.22f);
 
