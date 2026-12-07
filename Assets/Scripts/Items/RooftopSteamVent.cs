@@ -78,9 +78,9 @@ namespace EinabMan.Items
                     var puff = new ParticleSystem.EmitParams
                     {
                         position = nozzle + Vector3.right * Random.Range(-0.16f, 0.16f),
-                        velocity = new Vector3(Random.Range(-0.25f, 0.25f), dangerous ? 4.4f : 1.3f),
+                        velocity = new Vector3(Random.Range(-0.25f, 0.25f), dangerous ? 4.4f : 1.65f),
                         startLifetime = dangerous ? 0.53f : 0.3f,
-                        startSize = dangerous ? Random.Range(0.25f, 0.53f) : Random.Range(0.11f, 0.22f),
+                        startSize = dangerous ? Random.Range(0.25f, 0.53f) : Random.Range(0.21f, 0.36f),
                         startColor = new Color(1f, 0.94f, 0.85f, 0.82f),
                         rotation = Random.Range(0f, 180f)
                     };

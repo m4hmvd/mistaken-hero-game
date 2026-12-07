@@ -57,6 +57,7 @@ public class DialogueManager : MonoBehaviour
     public float bubbleMaxHeight = 210f;
 
     [Header("Barks")]
+    [SerializeField] private Sprite barkFrame;
     public float barkWidth = 430f;
     public float barkHeight = 92f;
     public float barkDuration = 2.3f;
@@ -261,7 +262,7 @@ public class DialogueManager : MonoBehaviour
         if (barkObject) return;
 
         Transform parent = dialogueBox ? dialogueBox.transform.parent : transform;
-        barkObject = new GameObject("Bark Bubble", typeof(RectTransform), typeof(Image), typeof(CanvasGroup));
+        barkObject = new GameObject("Bark Bubble", typeof(RectTransform), typeof(Image), typeof(CanvasGroup), typeof(Outline));
         barkObject.transform.SetParent(parent, false);
         barkObject.SetActive(false);
 
@@ -272,11 +273,22 @@ public class DialogueManager : MonoBehaviour
         barkRect.sizeDelta = new Vector2(barkWidth, barkHeight);
 
         Image image = barkObject.GetComponent<Image>();
-        Image source = dialogueBox ? dialogueBox.GetComponent<Image>() : null;
-        if (source) image.sprite = source.sprite;
-        image.type = Image.Type.Sliced;
-        image.color = Color.white;
         image.raycastTarget = false;
+
+        Outline border = barkObject.GetComponent<Outline>();
+        if (barkFrame)
+        {
+            image.sprite = barkFrame;
+            image.type = Image.Type.Sliced;
+            image.pixelsPerUnitMultiplier = 3.2f;
+            border.enabled = false;
+        }
+        else
+        {
+            image.color = new Color(.16f, .10f, .16f, .96f);
+            border.effectColor = new Color(.76f, .48f, .29f, 1f);
+            border.effectDistance = new Vector2(1f, -1f);
+        }
 
         barkGroup = barkObject.GetComponent<CanvasGroup>();
         barkGroup.alpha = 1f;
@@ -356,7 +368,7 @@ public class DialogueManager : MonoBehaviour
         float halfWidth = bark.width * 0.5f;
         float clampedX = Mathf.Clamp(local.x, bounds.xMin + halfWidth + bubbleScreenMargin, bounds.xMax - halfWidth - bubbleScreenMargin);
         float clampedY = Mathf.Clamp(local.y + 6f, bounds.yMin + bubbleScreenMargin, bounds.yMax - bark.height - bubbleScreenMargin);
-        barkRect.anchoredPosition = new Vector2(clampedX, clampedY);
+        barkRect.position = canvasRect.TransformPoint(new Vector3(clampedX, clampedY, 0f));
         if (showTail)
         {
             float tailLimit = halfWidth - 10f;

@@ -6,7 +6,7 @@ namespace EinabMan.UI
     [DisallowMultipleComponent]
     public sealed class EinabHud : MonoBehaviour
     {
-        public enum Stage { AccidentalHero = 1, CityInChaos = 5, FoodFight = 6, FinalMistake = 7 }
+        public enum Stage { AccidentalHero = 1, RooftopTrail = 2, WantedHero = 3, CityInChaos = 5, FoodFight = 6, FinalMistake = 7 }
 
         [SerializeField] private Stage startingStage = Stage.FoodFight;
         [SerializeField, Min(1)] private int maxPlayerHealth = 5;
@@ -27,9 +27,13 @@ namespace EinabMan.UI
         private int bossMax;
         private Text jujubeCount;
         private int? defaultObjectiveMaxSize;
+        private int lastDashCooldown = -1;
         private int lastCooldown = -1;
         private int lastAirPunchCooldown = -1;
         private static readonly Color spentTint = new Color(0.55f, 0.49f, 0.57f, 0.36f);
+
+        internal Sprite InteractionPlate =>
+            interactionPanel && interactionPanel.TryGetComponent(out Image plate) ? plate.sprite : null;
 
         private void Awake()
         {
@@ -46,6 +50,8 @@ namespace EinabMan.UI
             string objective = stage switch
             {
                 Stage.AccidentalHero => "Inspect the formula bench",
+                Stage.RooftopTrail => "Find the missing parcel",
+                Stage.WantedHero => "Reach the shop shutter",
                 Stage.CityInChaos => "Talk to Taysir",
                 Stage.FinalMistake => "Reach the storage tower",
                 _ => "Reach the food warehouse"
@@ -63,7 +69,7 @@ namespace EinabMan.UI
             if (bossFill) bossFill.sprite = final ? tamerFill : faresFill;
             SetObjective(openingObjective);
             SetPlayerHealth(maxPlayerHealth);
-            SetDashReady(true);
+            SetDashCooldown(0f);
             SetSuperPunchCooldown(0f);
             HideBoss();
             HideInteraction();
@@ -173,10 +179,17 @@ namespace EinabMan.UI
                 if (hearts[i]) hearts[i].sprite = i < current ? heartFull : heartEmpty;
         }
 
-        public void SetDashReady(bool ready)
+        public void SetDashCooldown(float remainingSeconds)
         {
-            if (dashIcon) dashIcon.color = ready ? Color.white : spentTint;
-            if (dashState) dashState.gameObject.SetActive(!ready);
+            int seconds = Mathf.CeilToInt(Mathf.Max(0f, remainingSeconds));
+            if (seconds == lastDashCooldown) return;
+            lastDashCooldown = seconds;
+            if (dashIcon) dashIcon.color = seconds == 0 ? Color.white : spentTint;
+            if (dashState)
+            {
+                dashState.text = seconds > 0 ? seconds + "s" : string.Empty;
+                dashState.gameObject.SetActive(seconds > 0);
+            }
         }
 
         // Pass remaining gameplay time so the HUD follows pause and checkpoint resets.

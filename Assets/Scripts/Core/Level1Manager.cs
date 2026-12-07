@@ -325,7 +325,7 @@ namespace EinabMan.Core
             {
                 dialogue.lines = new[]
                 {
-                    new DialogueLine { speaker = "Dr. Bayram", portrait = bayramPortrait, speakerTransform = bayram, bubbleHeight = 1.7f, text = "Asfour! That car came out of nowhere. The grape formula saved you." },
+                    new DialogueLine { speaker = "Dr. Bayram", portrait = bayramPortrait, speakerTransform = bayram, bubbleHeight = 1.7f, text = "Asfour! That car came out of nowhere. The jujube formula saved you." },
                     new DialogueLine { speaker = "Asfour", portrait = asfourPortrait, speakerTransform = player, bubbleHeight = 1.5f, text = "Everything looks purple... and I feel strong." },
                     new DialogueLine { speaker = "Dr. Bayram", portrait = bayramPortrait, speakerTransform = bayram, bubbleHeight = 1.7f, text = "Good. Test the deck, then the dummy. Your suit is in the display case." }
                 };

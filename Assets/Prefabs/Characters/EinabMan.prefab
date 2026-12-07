@@ -151,7 +151,7 @@ BoxCollider2D:
   m_GameObject: {fileID: 8814874615121936167}
   m_Enabled: 1
   m_Density: 1
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 6200000, guid: 45aeed25cc58a864c959f2e34c45ef43, type: 2}
   m_IsTrigger: 0
   m_UsedByEffector: 0
   m_UsedByComposite: 0
@@ -204,9 +204,9 @@ MonoBehaviour:
   maxHealth: 5
   maxLives: 3
   hud: {fileID: 0}
-  spriteRenderer: {fileID: 0}
-  hurtSound: {fileID: 8300000, guid: 343345cc3f1b55b49c583ea15a3e0b60, type: 3}
-  knockoutSound: {fileID: 8300000, guid: 46be8505f2465aa6a10b364eb9bf5b29, type: 3}
+  spriteRenderer: {fileID: 8814874615121936165}
+  hurtSound: {fileID: 8300000, guid: b86b573de7475a729d5651f3c4528dab, type: 3}
+  knockoutSound: {fileID: 8300000, guid: 33bc6294de975bf0ae0f9da0db877456, type: 3}
 --- !u!114 &8814874615121936172
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -255,7 +255,7 @@ MonoBehaviour:
   hitDelay: 0.3
   dashSpeed: 14
   dashDuration: 0.18
-  dashCooldown: 0.8
+  dashCooldown: 1.5
   allowSuperPunch: 1
   allowAirDash: 1
   allowAirPunch: 1
