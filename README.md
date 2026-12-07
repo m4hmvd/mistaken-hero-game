@@ -14,6 +14,7 @@ A 2D pixel-art action-adventure comedy platformer inspired by *El Ragel El Einab
 - Render Pipeline / Template: 2D
 - Target Platform: PC / Standalone
 - Version Control: Git + Git LFS
+- Product Name: `The Mistaken Hero`
 
 ---
 
