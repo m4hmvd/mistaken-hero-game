@@ -4,6 +4,7 @@ using EinabMan.UI;
 using EinabMan.Core;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.Video;
 
 namespace EinabMan.Level04
 {
@@ -19,25 +20,16 @@ namespace EinabMan.Level04
         [SerializeField] private Transform entrance;
         [SerializeField] private Transform warehouseSpawn;
         [SerializeField] private Image fade;
-        [SerializeField] private GameObject dialoguePanel;
-        [SerializeField] private Text dialogueText;
+        [SerializeField] private DialogueManager dialogue;
+        [SerializeField] private VideoClip entryVideo;
         [SerializeField] private Vector2 introCameraPosition;
         [SerializeField] private Vector2 warehouseCameraMin;
         [SerializeField] private Vector2 warehouseCameraMax;
 
-        [SerializeField] private AudioClip dialogueSound;
         [SerializeField] private AudioClip entrySound;
         private enum State { Waiting, Dialogue, Entrance, Transition, Complete }
         private State state;
-        private int line;
-        private float nextLineAt;
         private Rigidbody2D body;
-        private readonly string[] dialogue =
-        {
-            "Salma: This is Al-Aqrab's warehouse.",
-            "Salma: The delivery records could lead us to the stolen research.",
-            "EinabMan: I'll get inside and find them."
-        };
 
         public bool IsComplete => state == State.Complete;
 
@@ -53,46 +45,40 @@ namespace EinabMan.Level04
             animator.SetFloat("SpeedAnimation", 0f);
             animator.Play("Base Layer.Idle", 0, 0f);
             state = State.Dialogue;
-            line = 0;
-            ShowLine();
+            StartCoroutine(PlayIntro());
         }
 
         private void Update()
         {
-            if (GameMenus.BlocksGameplay) return;
-            HandleInteraction(Input.GetKeyDown(KeyCode.E));
+            if (state != State.Entrance || GameMenus.BlocksGameplay) return;
+
+            bool near = Vector2.Distance(player.transform.position, entrance.position) <= 1.5f;
+            if (near) hud.ShowInteraction("E - Enter warehouse");
+            else hud.HideInteraction();
+            if (near && Input.GetKeyDown(KeyCode.E)) StartCoroutine(EnterWarehouse());
         }
 
-        private void HandleInteraction(bool interact)
+        private IEnumerator PlayIntro()
         {
-            if (state == State.Dialogue && (interact || Time.time >= nextLineAt))
+            yield return null;
+            yield return CutscenePlayer.Play(this, player, entryVideo, () =>
             {
-                line++;
-                if (line < dialogue.Length) ShowLine();
-                else
-                {
-                    state = State.Entrance;
-                    SetControls(true);
-                    dialoguePanel.SetActive(false);
-                    hud.HideInteraction();
-                    hud.SetObjective("Enter the marked warehouse");
-                }
-            }
-            else if (state == State.Entrance)
-            {
-                bool near = Vector2.Distance(player.transform.position, entrance.position) <= 1.5f;
-                if (near) hud.ShowInteraction("E - Enter warehouse");
-                else hud.HideInteraction();
-                if (near && interact) StartCoroutine(EnterWarehouse());
-            }
-        }
+                ArriveInside();
+                state = State.Complete;
+            });
 
-        private void ShowLine()
-        {
-            dialoguePanel.SetActive(true);
-            dialogueText.text = dialogue[line];
-            if (AudioManager.Instance) AudioManager.Instance.PlaySFX(dialogueSound);
-            nextLineAt = Time.time + 3.3f;
+            if (IsComplete)
+            {
+                SetControls(true);
+                yield break;
+            }
+
+            dialogue.StartDialogue();
+            yield return new WaitWhile(() => dialogue.IsPlaying);
+
+            state = State.Entrance;
+            SetControls(true);
+            hud.SetObjective("Enter the marked warehouse");
         }
 
         private IEnumerator EnterWarehouse()
@@ -102,13 +88,18 @@ namespace EinabMan.Level04
             SetControls(false);
             hud.HideInteraction();
             yield return FadeTo(1f);
+            ArriveInside();
+            yield return FadeTo(0f);
+            SetControls(true);
+            state = State.Complete;
+        }
+
+        private void ArriveInside()
+        {
             PlacePlayer(warehouseSpawn.position);
             player.SetCheckpoint(warehouseSpawn.position);
             cameraFollow.SetBounds(warehouseCameraMin, warehouseCameraMax);
             cameraFollow.SnapToTarget();
-            yield return FadeTo(0f);
-            SetControls(true);
-            state = State.Complete;
         }
 
         private IEnumerator FadeTo(float target)

@@ -7,7 +7,7 @@ using UnityEngine;
 public class PlayerController : MonoBehaviour
 {
     public float moveSpeed = 5f;
-    public float jumpHeight = 8.5f;
+    public float jumpHeight = 9.5f;
     public KeyCode Spacebar = KeyCode.Space;
     public KeyCode L = KeyCode.A;
     public KeyCode R = KeyCode.D;
@@ -23,6 +23,7 @@ public class PlayerController : MonoBehaviour
 
     public bool blockJump;
 
+    private const float AirMoveSpeed = 6f;
     private const float JumpBuffer = 0.1f;
     private const float CoyoteTime = 0.08f;
     private const float EnemySlideTime = 0.3f;
@@ -33,7 +34,7 @@ public class PlayerController : MonoBehaviour
     private readonly ContactPoint2D[] groundContacts = new ContactPoint2D[12];
     private ContactFilter2D groundFilter;
     private bool grounded;
-    private float move;
+    private float moveInput;
     private float enemySlideDirection;
     private float enemySlideUntil;
     private float jumpQueuedUntil = float.NegativeInfinity;
@@ -83,7 +84,7 @@ public class PlayerController : MonoBehaviour
 
     private void OnDisable()
     {
-        move = 0f;
+        moveInput = 0f;
         audioWasGrounded = false;
         enemySlideUntil = 0f;
         grounded = false;
@@ -101,11 +102,10 @@ public class PlayerController : MonoBehaviour
         else if (!wantsCrouch && IsCrouching)
             SetCrouch(false);
 
-        float speed = moveSpeed * (IsCrouching ? crouchSpeedFactor : 1f);
-        move = 0f;
-        if (Input.GetKey(L)) move = -speed;
-        if (Input.GetKey(R)) move = speed;
-        if (move != 0f && sr != null) sr.flipX = move < 0f;
+        moveInput = 0f;
+        if (Input.GetKey(L)) moveInput = -1f;
+        if (Input.GetKey(R)) moveInput = 1f;
+        if (moveInput != 0f && sr != null) sr.flipX = moveInput < 0f;
 
         if (!blockJump && !IsCrouching && Input.GetKeyDown(Spacebar))
             jumpQueuedUntil = Time.time + JumpBuffer;
@@ -128,7 +128,7 @@ public class PlayerController : MonoBehaviour
         {
             if (grounded && !audioWasGrounded && previousVerticalSpeed < -1f)
                 AudioManager.Instance.PlaySFX(landingSound);
-            if (grounded && Mathf.Abs(move) > .1f && Mathf.Abs(rb.velocity.x) > .2f && Time.time >= nextFootstep)
+            if (grounded && moveInput != 0f && Mathf.Abs(rb.velocity.x) > .2f && Time.time >= nextFootstep)
             {
                 AudioManager.Instance.PlaySFX(footstepSound);
                 nextFootstep = Time.time + .32f;
@@ -148,8 +148,12 @@ public class PlayerController : MonoBehaviour
         }
 
         Vector2 velocity = rb.velocity;
-        velocity.x = move == 0f && !grounded ? EnemySlideSpeed() : move;
-        if (!blockJump && !IsCrouching && Time.time <= jumpQueuedUntil && Time.time <= canJumpUntil)
+        bool jumping = !blockJump && !IsCrouching && Time.time <= jumpQueuedUntil && Time.time <= canJumpUntil;
+        float speed = grounded && !jumping ? moveSpeed : AirMoveSpeed;
+        if (IsCrouching) speed *= crouchSpeedFactor;
+        velocity.x = moveInput == 0f && !grounded ? EnemySlideSpeed() : moveInput * speed;
+
+        if (jumping)
         {
             velocity.y = jumpHeight;
             if (jumpSound && AudioManager.Instance) AudioManager.Instance.PlaySFX(jumpSound);

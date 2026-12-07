@@ -6,7 +6,7 @@ namespace EinabMan.UI
     [DisallowMultipleComponent]
     public sealed class EinabHud : MonoBehaviour
     {
-        public enum Stage { AccidentalHero = 1, RooftopTrail = 2, WantedHero = 3, CityInChaos = 5, FoodFight = 6, FinalMistake = 7 }
+        public enum Stage { AccidentalHero = 1, RooftopTrail = 2, WantedHero = 3, ScorpionsTrap = 4, CityInChaos = 5, FoodFight = 6, FinalMistake = 7 }
 
         [SerializeField] private Stage startingStage = Stage.FoodFight;
         [SerializeField, Min(1)] private int maxPlayerHealth = 5;
@@ -52,6 +52,7 @@ namespace EinabMan.UI
                 Stage.AccidentalHero => "Inspect the formula bench",
                 Stage.RooftopTrail => "Find the missing parcel",
                 Stage.WantedHero => "Reach the shop shutter",
+                Stage.ScorpionsTrap => "The Scorpion's Trap",
                 Stage.CityInChaos => "Talk to Taysir",
                 Stage.FinalMistake => "Reach the storage tower",
                 _ => "Reach the food warehouse"
@@ -64,7 +65,15 @@ namespace EinabMan.UI
             bool final = stage == Stage.FinalMistake;
             bossMax = final ? 8 : 6;
             if (levelLabel) levelLabel.text = $"LEVEL {(int)stage:00}";
-            if (bossName) bossName.text = final ? "TAMER" : "FARES";
+            if (bossName)
+            {
+                bossName.text = stage switch
+                {
+                    Stage.ScorpionsTrap => "AL-AQRAB",
+                    Stage.FinalMistake => "TAMER",
+                    _ => "FARES"
+                };
+            }
             if (bossTrack) bossTrack.sprite = final ? tamerTrack : faresTrack;
             if (bossFill) bossFill.sprite = final ? tamerFill : faresFill;
             SetObjective(openingObjective);

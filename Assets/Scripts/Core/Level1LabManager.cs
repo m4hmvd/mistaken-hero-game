@@ -4,8 +4,6 @@ using EinabMan.Player;
 using EinabMan.UI;
 using TMPro;
 using UnityEngine;
-using UnityEngine.SceneManagement;
-using UnityEngine.Tilemaps;
 
 namespace EinabMan.Core
 {
@@ -58,6 +56,8 @@ namespace EinabMan.Core
         public AudioClip hurtClip;
         public AudioClip knockoutClip;
         public AudioClip fallClip;
+        [SerializeField] private AudioClip labMusic;
+        [SerializeField] private Level1StreetManager market;
 
         private const float SuitRange = 2.1f;
         private const float ExitRange = 1.8f;
@@ -71,6 +71,12 @@ namespace EinabMan.Core
         private string currentObjective;
         private int lastHealth;
         private Transform abilitySlots;
+
+        private void Awake()
+        {
+            // Leave the market visible for scene editing. Its gameplay starts at the lab exit.
+            if (market) market.transform.root.gameObject.SetActive(false);
+        }
 
         private void Start()
         {
@@ -146,7 +152,7 @@ namespace EinabMan.Core
             {
                 FinishIntro();
             }
-            if (audioManager) audioManager.PlayMusic(null);
+            if (audioManager) audioManager.PlayMusic(labMusic);
         }
 
         private void ApplyLabFixes()
@@ -308,7 +314,6 @@ namespace EinabMan.Core
             else if (suitWorn && nearExit && Input.GetKeyDown(KeyCode.E))
             {
                 if (!exitDoorOpened) OpenExitDoor();
-                else if (!labGate || labGate.IsOpen) StartCoroutine(ExitToMarket());
             }
 
             if (exitDoorOpened)
@@ -378,13 +383,17 @@ namespace EinabMan.Core
 
         private IEnumerator ExitToMarket()
         {
-            if (transitioning) yield break;
+            if (transitioning || !market) yield break;
             transitioning = true;
             SetPlayerControl(false);
-            if (labGate) labGate.Open();
             PlaySfx(suitClip);
             yield return Fade(0f, 1f, 0.35f);
-            SceneManager.LoadScene("Level01_Market");
+
+            market.transform.root.gameObject.SetActive(true);
+            yield return null;
+            yield return Fade(1f, 0f, 0.25f);
+            SetPlayerControl(true);
+            enabled = false;
         }
 
         private IEnumerator RespawnRoutine()

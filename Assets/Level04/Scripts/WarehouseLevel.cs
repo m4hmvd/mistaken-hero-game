@@ -4,7 +4,7 @@ using EinabMan.Core;
 using EinabMan.UI;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using UnityEngine.UI;
+using UnityEngine.Video;
 
 namespace EinabMan.Level04
 {
@@ -13,8 +13,6 @@ namespace EinabMan.Level04
     {
         [SerializeField] private PlayerHealth player;
         [SerializeField] private EinabHud hud;
-        [SerializeField] private Text levelLabel;
-        [SerializeField] private Text bossName;
         [SerializeField] private WarehouseGuardPower guardPower;
         [SerializeField] private EnemyHealth boss;
         [SerializeField] private WarehouseBoss bossAttack;
@@ -49,10 +47,7 @@ namespace EinabMan.Level04
         {
             stage = Stage.Intro;
             document.gameObject.SetActive(false);
-            if (levelLabel) levelLabel.text = "LEVEL 04";
-            if (bossName) bossName.text = "AL-AQRAB";
-            hud.HideBoss();
-            hud.SetObjective("The Scorpion's Trap");
+            hud.SetLevel(EinabHud.Stage.ScorpionsTrap);
             if (AudioManager.Instance) AudioManager.Instance.PlayMusic(warehouseMusic);
             intro.Begin();
         }
@@ -173,11 +168,12 @@ namespace EinabMan.Level04
         private IEnumerator PlayBossIntro()
         {
             if (AudioManager.Instance) AudioManager.Instance.StopMusic();
-            var cinematic = gameObject.AddComponent<WarehouseBossIntro>();
-            yield return cinematic.Play(player);
-            Destroy(cinematic);
+            var clip = Resources.Load<VideoClip>("Level04/BossIntro");
+            yield return CutscenePlayer.Play(this, player, clip);
             if (AudioManager.Instance) AudioManager.Instance.PlayMusic(bossMusic);
             bossAttack.Activate();
+            lastBossHealth = boss.CurrentHealth;
+            hud.SetBossHealth(lastBossHealth);
             hud.SetObjective("Time the crane release to break the shield");
             stage = Stage.Boss;
         }

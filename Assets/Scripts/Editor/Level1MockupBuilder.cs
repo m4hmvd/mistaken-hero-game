@@ -18,7 +18,6 @@ using UnityEngine.UI;
 public static class Level1MockupBuilder
 {
     private const string LabScenePath = "Assets/Scenes/Level01.unity";
-    private const string MarketScenePath = "Assets/Scenes/Level01_Market.unity";
     private const string UiPrefabPath = "Assets/Prefabs/UI/Level1 UI.prefab";
     private const float GroundY = 0f;
 
@@ -33,6 +32,12 @@ public static class Level1MockupBuilder
         if (EditorApplication.isPlayingOrWillChangePlaymode)
         {
             Debug.LogWarning("[Level1Mockup] Exit Play Mode first.");
+            return;
+        }
+
+        if (File.Exists(LabScenePath) && File.ReadLines(LabScenePath).Contains("  m_Name: Market Street"))
+        {
+            Debug.LogWarning("[Level1Mockup] The lab builder would replace the combined Level 1 scene.");
             return;
         }
 
@@ -235,7 +240,6 @@ public static class Level1MockupBuilder
         PlayerController movement = player.GetComponent<PlayerController>();
         if (!movement) movement = player.AddComponent<PlayerController>();
         movement.moveSpeed = 5f;
-        movement.jumpHeight = 8.5f;
         movement.Spacebar = KeyCode.Space;
         movement.L = KeyCode.A;
         movement.R = KeyCode.D;
@@ -274,7 +278,6 @@ public static class Level1MockupBuilder
         {
             body.interpolation = RigidbodyInterpolation2D.Interpolate;
             body.constraints = RigidbodyConstraints2D.FreezeRotation;
-            body.gravityScale = 2f;
             body.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
         }
         return player;
@@ -1058,13 +1061,7 @@ public static class Level1MockupBuilder
         AssetDatabase.CreateFolder(parent, Path.GetFileName(path));
     }
 
-    [MenuItem("Tools/Einab/Open Level 1 Market")]
-    public static void OpenMarket()
-    {
-        EditorSceneManager.OpenScene(MarketScenePath, OpenSceneMode.Single);
-    }
-
-    [MenuItem("Tools/Einab/Open Level 1 Lab")]
+    [MenuItem("Tools/Einab/Open Level 1")]
     public static void OpenLab()
     {
         EditorSceneManager.OpenScene(LabScenePath, OpenSceneMode.Single);
@@ -1327,18 +1324,28 @@ public static class Level1MockupBuilder
     [MenuItem("Tools/Einab/Audit Level 1 Grounding")]
     public static void AuditGrounding()
     {
-        AuditSceneGrounding(LabScenePath);
-        AuditSceneGrounding(MarketScenePath);
+        Scene scene = EditorSceneManager.OpenScene(LabScenePath, OpenSceneMode.Single);
+        GameObject[] roots = scene.GetRootGameObjects();
+        GameObject market = roots.FirstOrDefault(root => root.name == "Market Street");
+        bool wasMarketActive = market && market.activeSelf;
+        try
+        {
+            if (market) market.SetActive(true);
+            AuditSceneGrounding(scene, roots.SelectMany(root => root.GetComponentsInChildren<SpriteRenderer>()));
+        }
+        finally
+        {
+            if (market) market.SetActive(wasMarketActive);
+        }
     }
 
-    private static void AuditSceneGrounding(string path)
+    private static void AuditSceneGrounding(Scene scene, IEnumerable<SpriteRenderer> renderers)
     {
-        Scene scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
         Debug.Log("[GroundAudit] " + scene.name);
         int checkedCount = 0;
         int issues = 0;
         int elevated = 0;
-        foreach (SpriteRenderer renderer in Object.FindObjectsOfType<SpriteRenderer>(true))
+        foreach (SpriteRenderer renderer in renderers)
         {
             if (!renderer || !renderer.gameObject.activeInHierarchy) continue;
             if (renderer.sortingOrder < 0) continue;
@@ -1397,18 +1404,10 @@ public static class Level1MockupBuilder
         EditorApplication.ExecuteMenuItem("Window/General/Game");
     }
 
-    [MenuItem("Tools/Einab/Play Level 1 Lab")]
+    [MenuItem("Tools/Einab/Play Level 1")]
     public static void PlayLab()
     {
         EditorSceneManager.OpenScene(LabScenePath, OpenSceneMode.Single);
-        FocusGameView();
-        EditorApplication.isPlaying = true;
-    }
-
-    [MenuItem("Tools/Einab/Play Level 1 Market")]
-    public static void PlayMarket()
-    {
-        EditorSceneManager.OpenScene(MarketScenePath, OpenSceneMode.Single);
         FocusGameView();
         EditorApplication.isPlaying = true;
     }
