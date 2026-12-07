@@ -6,11 +6,14 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 
+// Editor-only tool: makes a clean copy of the lab button picture sheet and rebuilds the button's animation from it. It never runs in the game.
 public static class LabButtonRebuild
 {
+    // The original sheet and the clean copy.
     private const string OldSheet = "Assets/Environment/Props/Level 01/einab_lab_button_animation_spritesheet_transparent.png";
     private const string NewSheet = "Assets/Environment/Props/Level 01/einab_lab_button_rig.png";
 
+    // Copies the sheet, slices it into 6 frames, rebuilds the button animator and saves the scene.
     public static void Rebuild()
     {
         if (File.Exists(NewSheet + ".meta")) File.Delete(NewSheet + ".meta");

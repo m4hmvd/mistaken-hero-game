@@ -3,12 +3,15 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 
+// Editor-only tool (Tools > Einab menu): fixes the lab floor hitboxes and stops the button sliding when pressed. It never runs in the game.
 public static class LabRuntimeFixes
 {
+    // The button picture sheet whose pivots it fixes.
     private const string ButtonRigMeta =
         "Assets/Environment/Props/Level 01/einab_lab_button_rig.png";
 
     [MenuItem("Tools/Einab/Fix Lab Falling And Button Shift", false, -1000)]
+    // Runs all the fixes, then saves the scene.
     public static void Apply()
     {
         FixGround("Lab Ground Left", 1.5f, 5f);
@@ -23,6 +26,7 @@ public static class LabRuntimeFixes
         Debug.Log("[LabRuntimeFixes] Ground colliders and button press pivots fixed.");
     }
 
+    // Moves a floor piece and sizes its hitbox so the player cannot fall through.
     private static void FixGround(string name, float centerX, float width)
     {
         GameObject ground = GameObject.Find(name);
@@ -35,6 +39,7 @@ public static class LabRuntimeFixes
         EditorUtility.SetDirty(box);
     }
 
+    // Sets the button's position keys in its press animation.
     private static void FixButtonPressPosition()
     {
         const string clipPath = "Assets/Environment/Props/Level 01/Animations/Lab Button Press.anim";
@@ -60,6 +65,7 @@ public static class LabRuntimeFixes
         }
     }
 
+    // Moves the pivot of the 3 press frames so the button stays in place.
     private static void FixButtonPressPivots()
     {
         TextureImporter importer = AssetImporter.GetAtPath(ButtonRigMeta) as TextureImporter;

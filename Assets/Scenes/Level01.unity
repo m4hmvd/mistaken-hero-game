@@ -6261,6 +6261,10 @@ PrefabInstance:
       propertyPath: moveSpeed
       value: 4
       objectReference: {fileID: 0}
+    - target: {fileID: 8814874615121936172, guid: 9218f35c2761c5249a6ac1884180937a, type: 3}
+      propertyPath: jumpHeight
+      value: 6.7
+      objectReference: {fileID: 0}
     - target: {fileID: 8814874615121936173, guid: 9218f35c2761c5249a6ac1884180937a, type: 3}
       propertyPath: hitDelay
       value: 0.16
@@ -7101,7 +7105,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2e9c95b6bec91a345994f1ba4b198cee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  openSprite: {fileID: 21300000, guid: 8663757cb2fe476db4705bc549d28e66, type: 3}
+  openSprite: {fileID: 21300000, guid: a682ad14a5fa4c9cb6a3e32ffb055710, type: 3}
   openHeight: 3
   openSpeed: 2
   animator: {fileID: 0}
@@ -7109,7 +7113,7 @@ MonoBehaviour:
   openingFrames: []
   openingDuration: 1
   openingHinge: {fileID: 0}
-  rollingMaskSprite: {fileID: 21300016, guid: 0ff5d4c8f288530b9f8a9a2c3ec58656, type: 3}
+  rollingMaskSprite: {fileID: 0}
   rollingWindow:
     serializedVersion: 2
     x: -0.890625
@@ -7157,12 +7161,12 @@ SpriteRenderer:
   m_SortingLayerID: -1901947437
   m_SortingLayer: 5
   m_SortingOrder: 16
-  m_Sprite: {fileID: 21300000, guid: 730326c691654b17af09fbb0285be32a, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 1064273365eb4593953525f75df9fbc3, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 3.375, y: 4.03125}
+  m_Size: {x: 2, y: 2}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -7181,18 +7185,18 @@ BoxCollider2D:
   m_IsTrigger: 0
   m_UsedByEffector: 0
   m_UsedByComposite: 0
-  m_Offset: {x: 0, y: 6.586268}
+  m_Offset: {x: 0, y: 3.293134}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0}
-    oldSize: {x: 3.375, y: 4.03125}
-    newSize: {x: 3.375, y: 4.03125}
+    oldSize: {x: 2, y: 2}
+    newSize: {x: 2, y: 2}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
   serializedVersion: 2
-  m_Size: {x: 0.6586268, y: 14.080986}
+  m_Size: {x: 0.3293134, y: 7.040493}
   m_EdgeRadius: 0
 --- !u!4 &1450600494
 Transform:
@@ -7203,7 +7207,7 @@ Transform:
   m_GameObject: {fileID: 1450600490}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 47.25, y: -0.01999998, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 2, y: 2, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 230860260}

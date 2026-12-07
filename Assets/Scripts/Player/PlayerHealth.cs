@@ -7,8 +7,10 @@ using UnityEngine;
 namespace EinabMan.Player
 {
     [DisallowMultipleComponent]
+    // The player's hearts and lives: taking damage, being knocked out, respawning at the last checkpoint, and game over.
     public sealed class PlayerHealth : MonoBehaviour
     {
+        // Settings you can change in the Inspector.
         [SerializeField, Min(1)] private int maxHealth = 3;
         [SerializeField] private EinabHud hud;
         [SerializeField] private SpriteRenderer spriteRenderer;
@@ -16,9 +18,11 @@ namespace EinabMan.Player
         [SerializeField] private AudioClip knockoutSound;
 
         [SerializeField] private AudioClip respawnSound;
+        // Lives are shared across all levels (3 at the start of a new game).
         public const int MaxLives = 3;
         public static int LivesRemaining { get; private set; } = MaxLives;
 
+        // Fixed timings and animation names.
         private const float KnockoutDuration = 0.75f;
         private const float RespawnProtection = 1f;
         private const float HurtRecoveryDuration = 0.25f;
@@ -26,6 +30,7 @@ namespace EinabMan.Player
         private static readonly int Knockout = Animator.StringToHash("Base Layer.Knockout");
         private static readonly int Idle = Animator.StringToHash("Base Layer.Idle");
 
+        // The player's own parts and what the script keeps track of.
         private Animator animator;
         private Rigidbody2D body;
         private PlayerAbilities abilities;
@@ -33,12 +38,14 @@ namespace EinabMan.Player
         private float canTakeDamageAt;
         private float recoverFromHitAt;
 
+        // Quick answers other scripts can ask for.
         public int CurrentHealth { get; private set; }
         public int MaxHealth => maxHealth;
         public int Lives => LivesRemaining;
         public bool IsKnockedOut => CurrentHealth == 0;
         public bool IsRecoveringFromHit => Time.time < recoverFromHitAt;
 
+        // Refills lives and empties the inventory (runs when the game starts and on "New Game").
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         public static void ResetLives()
         {
@@ -46,6 +53,7 @@ namespace EinabMan.Player
             PlayerInventory.Reset();
         }
 
+        // Before start: find the player's parts and fill the hearts.
         private void Awake()
         {
             animator = GetComponent<Animator>();
@@ -57,6 +65,7 @@ namespace EinabMan.Player
             CurrentHealth = maxHealth;
         }
 
+        // At start: show the hearts on the HUD and add the inventory screen to the player.
         private void Start()
         {
             if (!hud) hud = FindObjectOfType<EinabHud>();
@@ -65,6 +74,7 @@ namespace EinabMan.Player
             if (CompareTag("Player")) gameObject.AddComponent<InventoryHud>();
         }
 
+        // Lets a level change how many hearts the player has.
         public void ConfigureMaxHealth(int value)
         {
             maxHealth = Mathf.Max(1, value);
@@ -74,6 +84,7 @@ namespace EinabMan.Player
             UpdateHud();
         }
 
+        // Normal damage (ignored while already hurt, knocked out, or just respawned).
         public void TakeDamage(int damage)
         {
             if (damage <= 0 || IsKnockedOut || IsRecoveringFromHit || Time.time < canTakeDamageAt) return;
@@ -81,11 +92,13 @@ namespace EinabMan.Player
             ApplyDamage(damage);
         }
 
+        // Falling off the map: lose all hearts at once.
         public void Fall()
         {
             if (!IsKnockedOut) ApplyDamage(CurrentHealth);
         }
 
+        // Instantly knocks the player out (optional sound).
         public void KnockOut(AudioClip sound = null)
         {
             if (IsKnockedOut) return;
@@ -95,6 +108,7 @@ namespace EinabMan.Player
             BeginKnockout();
         }
 
+        // Removes hearts, plays a sound, and either flickers the player or starts the knockout.
         private void ApplyDamage(int damage)
         {
             CurrentHealth = Mathf.Max(0, CurrentHealth - damage);
@@ -114,6 +128,7 @@ namespace EinabMan.Player
             UpdateHud();
         }
 
+        // Knockout: lose a life, then respawn (or game over if no lives are left).
         private void BeginKnockout()
         {
             recoverFromHitAt = Time.time + HurtRecoveryDuration;
@@ -125,6 +140,7 @@ namespace EinabMan.Player
             UpdateHud();
         }
 
+        // Adds hearts (never above the maximum). Returns true if it actually healed.
         public bool TryHeal(int amount)
         {
             if (amount <= 0 || IsKnockedOut || CurrentHealth >= maxHealth) return false;
@@ -133,16 +149,19 @@ namespace EinabMan.Player
             return true;
         }
 
+        // Old name kept for older scripts: heals one heart.
         public bool TryRestoreLife()
         {
             return TryHeal(1);
         }
 
+        // Saves where the player will come back after a knockout.
         public void SetCheckpoint(Vector2 position)
         {
             if (!IsKnockedOut) checkpoint = position;
         }
 
+        // Plays the knockout animation, waits, then shows game over or respawns.
         private IEnumerator KnockOutAndRespawn()
         {
             if (body) body.velocity = new Vector2(0f, body.velocity.y);
@@ -157,6 +176,7 @@ namespace EinabMan.Player
             else PlaceAtCheckpoint();
         }
 
+        // Moves the player back to the checkpoint right away.
         public void RespawnAtCheckpoint()
         {
             StopAllCoroutines();
@@ -183,6 +203,7 @@ namespace EinabMan.Player
             PlaceAtCheckpoint(false);
         }
 
+        // Puts the player at the checkpoint, stops all movement, and gives a short moment of safety.
         private void PlaceAtCheckpoint(bool refillHealth = true)
         {
             if (abilities) abilities.CancelPendingActions();
@@ -203,6 +224,7 @@ namespace EinabMan.Player
             UpdateHud();
         }
 
+        // Makes the player blink after being hit.
         private IEnumerator SpriteFlicker()
         {
             if (!spriteRenderer) yield break;
@@ -216,6 +238,7 @@ namespace EinabMan.Player
             }
         }
 
+        // Updates the hearts and lives on the HUD.
         private void UpdateHud()
         {
             if (!hud) return;

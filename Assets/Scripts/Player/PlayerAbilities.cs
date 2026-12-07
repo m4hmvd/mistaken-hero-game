@@ -6,10 +6,13 @@ using EinabMan.Player;
 using EinabMan.UI;
 using UnityEngine;
 
+// The player's attacks and special moves: punch (J), super punch (K), air dash (Shift) and air punch (L).
 public class PlayerAbilities : MonoBehaviour
 {
+    // How long the super punch stuns an enemy.
     private const float SuperPunchStunDuration = 1f;
 
+    // Settings you can change in the Inspector for each move.
     [Header("Basic Punch (J)")]
     public int punchDamage = 1;
     public float punchCooldown = 0.4f;
@@ -29,6 +32,7 @@ public class PlayerAbilities : MonoBehaviour
     public float dashDuration = 0.18f;
     [Min(0f)] public float dashCooldown = 1.5f;
 
+    // Some levels switch moves on or off.
     [Header("Level Unlocks")]
     public bool allowSuperPunch = true;
     public bool allowAirDash = true;
@@ -37,6 +41,7 @@ public class PlayerAbilities : MonoBehaviour
 
     public string playerMovementScript = "PlayerController";
 
+    // Sounds and the air punch picture.
     [SerializeField] private AudioClip punchSound;
     [SerializeField] private AudioClip superPunchSound;
     [SerializeField] private AudioClip hitSound;
@@ -47,16 +52,19 @@ public class PlayerAbilities : MonoBehaviour
     [SerializeField] private Sprite airPunchSprite;
     [SerializeField, Min(0.1f)] private float airPunchCooldown = 3f;
     private static readonly int AirPunchState = Animator.StringToHash("Base Layer.AirPunch");
+    // Timers and state that the script keeps track of.
     private EinabHud hud;
     private float nextAirPunchTime;
     private float airPunchEndsAt;
     private bool airPunchPending;
 
+    // Quick yes/no answers other scripts can ask for.
     public bool CanPunch => Time.time >= nextPunchTime;
     public bool IsAirPunching => Time.time < airPunchEndsAt;
     public float LastAirDashTime { get; private set; } = float.NegativeInfinity;
     private bool CanAirDash => allowAirDash && !isDashing && Time.time >= nextDashTime;
 
+    // The player's own parts (looked up once at start).
     Animator anim;
     Rigidbody2D rb;
     SpriteRenderer sr;
@@ -69,6 +77,7 @@ public class PlayerAbilities : MonoBehaviour
     bool isDashing = false;
     float preDashGravity;
 
+    // At start: find the player's parts and the HUD.
     void Start()
     {
         anim = GetComponent<Animator>();
@@ -79,6 +88,7 @@ public class PlayerAbilities : MonoBehaviour
         hud = FindObjectOfType<EinabHud>();
     }
 
+    // Every frame: read the attack keys and start the matching move (only one move at a time).
     void Update()
     {
         if (GameMenus.BlocksGameplay) return;
@@ -122,6 +132,7 @@ public class PlayerAbilities : MonoBehaviour
         }
     }
 
+    // After everything moves: update the cooldown circles on the HUD.
     private void LateUpdate()
     {
         if (!hud) return;
@@ -138,16 +149,19 @@ public class PlayerAbilities : MonoBehaviour
         return dir;
     }
 
+    // The point in front of the player where punches land.
     Vector2 AttackPoint()
     {
         return (Vector2)transform.position + new Vector2(attackOffset.x * FacingDirection(), attackOffset.y);
     }
 
+    // Where the punch spark effect appears.
     Vector2 HandPoint()
     {
         return (Vector2)transform.position + new Vector2(handOffset.x * FacingDirection(), handOffset.y);
     }
 
+    // Waits for the fist to reach out, then damages every enemy in the punch circle (once each).
     IEnumerator DoHit(int damage, bool isSuperPunch = false)
     {
         yield return new WaitForSeconds(hitDelay);
@@ -170,6 +184,7 @@ public class PlayerAbilities : MonoBehaviour
         }
     }
 
+    // Plays a sound effect.
     private static void PlaySound(AudioClip clip)
     {
         if (clip && AudioManager.Instance) AudioManager.Instance.PlaySFX(clip);
@@ -192,6 +207,7 @@ public class PlayerAbilities : MonoBehaviour
         PlaySound(airPunchSound ? airPunchSound : superPunchSound);
     }
 
+    // Air dash: fly forward fast without falling, then return to normal.
     IEnumerator Dash()
     {
         var controller = movement as PlayerController;
@@ -211,6 +227,7 @@ public class PlayerAbilities : MonoBehaviour
         FinishDash();
     }
 
+    // Lets the dash be used again right away (bounce pads call this). Returns true if it was on cooldown.
     public bool TryRechargeAirDash()
     {
         if (!allowAirDash || nextDashTime <= Time.time) return false;
@@ -219,6 +236,7 @@ public class PlayerAbilities : MonoBehaviour
         return true;
     }
 
+    // Cancels any move in progress (used before cutscenes, dialogue and climbing).
     public void CancelPendingActions()
     {
         airPunchPending = false;
@@ -232,6 +250,7 @@ public class PlayerAbilities : MonoBehaviour
         ResetTriggerIfPresent("Dash");
     }
 
+    // Clears an animation trigger only if the animator actually has it.
     private void ResetTriggerIfPresent(string trigger)
     {
         foreach (AnimatorControllerParameter parameter in anim.parameters)
@@ -244,6 +263,7 @@ public class PlayerAbilities : MonoBehaviour
         }
     }
 
+    // Ends the dash: restore gravity and normal movement.
     void FinishDash()
     {
         rb.gravityScale = preDashGravity;

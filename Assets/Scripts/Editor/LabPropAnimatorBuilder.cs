@@ -7,10 +7,12 @@ using UnityEditor;
 using UnityEditor.Animations;
 using UnityEngine;
 
+// Editor-only helper: builds the animations and animators for the lab door, button and suit case. It never runs in the game.
 public static class LabPropAnimatorBuilder
 {
     private const string Folder = "Assets/Environment/Props/Level 01/Animations";
 
+    // Builds all three props for the current scene and returns the suit case.
     public static SuitDisplay BuildForScene(
         GameObject door, Sprite[] doorFrames,
         GameObject button, Sprite[] buttonFrames,
@@ -24,6 +26,7 @@ public static class LabPropAnimatorBuilder
         return suitDisplay;
     }
 
+    // Builds the door's opening animation.
     private static void BuildDoor(GameObject door, Sprite[] frames)
     {
         if (!door || frames == null || frames.Length < 2) return;
@@ -47,12 +50,14 @@ public static class LabPropAnimatorBuilder
         EditorUtility.SetDirty(animator);
     }
 
+    // Rebuilds only the button's animation.
     public static void RebuildButtonOnly(GameObject button, Sprite[] frames)
     {
         BuildButton(button, frames);
         AssetDatabase.SaveAssets();
     }
 
+    // Rebuilds only the door's animation.
     public static void RebuildDoorOnly(GameObject door, Sprite[] frames)
     {
         BuildDoor(door, frames);
@@ -71,6 +76,7 @@ public static class LabPropAnimatorBuilder
         AssetDatabase.SaveAssets();
     }
 
+    // Builds the button's idle and press animations.
     private static void BuildButton(GameObject button, Sprite[] frames)
     {
         if (!button || frames == null) return;
@@ -105,6 +111,7 @@ public static class LabPropAnimatorBuilder
         EditorUtility.SetDirty(animator);
     }
 
+    // Builds the suit case's closed and open states.
     private static SuitDisplay BuildSuit(GameObject suit, Sprite closedSprite, Sprite openSprite)
     {
         if (!suit || !closedSprite || !openSprite) return null;
@@ -127,6 +134,7 @@ public static class LabPropAnimatorBuilder
         return script;
     }
 
+    // Adds an animator if the object has none.
     private static Animator EnsureAnimator(GameObject target)
     {
         Animator animator = target.GetComponent<Animator>();
@@ -137,6 +145,7 @@ public static class LabPropAnimatorBuilder
         return animator;
     }
 
+    // Creates an animation clip from a list of frames.
     private static AnimationClip CreateClip(string path, Sprite[] frames, float fps, bool loop)
     {
         if (AssetDatabase.LoadAssetAtPath<AnimationClip>(path)) AssetDatabase.DeleteAsset(path);
@@ -164,6 +173,7 @@ public static class LabPropAnimatorBuilder
         return AssetDatabase.LoadAssetAtPath<AnimationClip>(path);
     }
 
+    // Creates an animator that plays the idle clip and switches to the action clip on a trigger.
     private static RuntimeAnimatorController CreateController(string path, string trigger,
         string defaultName, AnimationClip defaultClip, string actionName, AnimationClip actionClip)
     {
@@ -189,6 +199,7 @@ public static class LabPropAnimatorBuilder
         return controller;
     }
 
+    // Creates a project folder if it does not exist.
     private static void EnsureFolder(string path)
     {
         if (string.IsNullOrEmpty(path) || AssetDatabase.IsValidFolder(path)) return;

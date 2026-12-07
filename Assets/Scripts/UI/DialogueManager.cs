@@ -6,6 +6,7 @@ using UnityEngine.UI;
 using TMPro;
 
 [System.Serializable]
+// One line of dialogue: who says it, their face picture, where they stand, their animator, and the text.
 public class DialogueLine
 {
     public string speaker;
@@ -16,8 +17,10 @@ public class DialogueLine
     [TextArea(2, 4)] public string text;
 }
 
+// Shows conversations: a speech bubble that follows the speaker and types out each line. Also shows short "barks" (quick speech bubbles that disappear by themselves).
 public class DialogueManager : MonoBehaviour
 {
+    // The lines to play (a default warehouse conversation; each level replaces these).
     public DialogueLine[] lines = new DialogueLine[]
     {
         new DialogueLine { speaker = "Asfour", text = "What is this?! Are you sure this is the place, Salma?" },
@@ -27,6 +30,7 @@ public class DialogueManager : MonoBehaviour
         new DialogueLine { speaker = "Asfour", text = "Fine... but if I find anything to eat, I'm not leaving it behind!" },
     };
 
+    // Settings you can change in the Inspector.
     public bool playOnStart = true;
     public float startDelay = 0.5f;
 
@@ -47,6 +51,7 @@ public class DialogueManager : MonoBehaviour
     [SerializeField] private TMP_Text lineProgress;
     public float typingSpeed = 0.03f;
 
+    // Settings for the bubble that follows the speaker.
     [Header("Bubble tracking")]
     public Camera worldCamera;
     public float bubbleGap = 0.18f;
@@ -56,19 +61,23 @@ public class DialogueManager : MonoBehaviour
     public float bubbleMinHeight = 150f;
     public float bubbleMaxHeight = 210f;
 
+    // Settings for quick barks.
     [Header("Barks")]
     [SerializeField] private Sprite barkFrame;
     public float barkWidth = 430f;
     public float barkHeight = 92f;
     public float barkDuration = 2.3f;
 
+    // How to find and freeze the player during dialogue.
     public string playerMovementScript = "PlayerController";
     public string playerIdleState = "Idle";       // name of Einab Man's idle box
     public string playerRunParameter = "Speed";   // name of his running parameter
     public Animator salmaAnimator;
 
+    // Event other scripts can listen to: the conversation finished.
     public UnityEvent onDialogueEnd;
 
+    // What the dialogue system keeps track of.
     MonoBehaviour playerMovement;
     Rigidbody2D playerRb;
     Animator playerAnim;
@@ -94,8 +103,10 @@ public class DialogueManager : MonoBehaviour
     Vector2 nameTextBasePos, lineTextBasePos, nameTextBaseSize, lineTextBaseSize;
     bool textBaseCaptured;
 
+    // True while a conversation is on screen.
     public bool IsPlaying => isPlaying;
 
+    // At start: find the player and the bubble's canvas, hide the box, and (if set) start the conversation after a short delay.
     IEnumerator Start()
     {
         if (!hud && (dialogueRect || !advanceText)) hud = FindObjectOfType<EinabHud>();
@@ -133,6 +144,7 @@ public class DialogueManager : MonoBehaviour
         StartDialogue();
     }
 
+    // Starts the conversation from the first line and freezes the player.
     public void StartDialogue()
     {
         if (isPlaying) return;
@@ -163,6 +175,7 @@ public class DialogueManager : MonoBehaviour
         ShowLine();
     }
 
+    // Makes the player stand still in the idle pose.
     void ForcePlayerIdle()
     {
         if (playerAnim == null) return;
@@ -179,6 +192,7 @@ public class DialogueManager : MonoBehaviour
         playerAnim.Play(playerIdleState);
     }
 
+    // Every frame during a conversation: E, Enter or a click finishes the typing, or moves to the next line.
     void Update()
     {
         if (!isPlaying || GameMenus.BlocksGameplay || dialogueStartFrame == Time.frameCount) return;
@@ -204,6 +218,7 @@ public class DialogueManager : MonoBehaviour
         }
     }
 
+    // After everything moves: keep bubbles above their speakers.
     void LateUpdate()
     {
         if (barkObject && barkObject.activeSelf) UpdateBarkPosition();
@@ -212,6 +227,7 @@ public class DialogueManager : MonoBehaviour
         UpdateBubblePosition();
     }
 
+    // Shows a quick speech bubble above someone that disappears by itself.
     public void ShowBark(Transform speaker, string text, Color color, float duration = -1f, bool compact = false)
     {
         if (!speaker || string.IsNullOrWhiteSpace(text)) return;
@@ -257,6 +273,7 @@ public class DialogueManager : MonoBehaviour
         barkRoutine = StartCoroutine(HideBark(duration > 0f ? duration : barkDuration));
     }
 
+    // Creates the bark bubble the first time it is needed.
     void EnsureBarkBubble()
     {
         if (barkObject) return;
@@ -327,6 +344,7 @@ public class DialogueManager : MonoBehaviour
         barkPortrait.enabled = false;
     }
 
+    // Fades the bark away after a while.
     IEnumerator HideBark(float duration)
     {
         yield return new WaitForSeconds(duration);
@@ -343,6 +361,7 @@ public class DialogueManager : MonoBehaviour
         barkRoutine = null;
     }
 
+    // Keeps the bark bubble above its speaker on screen.
     void UpdateBarkPosition()
     {
         if (!barkRect || !barkTarget) return;
@@ -376,6 +395,7 @@ public class DialogueManager : MonoBehaviour
         }
     }
 
+    // Shows the current line: name, line number, portrait (only for far-away speakers), then types the text.
     void ShowLine()
     {
         DialogueLine line = lines[currentLine];
@@ -408,6 +428,7 @@ public class DialogueManager : MonoBehaviour
         UpdateBubblePosition();
     }
 
+    // Moves the text to the right when a portrait is visible.
     void ApplyPortraitLayout(bool showPortrait)
     {
         if (portraitTextInset <= 0f) return;
@@ -431,6 +452,7 @@ public class DialogueManager : MonoBehaviour
         ApplyInset(lineText, lineTextBasePos, lineTextBaseSize, showPortrait);
     }
 
+    // Moves one text box to make room for the portrait (or puts it back).
     void ApplyInset(TMP_Text text, Vector2 basePos, Vector2 baseSize, bool show)
     {
         if (!text) return;
@@ -448,6 +470,7 @@ public class DialogueManager : MonoBehaviour
         }
     }
 
+    // Works out who is speaking (the line's speaker, or the player by default).
     Transform ResolveSpeaker(DialogueLine line)
     {
         if (line.speakerTransform) return line.speakerTransform;
@@ -466,6 +489,7 @@ public class DialogueManager : MonoBehaviour
         return player ? player.transform : null;
     }
 
+    // Moves the bubble above the speaker, keeping it inside the screen.
     void UpdateBubblePosition()
     {
         if (!dialogueRect) return;
@@ -509,6 +533,7 @@ public class DialogueManager : MonoBehaviour
         UpdateTail(local.x, clampedX, rect, canvasBounds, clampedY);
     }
 
+    // Points the bubble's tail at the speaker.
     void UpdateTail(float speakerX, float bubbleX, Rect bubble, Rect canvasBounds, float bubbleY)
     {
         if (!bubbleTail) return;
@@ -523,6 +548,7 @@ public class DialogueManager : MonoBehaviour
         tailRect.anchoredPosition = new Vector2(tailX, -2f);
     }
 
+    // The screen height of the top of the speaker's head.
     float SpeakerTop(Transform speaker)
     {
         if (activeBubbleOffset > 0f)
@@ -535,6 +561,7 @@ public class DialogueManager : MonoBehaviour
         return speaker.position.y + 1.9f;
     }
 
+    // Types the line one letter at a time and plays the speaker's talking animation.
     IEnumerator TypeLine(string text)
     {
         if (!lineText)
@@ -566,6 +593,7 @@ public class DialogueManager : MonoBehaviour
         RevealLine();
     }
 
+    // Resizes the bubble so the text fits.
     void FitBubble(float preferredTextHeight)
     {
         if (!dialogueRect || !lineText) return;
@@ -582,12 +610,14 @@ public class DialogueManager : MonoBehaviour
         UpdateBubblePosition();
     }
 
+    // Shows the whole line at once (skips the typing).
     void FinishTyping()
     {
         if (typingRoutine != null) StopCoroutine(typingRoutine);
         RevealLine();
     }
 
+    // Shows the full line and changes the button text to "Continue" or "Close".
     void RevealLine()
     {
         if (lineText) lineText.maxVisibleCharacters = int.MaxValue;
@@ -597,6 +627,7 @@ public class DialogueManager : MonoBehaviour
             advanceText.text = currentLine == lines.Length - 1 ? "Close" : "Continue";
     }
 
+    // Turns the talking animation off for the old speaker and on for the new one.
     void SetTalkingAnimator(Animator animator)
     {
         if (talkingAnimator) talkingAnimator.SetBool("isTalking", false);
@@ -604,6 +635,7 @@ public class DialogueManager : MonoBehaviour
         if (talkingAnimator) talkingAnimator.SetBool("isTalking", true);
     }
 
+    // Ends the conversation: hide the box, unfreeze the player and tell listeners.
     void EndDialogue()
     {
         if (typingRoutine != null) StopCoroutine(typingRoutine);

@@ -5,8 +5,10 @@ using UnityEngine;
 
 namespace EinabMan.Player
 {
+    // The flying fist shot by the air punch (L). It flies straight and hurts the first enemy it touches.
     public sealed class AirPunchProjectile : MonoBehaviour
     {
+        // How fast, how big and how strong the shot is, plus what it remembers while flying.
         private const float Speed = 13f;
         private const float Radius = 0.14f;
         private const int Damage = 1;
@@ -17,6 +19,7 @@ namespace EinabMan.Player
         private float remaining = 6f;
         private ContactFilter2D filter;
 
+        // Fires the shot in the direction the player faces (it starts a little in front of the player).
         public void Launch(Rigidbody2D shooter, float facing, AudioClip impact)
         {
             owner = shooter;
@@ -26,11 +29,13 @@ namespace EinabMan.Player
             Advance(0.65f);
         }
 
+        // Every physics step: move a bit forward.
         private void FixedUpdate()
         {
             Advance(Mathf.Min(remaining, Speed * Time.fixedDeltaTime));
         }
 
+        // Checks for anything in the path; hits the closest enemy, or flies on until its range runs out.
         private void Advance(float step)
         {
             Physics2D.CircleCast(transform.position, Radius, direction, filter, hits, step);

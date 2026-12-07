@@ -3,12 +3,15 @@ using UnityEngine;
 
 namespace EinabMan.Core
 {
+    // "Juice" = the little effects that make punches feel strong: a tiny freeze-frame plus a burst of sparks.
     public static class CombatJuice
     {
+        // Shared helpers created once and reused.
         private static HitStopRunner hitStop;
         private static Sprite squareSprite;
         private static Sprite starSprite;
 
+        // Call this when a punch lands: freezes the game for a split second and spawns sparks at the hit point.
         public static void Hit(Vector2 point, bool heavy = false, Color? debris = null, float scale = 1f)
         {
             if (!hitStop)
@@ -21,11 +24,13 @@ namespace EinabMan.Core
             ImpactBurst.Spawn(point, heavy, debris ?? new Color(0.78f, 0.08f, 0.14f, 1f), scale);
         }
 
+        // Small burst of coloured bits (for example wood chips) without the freeze-frame.
         public static void Debris(Vector2 point, Color color)
         {
             ImpactBurst.Spawn(point, false, color, 0.6f);
         }
 
+        // Makes (once) a plain 1x1 white square picture that other effects can tint any colour.
         public static Sprite SquareSprite()
         {
             if (squareSprite) return squareSprite;
@@ -38,6 +43,7 @@ namespace EinabMan.Core
             return squareSprite;
         }
 
+        // Hidden helper object that pauses time for a moment, then restores it.
         private sealed class HitStopRunner : MonoBehaviour
         {
             private bool running;
@@ -59,8 +65,10 @@ namespace EinabMan.Core
             }
         }
 
+        // One spark explosion: a spinning star in the middle plus small flying squares.
         private sealed class ImpactBurst : MonoBehaviour
         {
+            // Data for one flying square.
             private sealed class Particle
             {
                 public Transform transform;
@@ -74,6 +82,7 @@ namespace EinabMan.Core
             private float lifetime;
             private float scale;
 
+            // Creates a new spark explosion at a point in the world.
             public static void Spawn(Vector2 point, bool heavy, Color debris, float sizeScale)
             {
                 if (!starSprite)
@@ -85,6 +94,7 @@ namespace EinabMan.Core
                 burst.Build(heavy, debris, sizeScale);
             }
 
+            // Builds the star and the flying squares with random directions, speeds and colours.
             private void Build(bool heavy, Color debris, float sizeScale)
             {
                 scale = sizeScale;
@@ -132,6 +142,7 @@ namespace EinabMan.Core
                 }
             }
 
+            // Every frame: fade everything out, let the squares fall with gravity, then delete the effect.
             private void Update()
             {
                 elapsed += Time.deltaTime;

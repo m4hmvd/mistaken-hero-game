@@ -4,10 +4,13 @@ using UnityEngine.UI;
 namespace EinabMan.UI
 {
     [DisallowMultipleComponent]
+    // The on-screen HUD: level name, objective, hearts, lives, jujube counter, move cooldowns, boss health bar, and the "Press E" prompt.
     public sealed class EinabHud : MonoBehaviour
     {
+        // The 7 levels (the number is shown as "LEVEL 01" and so on).
         public enum Stage { AccidentalHero = 1, RooftopTrail = 2, WantedHero = 3, ScorpionsTrap = 4, CityInChaos = 5, FoodFight = 6, FinalMistake = 7 }
 
+        // The HUD's parts and settings (set in the Inspector).
         [SerializeField] private Stage startingStage = Stage.FoodFight;
         [SerializeField, Min(1)] private int maxPlayerHealth = 5;
         [SerializeField] private Image playerHealthFill;
@@ -24,6 +27,7 @@ namespace EinabMan.UI
         [SerializeField] private Text airPunchState;
         [SerializeField] private Sprite faresTrack, faresFill, tamerTrack, tamerFill;
 
+        // What the HUD keeps track of (it only redraws numbers when they change).
         private int bossMax;
         private Text jujubeCount;
         private int? defaultObjectiveMaxSize;
@@ -32,19 +36,23 @@ namespace EinabMan.UI
         private int lastAirPunchCooldown = -1;
         private static readonly Color spentTint = new Color(0.55f, 0.49f, 0.57f, 0.36f);
 
+        // The picture behind the "Press E" prompt (other UI copies its look).
         internal Sprite InteractionPlate =>
             interactionPanel && interactionPanel.TryGetComponent(out Image plate) ? plate.sprite : null;
 
+        // Before start: set up the HUD for the level chosen in the Inspector.
         private void Awake()
         {
             if (bossMax == 0) InitializeFromScene();
         }
 
+        // Uses the starting level and objective typed into the scene.
         private void InitializeFromScene()
         {
             InitializeLevel(startingStage, objectiveText ? objectiveText.text : string.Empty);
         }
 
+        // Sets up the HUD for a level with its default opening objective.
         public void SetLevel(Stage stage)
         {
             string objective = stage switch
@@ -60,6 +68,7 @@ namespace EinabMan.UI
             InitializeLevel(stage, objective);
         }
 
+        // Writes the level number, picks the right boss name and bar art, and resets everything.
         private void InitializeLevel(Stage stage, string openingObjective)
         {
             bool final = stage == Stage.FinalMistake;
@@ -84,6 +93,7 @@ namespace EinabMan.UI
             HideInteraction();
         }
 
+        // Changes the objective text (optionally with a smaller maximum font size). Empty text hides the panel.
         public void SetObjective(string value, int? maxFontSize = null)
         {
             if (objectiveText)
@@ -95,6 +105,7 @@ namespace EinabMan.UI
             if (objectivePanel) objectivePanel.SetActive(!string.IsNullOrWhiteSpace(value));
         }
 
+        // Makes the objective box taller and lets long text wrap and shrink to fit.
         public void FixObjectiveLayout()
         {
             if (objectivePanel)
@@ -120,6 +131,7 @@ namespace EinabMan.UI
             defaultObjectiveMaxSize = 22;
         }
 
+        // Swaps in different art for the health bar.
         public void SetHealthBarSprites(Sprite trackSprite, Sprite fillSprite)
         {
             foreach (Image image in GetComponentsInChildren<Image>(true))
@@ -134,6 +146,7 @@ namespace EinabMan.UI
             }
         }
 
+        // Sets how many hearts the player can have (shows/hides heart icons).
         public void SetMaxHealth(int maximum)
         {
             maxPlayerHealth = Mathf.Max(1, maximum);
@@ -148,16 +161,19 @@ namespace EinabMan.UI
             SetPlayerHealth(maxPlayerHealth, maxPlayerHealth);
         }
 
+        // Sets the hearts using the HUD's own maximum.
         public void SetPlayerHealth(int remaining)
         {
             SetPlayerHealth(remaining, maxPlayerHealth);
         }
 
+        // Shows the lives counter.
         public void SetPlayerLives(int remaining)
         {
             if (playerLives) playerLives.text = $"LIVES  {remaining}";
         }
 
+        // Shows a jujube counter under the lives (created the first time it is needed).
         public void SetJujubeCount(int collected, int total)
         {
             if (!playerLives) return;
@@ -176,6 +192,7 @@ namespace EinabMan.UI
             jujubeCount.text = $"JUJUBES  {collected}/{total}";
         }
 
+        // Fills the health bar and heart icons to match the player's hearts.
         public void SetPlayerHealth(int remaining, int maxHealth)
         {
             int maximum = Mathf.Max(1, maxHealth);
@@ -188,6 +205,7 @@ namespace EinabMan.UI
                 if (hearts[i]) hearts[i].sprite = i < current ? heartFull : heartEmpty;
         }
 
+        // Greys out the dash icon and shows the seconds left until it can be used.
         public void SetDashCooldown(float remainingSeconds)
         {
             int seconds = Mathf.CeilToInt(Mathf.Max(0f, remainingSeconds));
@@ -215,6 +233,7 @@ namespace EinabMan.UI
             }
         }
 
+        // Greys out the air punch icon and shows the seconds left until it can be used.
         public void SetAirPunchCooldown(float remainingSeconds)
         {
             if (!airPunchSlot) return;
@@ -228,6 +247,7 @@ namespace EinabMan.UI
             airPunchState.gameObject.SetActive(seconds > 0);
         }
 
+        // Shows the boss bar and fills it to match the boss's health.
         public void SetBossHealth(int remaining)
         {
             if (bossMax == 0) InitializeFromScene();
@@ -237,17 +257,20 @@ namespace EinabMan.UI
             if (bossPanel) bossPanel.SetActive(true);
         }
 
+        // Hides the boss bar.
         public void HideBoss()
         {
             if (bossPanel) bossPanel.SetActive(false);
         }
 
+        // Shows the "Press E" prompt with a message.
         public void ShowInteraction(string action)
         {
             if (interactionText) interactionText.text = action;
             if (interactionPanel) interactionPanel.SetActive(!string.IsNullOrWhiteSpace(action));
         }
 
+        // Hides the "Press E" prompt.
         public void HideInteraction()
         {
             if (interactionPanel) interactionPanel.SetActive(false);
