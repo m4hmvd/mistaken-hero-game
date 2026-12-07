@@ -4,7 +4,7 @@ using EinabMan.Player;
 using EinabMan.Core;
 using UnityEngine;
 
-// Moves the player: walking (A/D), jumping (Space), crouching (S), landing and footstep sounds, and the walk/jump animations.
+// Moves the player: walking (A/D), jumping (Space), crouching (Ctrl), landing and footstep sounds, and the walk/jump animations.
 public class PlayerController : MonoBehaviour
 {
     // Speeds and keys you can change in the Inspector.
@@ -13,7 +13,7 @@ public class PlayerController : MonoBehaviour
     public KeyCode Spacebar = KeyCode.Space;
     public KeyCode L = KeyCode.A;
     public KeyCode R = KeyCode.D;
-    public KeyCode CrouchKey = KeyCode.S;
+    public KeyCode CrouchKey = KeyCode.LeftControl;
 
     // How the script checks that the player is standing on the ground.
     public Transform groundCheck;
@@ -108,8 +108,9 @@ public class PlayerController : MonoBehaviour
         if (GameMenus.BlocksGameplay) return;
         if ((health && health.IsKnockedOut) || (abilities && abilities.IsAirPunching)) return;
 
-        // Crouch while S is held (only on the ground); stand up when it is released.
-        bool wantsCrouch = Input.GetKey(CrouchKey);
+        // Hold Ctrl on the ground to crouch.
+        bool wantsCrouch = CrouchKey != KeyCode.None && (Input.GetKey(CrouchKey) ||
+            (CrouchKey == KeyCode.LeftControl && Input.GetKey(KeyCode.RightControl)));
         if (wantsCrouch && !IsCrouching && grounded && box)
             SetCrouch(true);
         else if (!wantsCrouch && IsCrouching)

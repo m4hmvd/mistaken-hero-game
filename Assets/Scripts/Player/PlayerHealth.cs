@@ -149,12 +149,6 @@ namespace EinabMan.Player
             return true;
         }
 
-        // Old name kept for older scripts: heals one heart.
-        public bool TryRestoreLife()
-        {
-            return TryHeal(1);
-        }
-
         // Saves where the player will come back after a knockout.
         public void SetCheckpoint(Vector2 position)
         {

@@ -477,7 +477,11 @@ namespace EinabMan.Core
             if (suitPrompt) suitPrompt.SetActive(false);
             if (suitDisplay) suitDisplay.Open();
             else if (suitPodRenderer && suitPodOpen) suitPodRenderer.sprite = suitPodOpen;
-            if (controller) controller.SetColliderFeetOffset(0.015f);
+            if (controller)
+            {
+                if (controller.CrouchKey == KeyCode.None) controller.CrouchKey = KeyCode.LeftControl;
+                controller.SetColliderFeetOffset(0.015f);
+            }
             if (animator && heroController) animator.runtimeAnimatorController = heroController;
             if (playerRenderer && heroSprite) playerRenderer.sprite = heroSprite;
             if (abilities) abilities.hitDelay = 0.18f;

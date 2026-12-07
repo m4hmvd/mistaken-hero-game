@@ -224,7 +224,7 @@ MonoBehaviour:
   Spacebar: 32
   L: 97
   R: 100
-  CrouchKey: 115
+  CrouchKey: 306
   groundCheck: {fileID: 8814874613863371594}
   groundCheckRadius: 0.2
   whatIsGround:

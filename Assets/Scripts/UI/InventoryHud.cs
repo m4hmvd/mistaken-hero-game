@@ -153,7 +153,7 @@ namespace EinabMan.UI
                 GetItem(index, out string name, out _, out Sprite icon, out _, out int count);
                 rows[row].color = index == selected ? Maroon : Row;
                 rowNames[row].text = name;
-                rowCounts[row].text = index < 2 || count > 1 ? $"x{count}" : "";
+                rowCounts[row].text = $"x{count}";
                 SetSprite(rowIcons[row], icon);
             }
             listPosition.text = $"{selected + 1} / {itemCount}";
@@ -178,7 +178,7 @@ namespace EinabMan.UI
             if (index == 0)
             {
                 name = "Healing jujube";
-                note = "Restores health. Press H to use one when you are injured.";
+                note = "Heals on pickup when injured. At full health it goes in your bag. Press H to eat a stored jujube.";
                 icon = PlayerInventory.HealingIcon;
                 count = PlayerInventory.HealingCount;
                 return;

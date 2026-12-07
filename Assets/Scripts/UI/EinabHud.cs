@@ -44,6 +44,7 @@ namespace EinabMan.UI
         private void Awake()
         {
             if (bossMax == 0) InitializeFromScene();
+            SetPlayerHealth(maxPlayerHealth);
         }
 
         // Uses the starting level and objective typed into the scene.
@@ -86,7 +87,6 @@ namespace EinabMan.UI
             if (bossTrack) bossTrack.sprite = final ? tamerTrack : faresTrack;
             if (bossFill) bossFill.sprite = final ? tamerFill : faresFill;
             SetObjective(openingObjective);
-            SetPlayerHealth(maxPlayerHealth);
             SetDashCooldown(0f);
             SetSuperPunchCooldown(0f);
             HideBoss();
