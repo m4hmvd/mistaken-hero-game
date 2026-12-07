@@ -11,7 +11,7 @@ namespace EinabMan.Items
     public sealed class GrapePickup : MonoBehaviour
     {
         // The kinds of reward a pickup can give.
-        private enum Reward { OptionalCollectible, AirDashRecharge, ExtraLife, StoryItem }
+        private enum Reward { OptionalCollectible = 0, AirDashRecharge = 1, SpareHeart = 2, StoryItem = 3 }
 
         // Settings you can change in the Inspector.
         public float bobHeight = 0.16f;
@@ -56,21 +56,20 @@ namespace EinabMan.Items
             TryCollect(other);
         }
 
-        // Refills and hearts are re-checked while the player stands on them (they only work when needed).
+        // Retry if the player becomes able to collect while still overlapping the pickup.
         private void OnTriggerStay2D(Collider2D other)
         {
-            if (healthRestore == 0 && (reward == Reward.AirDashRecharge || reward == Reward.ExtraLife))
-                TryCollect(other);
+            TryCollect(other);
         }
 
         // Collects the pickup if the reward can be used: store it, play the sound, tell listeners, then remove it.
         private void TryCollect(Collider2D other)
         {
-            if (!isActiveAndEnabled || collected || !other.CompareTag("Player")) return;
+            if (!isActiveAndEnabled || collected || other.isTrigger) return;
 
             PlayerHealth player = other.GetComponentInParent<PlayerHealth>();
-            if (!player || player.IsKnockedOut) return;
-            if (!ApplyReward(other, player)) return;
+            if (!player || !player.CompareTag("Player") || player.IsKnockedOut) return;
+            if (!ApplyReward(player)) return;
 
             collected = true;
             StoreInInventory(player);
@@ -97,22 +96,22 @@ namespace EinabMan.Items
                     : inventoryName, icon, inventoryPreview, inventoryDescription);
             else if (reward == Reward.AirDashRecharge)
                 PlayerInventory.RecordInstantPickup("Air dash refills", "Recharges Air Dash on pickup. The count shows how many you have used.", icon);
-            else if (reward == Reward.ExtraLife)
+            else if (reward == Reward.SpareHeart)
                 PlayerInventory.RecordInstantPickup("Spare hearts", "Restores 1 HP on pickup. The count shows how many you have used.", icon);
         }
 
         // Gives special rewards. Returns false when they are not needed yet (so the pickup stays).
-        private bool ApplyReward(Collider2D collector, PlayerHealth player)
+        private bool ApplyReward(PlayerHealth player)
         {
             if (healthRestore > 0) return true;
 
             switch (reward)
             {
                 case Reward.AirDashRecharge:
-                    PlayerAbilities abilities = collector.GetComponentInParent<PlayerAbilities>();
+                    PlayerAbilities abilities = player.GetComponent<PlayerAbilities>();
                     return abilities && abilities.TryRechargeAirDash();
-                case Reward.ExtraLife:
-                    return player && player.TryRestoreLife();
+                case Reward.SpareHeart:
+                    return player.TryHeal(1);
                 default:
                     return true;
             }
