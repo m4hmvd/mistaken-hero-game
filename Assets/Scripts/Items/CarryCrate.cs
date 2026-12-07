@@ -1,3 +1,4 @@
+using EinabMan.UI;
 using System;
 using EinabMan.Core;
 using EinabMan.Player;
@@ -65,6 +66,7 @@ namespace EinabMan.Items
 
         private void Update()
         {
+            if (GameMenus.BlocksGameplay) return;
             if (!player || placed) return;
 
             if (!carried)

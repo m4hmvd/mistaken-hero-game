@@ -59,6 +59,7 @@ namespace EinabMan.Level04
 
         private void Update()
         {
+            if (GameMenus.BlocksGameplay) return;
             HandleInteraction(Input.GetKeyDown(KeyCode.E));
         }
 
@@ -115,7 +116,7 @@ namespace EinabMan.Level04
             if (!fade) yield break;
             Color color = fade.color;
             float start = color.a;
-            for (float t = 0; t < 0.35f; t += Time.unscaledDeltaTime)
+            for (float t = 0; t < 0.35f; t += Time.deltaTime)
             {
                 color.a = Mathf.Lerp(start, target, t / 0.35f);
                 fade.color = color;

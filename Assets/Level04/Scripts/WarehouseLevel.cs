@@ -59,6 +59,7 @@ namespace EinabMan.Level04
 
         private void Update()
         {
+            if (GameMenus.BlocksGameplay) return;
             Advance(Input.GetKeyDown(KeyCode.E));
         }
 
@@ -185,7 +186,7 @@ namespace EinabMan.Level04
         {
             if (AudioManager.Instance) AudioManager.Instance.PlaySFX(completionSound);
             hud.SetObjective("Level complete");
-            yield return new WaitForSecondsRealtime(.85f);
+            yield return new WaitForSeconds(.85f);
             if (Application.CanStreamedLevelBeLoaded("Level05"))
                 SceneManager.LoadScene("Level05");
             else

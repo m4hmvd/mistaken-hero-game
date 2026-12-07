@@ -16,6 +16,9 @@ namespace EinabMan.Player
         [SerializeField] private AudioClip knockoutSound;
 
         [SerializeField] private AudioClip respawnSound;
+        public const int MaxLives = 3;
+        public static int LivesRemaining { get; private set; } = MaxLives;
+
         private const float KnockoutDuration = 0.75f;
         private const float RespawnProtection = 1f;
         private const float HurtRecoveryDuration = 0.25f;
@@ -38,6 +41,7 @@ namespace EinabMan.Player
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         public static void ResetLives()
         {
+            LivesRemaining = MaxLives;
             PlayerInventory.Reset();
         }
 
@@ -73,6 +77,16 @@ namespace EinabMan.Player
         {
             if (damage <= 0 || IsKnockedOut || IsRecoveringFromHit || Time.time < canTakeDamageAt) return;
 
+            ApplyDamage(damage);
+        }
+
+        public void Fall()
+        {
+            if (!IsKnockedOut) ApplyDamage(CurrentHealth);
+        }
+
+        private void ApplyDamage(int damage)
+        {
             CurrentHealth = Mathf.Max(0, CurrentHealth - damage);
             AudioClip damageSound = IsKnockedOut && knockoutSound ? knockoutSound : hurtSound;
             if (damageSound && AudioManager.Instance) AudioManager.Instance.PlaySFX(damageSound);
@@ -81,6 +95,9 @@ namespace EinabMan.Player
 
             if (IsKnockedOut)
             {
+                LivesRemaining = Mathf.Max(0, LivesRemaining - 1);
+                StopAllCoroutines();
+                if (spriteRenderer) spriteRenderer.enabled = true;
                 StartCoroutine(KnockOutAndRespawn());
             }
             else
@@ -120,13 +137,8 @@ namespace EinabMan.Player
             }
 
             yield return new WaitForSeconds(KnockoutDuration);
-            PlaceAtCheckpoint();
-        }
-
-        public void RespawnAtCheckpoint()
-        {
-            StopAllCoroutines();
-            PlaceAtCheckpoint();
+            if (LivesRemaining == 0) GameMenus.ShowGameOver();
+            else PlaceAtCheckpoint();
         }
 
         private void PlaceAtCheckpoint()
@@ -165,6 +177,7 @@ namespace EinabMan.Player
         private void UpdateHud()
         {
             if (!hud) return;
+            hud.SetPlayerLives(LivesRemaining);
             hud.SetPlayerHealth(CurrentHealth, maxHealth);
         }
     }

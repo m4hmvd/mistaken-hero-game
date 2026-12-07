@@ -56,6 +56,7 @@ namespace EinabMan.Core
 
         private void Update()
         {
+            if (GameMenus.BlocksGameplay) return;
             if (dialogue.IsPlaying) return;
             if (player.IsKnockedOut)
             {
@@ -185,9 +186,7 @@ namespace EinabMan.Core
 
         public void PlayerFell()
         {
-            if (!player || player.IsKnockedOut) return;
-            player.TakeDamage(1);
-            if (!player.IsKnockedOut) player.RespawnAtCheckpoint();
+            if (player) player.Fall();
         }
     }
 }

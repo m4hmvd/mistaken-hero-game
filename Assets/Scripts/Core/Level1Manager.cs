@@ -108,7 +108,6 @@ namespace EinabMan.Core
         private int totalJujubes;
         private bool exitUnlocked;
         private bool complete;
-        private bool paused;
         private bool transitioning;
         private bool labExitTransitionStarted;
         private int thugsDefeated;
@@ -239,19 +238,13 @@ namespace EinabMan.Core
 
         private void Update()
         {
+            if (GameMenus.BlocksGameplay) return;
             if (complete) return;
             if (transitioning) return;
 
-            if (Input.GetKeyDown(KeyCode.Escape))
-            {
-                TogglePause();
-                return;
-            }
-
-            if (paused) return;
             if (dialogue && dialogue.IsPlaying) return;
             if (!player) return;
-            if (player.position.y < -2.2f)
+            if (health && !health.IsKnockedOut && player.position.y < -2.2f)
             {
                 StartCoroutine(FallRespawn());
                 return;
@@ -419,7 +412,7 @@ namespace EinabMan.Core
 
         public void PlayerFell()
         {
-            if (transitioning || complete) return;
+            if (transitioning || complete || !health || health.IsKnockedOut) return;
             StartCoroutine(FallRespawn());
         }
 
@@ -467,7 +460,8 @@ namespace EinabMan.Core
             PlaySfx(hurtClip);
 
             yield return Fade(0f, 1f, 0.15f);
-            if (health) health.RespawnAtCheckpoint();
+            health.Fall();
+            yield return new WaitWhile(() => health.IsKnockedOut);
             yield return new WaitForSeconds(0.08f);
             yield return Fade(1f, 0f, 0.25f);
 
@@ -658,21 +652,6 @@ namespace EinabMan.Core
                 SceneManager.LoadScene(active.buildIndex);
             else
                 SceneManager.LoadScene(active.name);
-        }
-
-        private void TogglePause()
-        {
-            if (complete) return;
-
-            paused = !paused;
-            if (pausePanel) pausePanel.SetActive(paused);
-            Time.timeScale = paused ? 0f : 1f;
-
-            if (controller)
-                controller.enabled = !paused && (!dialogue || !dialogue.IsPlaying);
-
-            if (abilities)
-                abilities.enabled = !paused;
         }
 
         private void UpdateAudio()

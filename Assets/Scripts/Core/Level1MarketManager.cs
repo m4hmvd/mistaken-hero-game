@@ -103,7 +103,6 @@ namespace EinabMan.Core
         private bool cartRecovered;
         private bool clueRead;
         private bool transitioning;
-        private bool paused;
         private bool omBarkShown;
         private string currentObjective;
         private int lastHealth;
@@ -235,7 +234,6 @@ namespace EinabMan.Core
                 dialogue.ShowBark(omSabah, "Help! This thug is robbing my stall!", new Color(1f, 0.9f, 0.72f));
         }
 
-
         private void OnDestroy()
         {
             if (thug)
@@ -255,16 +253,11 @@ namespace EinabMan.Core
 
         private void Update()
         {
+            if (GameMenus.BlocksGameplay) return;
             if (transitioning) return;
-            if (Input.GetKeyDown(KeyCode.Escape))
-            {
-                TogglePause();
-                return;
-            }
-            if (paused) return;
             if (!player) return;
 
-            if (player.position.y < -3.2f)
+            if (health && !health.IsKnockedOut && player.position.y < -3.2f)
             {
                 StartCoroutine(RespawnRoutine());
                 return;
@@ -605,7 +598,8 @@ namespace EinabMan.Core
             SetPlayerControl(false);
             PlaySfx(fallClip);
             yield return Fade(0f, 1f, 0.18f);
-            if (health) health.RespawnAtCheckpoint();
+            health.Fall();
+            yield return new WaitWhile(() => health.IsKnockedOut);
             yield return new WaitForSeconds(0.05f);
             yield return Fade(1f, 0f, 0.25f);
             transitioning = false;
@@ -632,15 +626,6 @@ namespace EinabMan.Core
             }
             transitionPanel.alpha = to;
             if (to <= 0.001f) transitionPanel.gameObject.SetActive(false);
-        }
-
-        private void TogglePause()
-        {
-            paused = !paused;
-            if (pausePanel) pausePanel.SetActive(paused);
-            Time.timeScale = paused ? 0f : 1f;
-            if (controller) controller.enabled = !paused;
-            if (abilities) abilities.enabled = !paused;
         }
 
         private void SetObjective(string text)

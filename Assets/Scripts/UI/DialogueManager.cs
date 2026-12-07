@@ -165,7 +165,7 @@ public class DialogueManager : MonoBehaviour
 
     void Update()
     {
-        if (!isPlaying || Time.timeScale == 0f || dialogueStartFrame == Time.frameCount) return;
+        if (!isPlaying || GameMenus.BlocksGameplay || dialogueStartFrame == Time.frameCount) return;
 
         if (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.Return) || Input.GetMouseButtonDown(0))
         {
@@ -279,7 +279,7 @@ public class DialogueManager : MonoBehaviour
         float elapsed = 0f;
         while (elapsed < 0.22f)
         {
-            elapsed += Time.unscaledDeltaTime;
+            elapsed += Time.deltaTime;
             if (barkGroup) barkGroup.alpha = 1f - Mathf.Clamp01(elapsed / 0.22f);
             yield return null;
         }

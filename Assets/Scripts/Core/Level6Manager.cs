@@ -162,6 +162,7 @@ namespace EinabMan.Core
 
         private void Update()
         {
+            if (GameMenus.BlocksGameplay) return;
             if (!player) return;
             if (valveTurned && ropeDeployment < 1f)
             {
