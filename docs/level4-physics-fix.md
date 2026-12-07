@@ -19,9 +19,9 @@ falls out of view. A/D does nothing. Looks like "movement is broken".
    could never fire either.
 
 ## Fix applied
-- `tools/add_tilemap_colliders.py`: adds TilemapCollider2D (used by
-  composite) + CompositeCollider2D + static Rigidbody2D to every
-  tilemap, and moves them to the Ground layer. Same recipe as Level 1.
+- Every tilemap got a TilemapCollider2D (used by composite) +
+  CompositeCollider2D + static Rigidbody2D, and moved to the Ground
+  layer. Same recipe as Level 1.
 - `EINB` collider matched to the real prefab: size (0.9024, 1.5562),
   offset (0.2173, 0.8132). `groundCheck` moved to (0.25, 0.076) — the
   feet, exactly like EinabMan.prefab.
