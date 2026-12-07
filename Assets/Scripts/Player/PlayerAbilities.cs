@@ -61,6 +61,7 @@ public class PlayerAbilities : MonoBehaviour
     // Quick yes/no answers other scripts can ask for.
     public bool CanPunch => Time.time >= nextPunchTime;
     public bool IsAirPunching => Time.time < airPunchEndsAt;
+    public bool IsDashing => isDashing;
     public float LastAirDashTime { get; private set; } = float.NegativeInfinity;
     private bool CanAirDash => allowAirDash && !isDashing && Time.time >= nextDashTime;
 

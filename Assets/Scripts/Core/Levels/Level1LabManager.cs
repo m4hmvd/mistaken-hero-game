@@ -4,10 +4,13 @@ using EinabMan.Player;
 using EinabMan.UI;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
+using UnityEngine.Video;
 
 namespace EinabMan.Core
 {
     [DisallowMultipleComponent]
+    [DefaultExecutionOrder(-10)]
     // Runs the lab part of Level 1: jump the cable, punch the dummy, wear the suit, then leave through the door to the street.
     public sealed class Level1LabManager : MonoBehaviour
     {
@@ -102,6 +105,13 @@ namespace EinabMan.Core
             if (!hud) hud = FindObjectOfType<EinabHud>();
             if (!dialogue) dialogue = FindObjectOfType<DialogueManager>();
             if (!cameraFollow) cameraFollow = FindObjectOfType<CameraFollow>();
+
+            // Opening videos (Resources/Level1) play before the level. The intro dialogue waits until they finish.
+            VideoClip firstVideo = Resources.Load<VideoClip>("Level1/Intro Video 1");
+            VideoClip secondVideo = Resources.Load<VideoClip>("Level1/Intro Video 2");
+            bool playOpening = health && (firstVideo || secondVideo);
+            bool introDialogue = dialogue && dialogue.playOnStart;
+            if (playOpening && dialogue) dialogue.playOnStart = false;
             if (!audioManager) audioManager = AudioManager.Instance;
             if (!bayram)
             {
@@ -125,7 +135,7 @@ namespace EinabMan.Core
                 hud.HideBoss();
                 HideAdvancedHudSlots();
                 abilitySlots = hud.transform.Find("Abilities");
-                if (abilitySlots) abilitySlots.gameObject.SetActive(!dialogue || !dialogue.playOnStart);
+                if (abilitySlots) abilitySlots.gameObject.SetActive(!introDialogue && !playOpening);
                 Transform heart = hud.transform.Find("Player/Health icon");
                 if (heart) heart.gameObject.SetActive(false);
             }
@@ -148,16 +158,73 @@ namespace EinabMan.Core
             }
 
             SetHint(string.Empty);
-            if (dialogue && dialogue.playOnStart)
+            if (introDialogue)
             {
                 SetPlayerControl(false);
                 dialogue.onDialogueEnd.AddListener(FinishIntro);
             }
-            else
+            else if (!playOpening)
             {
                 FinishIntro();
             }
+
+            if (playOpening)
+            {
+                SetPlayerControl(false);
+                StartCoroutine(PlayOpening(firstVideo, secondVideo, introDialogue));
+            }
+            else if (audioManager) audioManager.PlayMusic(labMusic);
+        }
+
+        // Opening: video 1, then 3 seconds of black with "Later in Laboratory", then video 2, then the lab fades in.
+        // A black cover stays up the whole time so the lab is never seen between the videos.
+        private IEnumerator PlayOpening(VideoClip firstVideo, VideoClip secondVideo, bool thenDialogue)
+        {
+            var coverObject = new GameObject("Opening Cover", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(Image));
+            Canvas canvas = coverObject.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 950; // above the HUD and dialogue, below the pause menu and the videos
+            CanvasScaler scaler = coverObject.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920, 1080);
+            Image cover = coverObject.GetComponent<Image>();
+            cover.color = Color.black;
+
+            // The caption in the middle of the black screen.
+            var captionObject = new GameObject("Opening Caption", typeof(RectTransform), typeof(Text));
+            var captionRect = (RectTransform)captionObject.transform;
+            captionRect.SetParent(coverObject.transform, false);
+            captionRect.anchorMin = Vector2.zero;
+            captionRect.anchorMax = Vector2.one;
+            captionRect.offsetMin = captionRect.offsetMax = Vector2.zero;
+            Text caption = captionObject.GetComponent<Text>();
+            caption.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+            caption.fontSize = 64;
+            caption.fontStyle = FontStyle.Bold;
+            caption.alignment = TextAnchor.MiddleCenter;
+            caption.color = new Color(1f, 0.9f, 0.68f);
+            caption.raycastTarget = false;
+
+            if (firstVideo) yield return CutscenePlayer.Play(this, health, firstVideo);
+
+            caption.text = "Later in Laboratory";
+            yield return new WaitForSecondsRealtime(3f);
+            caption.text = string.Empty;
+
+            if (secondVideo) yield return CutscenePlayer.Play(this, health, secondVideo);
+
+            // Now the level starts: music on, fade the black cover away, then the intro dialogue.
             if (audioManager) audioManager.PlayMusic(labMusic);
+            const float fadeTime = 0.5f;
+            for (float time = 0f; time < fadeTime; time += Time.unscaledDeltaTime)
+            {
+                cover.color = new Color(0f, 0f, 0f, 1f - time / fadeTime);
+                yield return null;
+            }
+            Destroy(coverObject);
+
+            if (thenDialogue && dialogue) dialogue.StartDialogue();
+            else FinishIntro();
         }
 
         // Small fixes for the lab scene (camera and invisible walls).

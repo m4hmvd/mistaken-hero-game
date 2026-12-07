@@ -29,6 +29,7 @@ namespace EinabMan.UI
         // The player's parts, the screen's parts and what is selected.
         private PlayerHealth player;
         private PlayerController movement;
+        private PlayerAbilities abilities;
         private GameObject inventoryCanvas;
         private GameObject panel;
         private GameObject route;
@@ -46,6 +47,7 @@ namespace EinabMan.UI
         {
             player = GetComponent<PlayerHealth>();
             movement = GetComponent<PlayerController>();
+            abilities = GetComponent<PlayerAbilities>();
 
             // Unity can restore the canvas without the readonly row references after a script reload.
             if (!inventoryCanvas || !rows[0])
@@ -83,7 +85,9 @@ namespace EinabMan.UI
         // Every frame: hide during pauses/knockouts, and handle the I, H, Enter, arrow keys and mouse clicks.
         private void Update()
         {
-            bool available = !GameMenus.BlocksGameplay && !player.IsKnockedOut && (!movement || movement.isActiveAndEnabled);
+            // Movement is briefly switched off during an Air Dash; that should not hide or close the bag.
+            bool canMove = !movement || movement.isActiveAndEnabled || (abilities && abilities.IsDashing);
+            bool available = !GameMenus.BlocksGameplay && !player.IsKnockedOut && canMove;
             inventoryCanvas.SetActive(available);
             if (!available)
             {
